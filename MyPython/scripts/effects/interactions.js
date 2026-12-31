@@ -14,6 +14,7 @@ import { runPy, sliceSeq } from './py-runner.js';
 import { COACHES } from '../three/coaches.data.js';
 import { mountTrainViewer } from '../three/train-viewer.js';
 import { mountBaggageScanner } from '../three/baggage-scanner.js';
+import { mountFunctionStudio3D } from '../three/chai-machine-3d.js';
 
 let cleanups = [];
 const addCleanup = (fn) => cleanups.push(fn);
@@ -2683,30 +2684,114 @@ function initLoops(el, router) {
   goStep(0);
 }
 
-/* ==================== EP 09: MAGIC KITCHEN WORD JARS ==================== */
-function initFunctions(el) {
-  const input = el.querySelector('#f9-text');
-  const jars = el.querySelector('#f9-jars');
-  const out = el.querySelector('#f9-out');
-  if (!input || !jars) return;
+/* ==================== EP 09: 3D PANTRY CHAI MACHINE — FUNCTIONS & SCOPE ==================== */
+function initFunctions(el, router) {
+  const tabs = [...el.querySelectorAll('[data-ep9-step]')];
+  const panes = [...el.querySelectorAll('[data-ep9-pane]')];
+  const host = el.querySelector('#ep9-3d-host');
+  const live = el.querySelector('#ep9-3d-live');
+  const msg = el.querySelector('#ep9-story-msg');
+  const spell = el.querySelector('#ep9-spell');
+  if (!tabs.length || !host) return;
 
-  function render() {
-    const words = input.value.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
-    const counts = {};
-    words.forEach((w) => { counts[w] = (counts[w] || 0) + 1; });
-    const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 6);
-    const max = top[0]?.[1] || 1;
-    jars.innerHTML = top.map(([w, c]) => `
-      <div class="word-jar">
-        <div class="jar-fill" style="height:${Math.max(24, (c / max) * 86)}px;">${c}</div>
-        <span class="mono" style="font-size:0.65rem; color:#cbd5e1;">${esc(w)}</span>
-      </div>
-    `).join('');
-    setText(out, `${words.length} tokens → ${Object.keys(counts).length} unique jars`);
+  el.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => router?.goTo(parseInt(b.dataset.goto, 10))));
+
+  let studio3d = null;
+  try {
+    studio3d = mountFunctionStudio3D(host);
+    addCleanup(() => studio3d?.dispose());
+  } catch (err) {
+    host.innerHTML = `<div class="ep9-3d-fallback mono">WebGL unavailable (${esc(err?.message || 'error')}). Use controls below to inspect Python code!</div>`;
   }
 
-  input.addEventListener('input', render);
-  render();
+  let drink = 'Chai', size = 'Medium', sugar = 1, retMode = 'return';
+  const chosenArgs = new Set(['Ginger', 'Mint']);
+  const chosenKw = new Map([['milk', 'Oat'], ['temp', 'Hot']]);
+
+  function syncBrew(trigger = false) {
+    const args = [`"${drink}"`];
+    if (size !== 'Medium') args.push(`size="${size}"`);
+    if (sugar !== 1) args.push(`sugar=${sugar}`);
+    const callTxt = `cup = make_drink(${args.join(', ')})`;
+    setText(live, callTxt);
+    setText(spell, retMode === 'return' ? callTxt : `${callTxt}  # → None`);
+    if (msg) {
+      msg.innerHTML = retMode === 'return'
+        ? `<strong><code>return</code> hands back a real 3D cup!</strong> Drag to inspect <code>${size} ${drink}</code> with <strong>${sugar}</strong> sugar cube${sugar === 1 ? '' : 's'}.`
+        : '<strong><code>print()</code> trap!</strong> No <code>return</code> statement means the right pad gets a red <strong><code>None</code></strong> block instead of your cup!';
+    }
+    studio3d?.setBrewState({ drink, size, sugar, retMode });
+    if (trigger) studio3d?.triggerBrew();
+  }
+
+  function syncPack() {
+    const aList = [...chosenArgs];
+    const kEntries = [...chosenKw.entries()];
+    const tupleTxt = `(${aList.map((x) => `"${x}"`).join(', ')}${aList.length === 1 ? ',' : ''})`;
+    const dictTxt = `{${kEntries.map(([k, v]) => `"${k}": "${v}"`).join(', ')}}`;
+    const callParts = [...aList.map((x) => `"${x}"`), ...kEntries.map(([k, v]) => `${k}="${v}"`)];
+    setText(el.querySelector('#ep9-ak-pill'), `${tupleTxt} · ${dictTxt}`);
+    setText(live, `make_order(${callParts.join(', ')})`);
+    setText(spell, 'def make_order(*args, **kwargs):');
+    if (msg) msg.innerHTML = '<strong>Toggle toppings &amp; options!</strong> Blue <strong><code>*args</code></strong> crate packs extras into a <em>tuple</em>; golden <strong><code>**kwargs</code></strong> case packs key=value pairs into a <em>dict</em>.';
+    studio3d?.setPackState(chosenArgs, [...chosenKw.keys()]);
+  }
+
+  function syncScopeHint() {
+    setText(live, 'def brew(): secret_spice = "Cardamom"');
+    setText(spell, 'local vs global scope');
+    if (msg) msg.innerHTML = '<strong>3D Glass Wall!</strong> Click either button to fire a laser test between the Dining Room (<em>global</em>) and Kitchen (<em>local</em>).';
+  }
+
+  function goStep(idx) {
+    tabs.forEach((t, i) => t.classList.toggle('is-active', i === idx));
+    panes.forEach((p, i) => p.classList.toggle('is-active', i === idx));
+    if (idx === 0) { studio3d?.setMode('brew'); syncBrew(false); }
+    else if (idx === 1) { studio3d?.setMode('pack'); syncPack(); }
+    else { studio3d?.setMode('scope'); syncScopeHint(); }
+  }
+  tabs.forEach((t) => t.addEventListener('click', () => goStep(parseInt(t.dataset.ep9Step, 10))));
+
+  const grp = (sel, cb) => {
+    const btns = [...el.querySelectorAll(sel)];
+    btns.forEach((b) => b.addEventListener('click', () => { setActive(btns, b); cb(b); syncBrew(true); }));
+  };
+  grp('[data-f9-drink]', (b) => { drink = b.dataset.f9Drink; });
+  grp('[data-f9-size]', (b) => { size = b.dataset.f9Size; });
+  grp('[data-f9-sug]', (b) => { sugar = parseInt(b.dataset.f9Sug, 10); });
+  grp('[data-f9-ret]', (b) => { retMode = b.dataset.f9Ret; });
+  el.querySelector('#ep9-brew-btn')?.addEventListener('click', () => syncBrew(true));
+
+  el.querySelectorAll('[data-f9-arg]').forEach((b) => b.addEventListener('click', () => {
+    const a = b.dataset.f9Arg;
+    if (chosenArgs.has(a)) chosenArgs.delete(a); else chosenArgs.add(a);
+    b.classList.toggle('is-active', chosenArgs.has(a));
+    syncPack();
+  }));
+  el.querySelectorAll('[data-f9-kw]').forEach((b) => b.addEventListener('click', () => {
+    const [k, v] = b.dataset.f9Kw.split(':');
+    if (chosenKw.has(k)) chosenKw.delete(k); else chosenKw.set(k, v);
+    b.classList.toggle('is-active', chosenKw.has(k));
+    syncPack();
+  }));
+
+  const scStatus = el.querySelector('#ep9-sc-status');
+  el.querySelector('#ep9-sc-ok')?.addEventListener('click', () => {
+    studio3d?.fireScope('ok');
+    if (scStatus) { scStatus.textContent = 'GREEN LASER ✓  train_name = "Codeville Express"'; scStatus.style.color = '#86efac'; scStatus.style.borderColor = '#4ade80'; }
+    setText(live, 'print(train_name)  # → "Codeville Express" (OK!)');
+    setText(spell, 'train_name  # readable inside');
+    if (msg) msg.innerHTML = '<strong>Green beam passed right through!</strong> Inside <code>brew()</code>, Python can look out through the glass wall and read global <code>train_name</code>.';
+  });
+  el.querySelector('#ep9-sc-bad')?.addEventListener('click', () => {
+    studio3d?.fireScope('bad');
+    if (scStatus) { scStatus.textContent = 'BLOCKED! NameError: secret_spice not defined'; scStatus.style.color = '#fecdd3'; scStatus.style.borderColor = '#fb7185'; }
+    setText(live, 'print(secret_spice)  # NameError!');
+    setText(spell, 'secret_spice  # NameError!');
+    if (msg) msg.innerHTML = '<strong>Red laser blocked by glass wall!</strong> <code>secret_spice</code> lives ONLY inside <code>brew()</code> — use <code>return</code> to send it out!';
+  });
+
+  goStep(0);
 }
 
 /* ==================== EP 10: SAFETY NET TRAPEZE ==================== */
@@ -3180,7 +3265,7 @@ export function wireSlideInteractions(slideEl, router) {
   initDictsSets(slideEl, router);
   initConditions(slideEl, router);
   initLoops(slideEl, router);
-  initFunctions(slideEl);
+  initFunctions(slideEl, router);
   initExceptions(slideEl);
   initVehicles(slideEl);
   initTextAnalyzer(slideEl);

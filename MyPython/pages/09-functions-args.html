@@ -1,37 +1,89 @@
-<section aria-label="Act III Episode 9 The Magic Kitchen Machine">
-  <div class="story-slide">
-    <div class="story-head" data-reveal style="--stagger:0">
-      <div class="story-eyebrow">Act III · Ep 09 · Lab 11 · Functions, Scope &amp; *args</div>
-      <h2 class="story-title">The <span class="accent-text">Magic Kitchen</span> Machine</h2>
+<section aria-label="Inside Coach PC: 3D Chai Machine, *args/**kwargs and Scope" class="ep4-slide ep9-slide">
+  <!-- Integrated Coach Header -->
+  <div class="ep3-topbar">
+    <button type="button" class="ui-btn" data-goto="1" style="color:#fde047; border-color:rgba(250,204,21,0.4);">← Platform</button>
+    <div class="ep3-title-group">
+      <span class="mono" style="font-size:0.62rem; color:#34d399; font-weight:700; letter-spacing:0.1em;">PC · PANTRY CAR · LAB 11 · THREE.JS 3D STUDIO</span>
+      <h2 class="ep3-title">Pantry <span class="accent-text">Chai Machine</span> · 3D Functions</h2>
     </div>
+    <div class="ep3-tabs" role="tablist" aria-label="Function chapters">
+      <button type="button" class="ep3-tab is-active" role="tab" data-ep9-step="0">1 · Call &amp; Return</button>
+      <button type="button" class="ep3-tab" role="tab" data-ep9-step="1">2 · *args / **kwargs</button>
+      <button type="button" class="ep3-tab" role="tab" data-ep9-step="2">3 · Local vs Global</button>
+    </div>
+  </div>
 
-    <div class="story-stage" data-reveal style="--stagger:1">
-      <div class="kitchen-scene">
-        <div style="display:flex; flex-direction:column; gap:8px;">
-          <span class="mono" style="font-size:0.64rem; color:#facc15; font-weight:700;">🥕 DROP INGREDIENTS (text argument)</span>
-          <textarea id="f9-text" class="py-input" rows="4" style="resize:none;">Mary had a little lamb little lamb little lamb</textarea>
-          <span class="mono" style="font-size:0.64rem; color:#94a3b8;">Inside the kitchen = <strong>local scope</strong> (hidden outside!)</span>
+  <!-- Unified Full-Height Three.js 3D Stage -->
+  <div class="ep3-stage">
+    <div class="ep9-3d-stage">
+      <div class="ep9-3d-wrap">
+        <div id="ep9-3d-host" class="ep9-3d-host" aria-label="Interactive 3D function machine"></div>
+        <div id="ep9-3d-live" class="ep9-3d-live mono">cup = make_drink("Chai")</div>
+        <div class="ep9-3d-hint mono">Drag 360° · Scroll to zoom</div>
+      </div>
+
+      <!-- Compact Control Strip synced to Active Tab -->
+      <div class="ep9-ctrl-strip">
+        <!-- Pane 0: Call & Return -->
+        <div class="ep9-ctrl-pane is-active" data-ep9-pane="0">
+          <div class="ep9-ctrl-grp">
+            <span class="mono ep9-clbl">drink</span>
+            <button type="button" class="ui-btn is-active" data-f9-drink="Chai">Chai</button>
+            <button type="button" class="ui-btn" data-f9-drink="Coffee">Coffee</button>
+            <button type="button" class="ui-btn" data-f9-drink="Matcha">Matcha</button>
+          </div>
+          <div class="ep9-ctrl-grp">
+            <span class="mono ep9-clbl">size</span>
+            <button type="button" class="ui-btn" data-f9-size="Small">Small</button>
+            <button type="button" class="ui-btn is-active" data-f9-size="Medium">Medium</button>
+            <button type="button" class="ui-btn" data-f9-size="Large">Large</button>
+          </div>
+          <div class="ep9-ctrl-grp">
+            <span class="mono ep9-clbl">sugar</span>
+            <button type="button" class="ui-btn" data-f9-sug="0">0</button>
+            <button type="button" class="ui-btn is-active" data-f9-sug="1">1</button>
+            <button type="button" class="ui-btn" data-f9-sug="2">2</button>
+          </div>
+          <div class="ep9-ctrl-grp">
+            <span class="mono ep9-clbl">output</span>
+            <button type="button" class="ui-btn is-active" data-f9-ret="return">return cup</button>
+            <button type="button" class="ui-btn" data-f9-ret="print">print() only</button>
+          </div>
+          <button type="button" id="ep9-brew-btn" class="ep5s-big-btn ep5s-green">Brew ▶</button>
         </div>
 
-        <div class="blender-box">
-          <div class="gear-spin" style="font-size:1.7rem;">⚙️</div>
-          <strong class="mono" style="color:#4ade80; font-size:0.82rem;">def freq(text):</strong>
-          <span class="mono" style="font-size:0.62rem; color:#a7f3d0;">lowercase → split → count</span>
-          <span class="mono" style="font-size:0.62rem; color:#fde047;">return jars</span>
+        <!-- Pane 1: *args & **kwargs -->
+        <div class="ep9-ctrl-pane" data-ep9-pane="1">
+          <div class="ep9-ctrl-grp">
+            <span class="mono ep9-clbl" style="color:#38bdf8;">*args (tuple)</span>
+            <button type="button" class="ui-btn is-active" data-f9-arg="Ginger">Ginger</button>
+            <button type="button" class="ui-btn" data-f9-arg="Cardamom">Cardamom</button>
+            <button type="button" class="ui-btn is-active" data-f9-arg="Mint">Mint</button>
+            <button type="button" class="ui-btn" data-f9-arg="Ice">Ice</button>
+          </div>
+          <div class="ep9-ctrl-grp">
+            <span class="mono ep9-clbl" style="color:#facc15;">**kwargs (dict)</span>
+            <button type="button" class="ui-btn is-active" data-f9-kw="milk:Oat">milk="Oat"</button>
+            <button type="button" class="ui-btn is-active" data-f9-kw="temp:Hot">temp="Hot"</button>
+            <button type="button" class="ui-btn" data-f9-kw="cup:ToGo">cup="ToGo"</button>
+          </div>
+          <div id="ep9-ak-pill" class="ep9-status-pill mono">("Ginger", "Mint") · {"milk": "Oat", "temp": "Hot"}</div>
         </div>
 
-        <div style="display:flex; flex-direction:column; gap:6px;">
-          <span class="mono" style="font-size:0.64rem; color:#4ade80; font-weight:700;">🍯 LABELED OUTPUT JARS</span>
-          <div id="f9-jars" class="jar-shelf"></div>
-          <div id="f9-out" class="mono" style="font-size:0.68rem; color:#94a3b8; text-align:right;"></div>
+        <!-- Pane 2: Local vs Global Scope -->
+        <div class="ep9-ctrl-pane" data-ep9-pane="2">
+          <button type="button" id="ep9-sc-ok" class="ep5s-big-btn ep5s-green">Read train_name inside kitchen</button>
+          <button type="button" id="ep9-sc-bad" class="ep5s-big-btn ep5s-rose">Read secret_spice in dining room</button>
+          <div id="ep9-sc-status" class="ep9-status-pill mono">Test the 3D glass wall!</div>
         </div>
       </div>
     </div>
+  </div>
 
-    <div class="story-foot" data-reveal style="--stagger:2">
-      <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
-      <div class="story-caption"><strong>A function is a reusable recipe machine.</strong> Pass any ingredients in, get clean jars back — no rewriting the kitchen every time!</div>
-      <div class="spell-pill">def freq(*words): return counts</div>
-    </div>
+  <!-- Cohesive Dynamic Py Footer -->
+  <div class="story-foot" style="padding:8px 14px;">
+    <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
+    <div id="ep9-story-msg" class="story-caption"><strong>Spin the 3D Chai Machine!</strong> Drop inputs on the left pad, watch the function brew inside, and catch your returned cup on the right.</div>
+    <div id="ep9-spell" class="spell-pill">def make_drink(drink, size="Medium"):</div>
   </div>
 </section>
