@@ -69,41 +69,60 @@
       </div>
     </div>
 
-    <!-- CHAPTER 3: ALL 7 PYTHON OPERATORS ON ONE LIVE STATION FLOOR (LAB 3) -->
+    <!-- CHAPTER 3: ALL 7 PYTHON OPERATORS + 3D TRAIN CAB THROTTLE CONSOLE (LAB 3) -->
     <div class="ep3-panel" data-ep3-panel="2">
-      <div class="op-deck">
-        <!-- Top Shared Input Tanks: a & b -->
-        <div class="op-input-bar">
-          <label class="op-tank" style="--tc:#38bdf8;">
-            <span class="mono">a = <strong id="op-a-v">10</strong></span>
-            <input id="op-a" type="range" class="py-slider" min="0" max="20" value="10">
-          </label>
-          <label class="op-tank" style="--tc:#facc15;">
-            <span class="mono">b = <strong id="op-b-v">3</strong></span>
-            <input id="op-b" type="range" class="py-slider" min="0" max="10" value="3">
-          </label>
-          <div class="op-presets">
-            <button type="button" class="ui-btn" data-op-pre="10,3">10 &amp; 3</button>
-            <button type="button" class="ui-btn" data-op-pre="14,6">14 &amp; 6</button>
-            <button type="button" class="ui-btn" data-op-pre="2,5">2 &amp; 5</button>
-            <button type="button" class="ui-btn" data-op-pre="9,0">9 &amp; 0</button>
+      <div class="op-cab-layout">
+        <!-- LEFT: 3D Vertical Train Throttle Levers + Multicoloured 3D Round Presets -->
+        <div class="cab-console">
+          <div class="cab-console-lbl">CAB THROTTLES</div>
+          <div class="cab-levers-row">
+            <div class="cab-lever-col" style="--lc:#38bdf8; --lg:#0284c7;">
+              <span class="cab-led" id="op-a-v">10</span>
+              <div class="cab-slot" id="cab-slot-a" data-lever="a" role="slider" aria-label="Throttle lever a" aria-valuemin="0" aria-valuemax="20" aria-valuenow="10" tabindex="0">
+                <div class="cab-ticks" aria-hidden="true"></div>
+                <div class="cab-fill" id="cab-fill-a"></div>
+                <div class="cab-knob" id="cab-knob-a"></div>
+              </div>
+              <span class="cab-name">a</span>
+              <input id="op-a" type="hidden" value="10">
+            </div>
+
+            <div class="cab-lever-col" style="--lc:#facc15; --lg:#b45309;">
+              <span class="cab-led" id="op-b-v">3</span>
+              <div class="cab-slot" id="cab-slot-b" data-lever="b" role="slider" aria-label="Throttle lever b" aria-valuemin="0" aria-valuemax="10" aria-valuenow="3" tabindex="0">
+                <div class="cab-ticks" aria-hidden="true"></div>
+                <div class="cab-fill" id="cab-fill-b"></div>
+                <div class="cab-knob" id="cab-knob-b"></div>
+              </div>
+              <span class="cab-name">b</span>
+              <input id="op-b" type="hidden" value="3">
+            </div>
+          </div>
+
+          <!-- 3D Multicoloured Round Preset Push-Buttons -->
+          <div class="cab-presets-grid" aria-label="Preset operand buttons">
+            <button type="button" class="cab-round-btn" style="--bc:#3b82f6; --bd:#1d4ed8;" data-op-pre="10,3">10·3</button>
+            <button type="button" class="cab-round-btn" style="--bc:#22c55e; --bd:#15803d;" data-op-pre="14,6">14·6</button>
+            <button type="button" class="cab-round-btn" style="--bc:#a855f7; --bd:#7e22ce;" data-op-pre="2,5">2·5</button>
+            <button type="button" class="cab-round-btn" style="--bc:#ef4444; --bd:#b91c1c;" data-op-pre="9,0">9·0</button>
           </div>
         </div>
 
-        <!-- All 7 Operator Machines Working Together Live -->
-        <div id="op-crew-grid" class="op-crew-grid" aria-label="Interactive grid of all 7 Python arithmetic operators"></div>
+        <!-- RIGHT: All 7 Operator Machines + PEMDAS Track -->
+        <div class="op-deck">
+          <div id="op-crew-grid" class="op-crew-grid" aria-label="Interactive grid of all 7 Python arithmetic operators"></div>
 
-        <!-- Compact Precedence Track (PEMDAS) -->
-        <div class="op-pemdas">
-          <span class="mono" style="font-size:0.62rem; color:#94a3b8; font-weight:700;">PRIORITY ORDER (PEMDAS):</span>
-          <span class="op-rank" style="--rc:#94a3b8;">( )</span>
-          <span class="op-arrow">→</span>
-          <span class="op-rank" style="--rc:#f43f5e;">**</span>
-          <span class="op-arrow">→</span>
-          <span class="op-rank" style="--rc:#38bdf8;">*  /  //  %</span>
-          <span class="op-arrow">→</span>
-          <span class="op-rank" style="--rc:#22c55e;">+  −</span>
-          <span class="mono" style="margin-left:auto; font-size:0.6rem; color:#64748b;">Click any operator machine to spotlight it</span>
+          <div class="op-pemdas">
+            <span class="mono" style="font-size:0.62rem; color:#94a3b8; font-weight:700;">PRIORITY (PEMDAS):</span>
+            <span class="op-rank" style="--rc:#94a3b8;">( )</span>
+            <span class="op-arrow">→</span>
+            <span class="op-rank" style="--rc:#f43f5e;">**</span>
+            <span class="op-arrow">→</span>
+            <span class="op-rank" style="--rc:#38bdf8;">*  /  //  %</span>
+            <span class="op-arrow">→</span>
+            <span class="op-rank" style="--rc:#22c55e;">+  −</span>
+            <span class="mono" style="margin-left:auto; font-size:0.6rem; color:#64748b;">Click any operator to spotlight</span>
+          </div>
         </div>
       </div>
     </div>

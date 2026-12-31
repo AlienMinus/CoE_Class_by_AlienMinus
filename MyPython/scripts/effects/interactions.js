@@ -428,12 +428,13 @@ function initParcelMachine(el, router) {
       </div>`;
     }
     if (sym === '*') {
-      const rows = Math.min(4, Math.max(0, b));
-      const cols = Math.min(8, Math.max(0, a));
-      if (rows === 0 || cols === 0) return `<span class="mono" style="font-size:0.68rem; color:#64748b;">0 tiles</span>`;
-      const cells = [];
-      for (let i = 0; i < rows * cols; i++) cells.push(`<span style="width:9px; height:9px; border-radius:2px; background:#38bdf8; display:inline-block;"></span>`);
-      return `<div style="display:grid; grid-template-columns:repeat(${cols}, 9px); gap:3px;">${cells.join('')}</div>`;
+      if (a === 0 || b === 0) return `<span class="mono" style="font-size:0.68rem; color:#64748b;">0 tiles</span>`;
+      const gap = a > 12 || b > 6 ? 1.5 : 2.5;
+      const maxW = Math.floor((196 - (a - 1) * gap) / a);
+      const maxH = Math.floor((54 - (b - 1) * gap) / b);
+      const sz = Math.max(3, Math.min(12, maxW, maxH));
+      const cells = Array.from({ length: a * b }, () => `<span class="op-mul-tile" style="width:${sz}px; height:${sz}px; border-radius:${sz >= 7 ? 2 : 1}px;"></span>`).join('');
+      return `<div class="op-mul-grid" style="grid-template-columns:repeat(${a}, ${sz}px); grid-auto-rows:${sz}px; gap:${gap}px;">${cells}</div>`;
     }
     if (sym === '/') {
       const val = a / b;
@@ -464,14 +465,28 @@ function initParcelMachine(el, router) {
         <span class="mono" style="font-size:0.62rem; color:#fde047;">${rem} / ${b} leftover wedge</span>
       </div>`;
     }
-    // '**' Exponential Power Tower
-    const steps = Math.min(5, Math.max(1, b));
-    const maxP = Math.max(1, Math.pow(Math.max(1, a), steps));
-    const bars = Array.from({ length: steps }, (_, i) => {
-      const h = Math.max(10, (Math.pow(Math.max(1, a), i + 1) / maxP) * 100);
-      return `<div style="width:18px; height:${h}%; border-radius:4px 4px 0 0; background:linear-gradient(180deg,#fb7185,#be123c);"></div>`;
-    }).join('');
-    return `<div style="display:flex; align-items:flex-end; justify-content:center; gap:6px; height:44px; width:100%;">${bars}</div>`;
+    // '**' Exponential Power Line Chart (SVG smooth polyline + area fill + dots)
+    const expSteps = Math.max(2, Math.min(7, b + 1));
+    const vals = Array.from({ length: expSteps }, (_, i) => Math.pow(a, i));
+    const maxV = Math.max(1, ...vals);
+    const W = 280, H = 62, padX = 20, padY = 10;
+    const pts = vals.map((v, i) => {
+      const x = padX + (i / (expSteps - 1)) * (W - padX * 2);
+      const y = H - padY - (v / maxV) * (H - padY * 2);
+      return { x, y, v, i };
+    });
+    const lineD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+    const areaD = `${lineD} L ${pts[pts.length - 1].x.toFixed(1)} ${H - padY} L ${pts[0].x.toFixed(1)} ${H - padY} Z`;
+    const fmt = (n) => (n > 9999 ? n.toExponential(0) : String(n));
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="58" aria-label="Exponent line chart">
+      <line x1="${padX}" y1="${H - padY}" x2="${W - padX}" y2="${H - padY}" stroke="rgba(148,163,184,0.28)" stroke-width="1.5"/>
+      <line x1="${padX}" y1="${padY}" x2="${W - padX}" y2="${padY}" stroke="rgba(148,163,184,0.12)" stroke-dasharray="4 4" stroke-width="1"/>
+      <path d="${areaD}" fill="rgba(244,63,94,0.2)"/>
+      <path d="${lineD}" fill="none" stroke="#fb7185" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      ${pts.map((p) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.8" fill="#fef08a" stroke="#e11d48" stroke-width="1.8"/>`).join('')}
+      <text x="${pts[0].x.toFixed(1)}" y="${H - 1}" text-anchor="middle" font-family="monospace" font-size="7.5" fill="#94a3b8">${a}^0</text>
+      <text x="${pts[pts.length - 1].x.toFixed(1)}" y="${H - 1}" text-anchor="middle" font-family="monospace" font-size="7.5" fill="#fda4af">${a}^${expSteps - 1}=${fmt(vals[vals.length - 1])}</text>
+    </svg>`;
   }
 
   function updateClock() {
@@ -480,6 +495,7 @@ function initParcelMachine(el, router) {
     const b = parseInt(opB.value, 10);
     setText(opAV, String(a));
     setText(opBV, String(b));
+    syncLeverVisuals(a, b);
 
     const ops = [
       { sym: '+',  role: 'COUPLER · ADD',    color: '#22c55e', val: a + b,                         type: 'int',   desc: `<strong>Coupler (<code>+</code>):</strong> Snaps ${a} and ${b} together into <strong>${a + b}</strong>.` },
@@ -518,6 +534,57 @@ function initParcelMachine(el, router) {
     });
   }
 
+  // Sync 3D vertical cab throttle lever visuals
+  const slotA = el.querySelector('#cab-slot-a');
+  const slotB = el.querySelector('#cab-slot-b');
+  const knobA = el.querySelector('#cab-knob-a');
+  const knobB = el.querySelector('#cab-knob-b');
+  const fillA = el.querySelector('#cab-fill-a');
+  const fillB = el.querySelector('#cab-fill-b');
+
+  function syncLeverVisuals(a, b) {
+    const pctA = Math.max(0, Math.min(100, (a / 20) * 100));
+    const pctB = Math.max(0, Math.min(100, (b / 10) * 100));
+    if (knobA) knobA.style.bottom = `${pctA}%`;
+    if (fillA) fillA.style.height = `${pctA}%`;
+    if (knobB) knobB.style.bottom = `${pctB}%`;
+    if (fillB) fillB.style.height = `${pctB}%`;
+    slotA?.setAttribute('aria-valuenow', String(a));
+    slotB?.setAttribute('aria-valuenow', String(b));
+  }
+
+  function wireLever(slotEl, inputEl, maxVal) {
+    if (!slotEl || !inputEl) return;
+    let draggingLever = false;
+    function setFromClientY(clientY) {
+      const r = slotEl.getBoundingClientRect();
+      const t = Math.max(0, Math.min(1, 1 - (clientY - r.top) / r.height));
+      inputEl.value = String(Math.round(t * maxVal));
+      updateClock();
+    }
+    const onMove = (e) => { if (draggingLever) setFromClientY(e.clientY); };
+    const onUp = () => {
+      draggingLever = false;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+    slotEl.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      draggingLever = true;
+      setFromClientY(e.clientY);
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    });
+    slotEl.addEventListener('keydown', (e) => {
+      const cur = parseInt(inputEl.value, 10);
+      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { inputEl.value = String(Math.min(maxVal, cur + 1)); updateClock(); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { inputEl.value = String(Math.max(0, cur - 1)); updateClock(); }
+    });
+    addCleanup(onUp);
+  }
+  wireLever(slotA, opA, 20);
+  wireLever(slotB, opB, 10);
+
   opA?.addEventListener('input', updateClock);
   opB?.addEventListener('input', updateClock);
   el.querySelectorAll('[data-op-pre]').forEach((btn) => btn.addEventListener('click', () => {
@@ -531,8 +598,27 @@ function initParcelMachine(el, router) {
   goStep(0);
 }
 
-/* ==================== EP 04: LASER SLICER & POSTCARD DECODER ==================== */
-function initStringsRegex(el) {
+/* ==================== EP 04: COACH 2S — 4-CHAPTER STRINGS & REGEX ==================== */
+function initStringsRegex(el, router) {
+  const tabs = [...el.querySelectorAll('[data-ep4-step]')];
+  const panels = [...el.querySelectorAll('[data-ep4-panel]')];
+  const msg = el.querySelector('#ep4-story-msg');
+  const spell = el.querySelector('#ep4-spell');
+  if (!tabs.length || !panels.length) return;
+
+  el.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => router?.goTo(parseInt(b.dataset.goto, 10))));
+
+  function goStep(idx) {
+    tabs.forEach((t, i) => t.classList.toggle('is-active', i === idx));
+    panels.forEach((p, i) => p.classList.toggle('is-active', i === idx));
+    if (idx === 0) renderSlice();
+    else if (idx === 1) renderWorkshop();
+    else if (idx === 2) renderFormat();
+    else renderRegex();
+  }
+  tabs.forEach((t) => t.addEventListener('click', () => goStep(parseInt(t.dataset.ep4Step, 10))));
+
+  /* --- Chapter 1: Second-Sitting Train Seat Row Slicer + Immutability + Escapes --- */
   const ruler = el.querySelector('#s4-ruler');
   const sEl = el.querySelector('#s4-s');
   const eEl = el.querySelector('#s4-e');
@@ -541,79 +627,375 @@ function initStringsRegex(el) {
   const evEl = el.querySelector('#s4-ev');
   const stvEl = el.querySelector('#s4-stv');
   const out = el.querySelector('#s4-out');
-  const postcard = el.querySelector('#s4-postcard');
-  const rxIn = el.querySelector('#s4-regex-pat');
-  const rxOut = el.querySelector('#s4-regex-out');
-  if (!ruler || !sEl || !eEl || !stEl || !out) return;
-
+  const lockToast = el.querySelector('#s4-lock-toast');
+  const escOut = el.querySelector('#s4-esc-out');
+  const escBtns = [...el.querySelectorAll('[data-esc]')];
   const sample = 'Michael Jackson';
-  const note = 'Dear Ada, meet Py at Gate 42 in Codeville at 18:30! #Python #Lab4 (bring 3 batteries).';
+  let lockTimer = null;
+  addCleanup(() => clearTimeout(lockTimer));
 
   function hitsFor(len, start, stop, step) {
     const hits = new Set();
     if (step === 0) return hits;
-    const norm = (v, def) => {
+    const norm = (v) => {
       let n = v < 0 ? v + len : v;
       return step > 0 ? Math.max(0, Math.min(len, n)) : Math.max(-1, Math.min(len - 1, n));
     };
-    const s0 = norm(start, step > 0 ? 0 : len - 1);
-    const s1 = norm(stop, step > 0 ? len : -1);
+    const s0 = norm(start);
+    const s1 = norm(stop);
     if (step > 0) for (let i = s0; i < s1; i += step) hits.add(i);
     else for (let i = s0; i > s1; i += step) hits.add(i);
     return hits;
   }
 
+  const slotS = el.querySelector('#s4-slot-s');
+  const slotE = el.querySelector('#s4-slot-e');
+  const slotSt = el.querySelector('#s4-slot-st');
+  const colSt = el.querySelector('#s4-col-st');
+
+  function syncBipolarHLever(slotEl, fillEl, knobEl, val, min, max) {
+    const pct = Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100));
+    const zeroPct = Math.max(0, Math.min(100, ((0 - min) / (max - min)) * 100));
+    if (knobEl) knobEl.style.left = `${pct}%`;
+    if (fillEl) {
+      fillEl.style.left = `${Math.min(pct, zeroPct)}%`;
+      fillEl.style.width = `${Math.abs(pct - zeroPct)}%`;
+    }
+    slotEl?.setAttribute('aria-valuenow', String(val));
+  }
+
+  function wireHRangeLever(slotEl, inputEl, onUpdate, { min, max, step = 1 }) {
+    if (!slotEl || !inputEl) return;
+    let dragging = false;
+    const clampSnap = (raw) => {
+      const clamped = Math.max(min, Math.min(max, raw));
+      const snapped = Math.round((clamped - min) / step) * step + min;
+      return step < 1 ? Number(Math.max(min, Math.min(max, snapped)).toFixed(2)) : Math.max(min, Math.min(max, snapped));
+    };
+    const setFromClientX = (clientX) => {
+      const r = slotEl.getBoundingClientRect();
+      const t = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+      inputEl.value = String(clampSnap(min + t * (max - min)));
+      onUpdate();
+    };
+    const onMove = (ev) => { if (dragging) setFromClientX(ev.clientX); };
+    const onUp = () => {
+      if (!dragging) return;
+      dragging = false;
+      slotEl.classList.remove('is-dragging');
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+    slotEl.addEventListener('pointerdown', (ev) => {
+      ev.preventDefault();
+      dragging = true;
+      slotEl.classList.add('is-dragging');
+      slotEl.focus({ preventScroll: true });
+      setFromClientX(ev.clientX);
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    });
+    slotEl.addEventListener('keydown', (ev) => {
+      const cur = parseFloat(inputEl.value);
+      const jump = ev.shiftKey ? step * 5 : step;
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowUp') {
+        ev.preventDefault();
+        inputEl.value = String(clampSnap(cur + jump));
+        onUpdate();
+      } else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown') {
+        ev.preventDefault();
+        inputEl.value = String(clampSnap(cur - jump));
+        onUpdate();
+      } else if (ev.key === 'Home') {
+        ev.preventDefault();
+        inputEl.value = String(min);
+        onUpdate();
+      } else if (ev.key === 'End') {
+        ev.preventDefault();
+        inputEl.value = String(max);
+        onUpdate();
+      }
+    });
+    addCleanup(onUp);
+  }
+
   function renderSlice() {
+    if (!ruler || !sEl || !eEl || !stEl || !out) return;
     const s = parseInt(sEl.value, 10);
     const e = parseInt(eEl.value, 10);
     const st = parseInt(stEl.value, 10);
     setText(svEl, String(s)); setText(evEl, String(e)); setText(stvEl, String(st));
+    syncBipolarHLever(slotS, el.querySelector('#s4-fill-s'), el.querySelector('#s4-knob-s'), s, -15, 15);
+    syncBipolarHLever(slotE, el.querySelector('#s4-fill-e'), el.querySelector('#s4-knob-e'), e, -15, 15);
+    syncBipolarHLever(slotSt, el.querySelector('#s4-fill-st'), el.querySelector('#s4-knob-st'), st, -3, 3);
+    colSt?.classList.toggle('is-rev', st < 0);
+    colSt?.classList.toggle('is-err', st === 0);
     const hits = hitsFor(sample.length, s, e, st);
+
     ruler.innerHTML = sample.split('').map((ch, i) => `
-      <div class="slice-cell ${hits.has(i) ? 'is-hit' : ''}">
-        <span>${i}</span>
-        <strong>${ch === ' ' ? '␣' : esc(ch)}</strong>
-        <span>${i - sample.length}</span>
-      </div>
+      <button type="button" class="ep4-seat ${hits.has(i) ? 'is-hit' : ''}" data-seat="${i}" title="Click to try s[${i}] = 'X'">
+        <span class="seat-headrest"><span class="ep4-seat-pos">${i}</span></span>
+        <span class="seat-back">
+          <span class="ep4-seat-ch">${ch === ' ' ? '␣' : esc(ch)}</span>
+          <span class="seat-arm left" aria-hidden="true"></span>
+          <span class="seat-arm right" aria-hidden="true"></span>
+        </span>
+        <span class="seat-cushion" aria-hidden="true"></span>
+        <span class="seat-base">
+          <span class="seat-leg" aria-hidden="true"></span>
+          <span class="ep4-seat-neg">${i - sample.length}</span>
+          <span class="seat-leg" aria-hidden="true"></span>
+        </span>
+      </button>
     `).join('');
-    if (st === 0) { setText(out, `s[${s}:${e}:0] → ValueError (step != 0)`); return; }
-    setText(out, `s[${s}:${e}:${st}] → "${sliceSeq(sample, s, e, st)}"`);
+
+    ruler.querySelectorAll('[data-seat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const i = btn.dataset.seat;
+        btn.classList.remove('is-shake'); void btn.offsetWidth; btn.classList.add('is-shake');
+        if (lockToast) {
+          lockToast.hidden = false;
+          lockToast.textContent = `LOCKED: s[${i}] = "X" → TypeError: 'str' object does not support item assignment`;
+          clearTimeout(lockTimer);
+          lockTimer = setTimeout(() => { lockToast.hidden = true; }, 2200);
+        }
+        if (msg) msg.innerHTML = '<strong>Strings are immutable!</strong> You can slice &amp; copy seats, never overwrite one in place.';
+      });
+    });
+
+    if (st === 0) {
+      setText(out, `s[${s}:${e}:0] → ValueError (step cannot be 0)`);
+      setText(spell, 'step != 0');
+      return;
+    }
+    const res = sliceSeq(sample, s, e, st);
+    setText(out, `s[${s}:${e}:${st}] → "${res}"  (len=${res.length})`);
+    setText(spell, `s[${s}:${e}:${st}]  # "${res}"`);
+    if (msg) msg.innerHTML = st < 0
+      ? '<strong>Reverse gear!</strong> A negative step walks backward across the seat row!'
+      : '<strong>Stop index is exclusive!</strong> Notice seat <code>stop</code> itself is never included.';
   }
+
+  [sEl, eEl, stEl].forEach((x) => x?.addEventListener('input', renderSlice));
+  wireHRangeLever(slotS, sEl, renderSlice, { min: -15, max: 15, step: 1 });
+  wireHRangeLever(slotE, eEl, renderSlice, { min: -15, max: 15, step: 1 });
+  wireHRangeLever(slotSt, stEl, renderSlice, { min: -3, max: 3, step: 1 });
+  el.querySelectorAll('[data-slice]').forEach((btn) => btn.addEventListener('click', () => {
+    const [ns, ne, nst] = btn.dataset.slice.split(',');
+    if (sEl) sEl.value = ns;
+    if (eEl) eEl.value = ne;
+    if (stEl) stEl.value = nst;
+    renderSlice();
+  }));
+
+  const escSamples = {
+    nl:    'Line 1\nLine 2',
+    tab:   'Name\tScore',
+    slash: 'C:\\Py\\Lab4',
+    raw:   'r"C:\\new\\test" (no escape!)'
+  };
+  escBtns.forEach((b) => b.addEventListener('click', () => {
+    setActive(escBtns, b);
+    setText(escOut, escSamples[b.dataset.esc] || '');
+  }));
+
+  /* --- Chapter 2: Immutable String Workshop --- */
+  const wsSrc = el.querySelector('#ep4-ws-src');
+  const wsExpr = el.querySelector('#ep4-ws-expr');
+  const wsType = el.querySelector('#ep4-ws-type');
+  const wsOut = el.querySelector('#ep4-ws-out');
+  const wsBtns = [...el.querySelectorAll('[data-ws]')];
+  const baseStr = '  Michael Jackson is 50!  ';
+  let activeWs = 'upper';
+
+  if (wsSrc) wsSrc.textContent = `"${baseStr.replace(/ /g, '·')}"`;
+
+  function renderWorkshop() {
+    if (!wsOut) return;
+    let expr = 's.upper()', rType = 'str', html = '', info = '';
+    if (activeWs === 'upper') { expr = 's.upper()'; html = esc(`"${baseStr.toUpperCase().replace(/ /g, '·')}"`); info = 'Converts every letter to UPPERCASE — returns a new string!'; }
+    else if (activeWs === 'lower') { expr = 's.lower()'; html = esc(`"${baseStr.toLowerCase().replace(/ /g, '·')}"`); info = 'Converts every letter to lowercase — great for search normalization!'; }
+    else if (activeWs === 'title') { expr = 's.title()'; html = esc(`"${baseStr.replace(/\b\w/g, (c) => c.toUpperCase()).replace(/ /g, '·')}"`); info = 'Capitalizes the first letter of every word.'; }
+    else if (activeWs === 'strip') { expr = 's.strip()'; html = esc(`"${baseStr.trim()}"`); info = 'Trims leading & trailing whitespace dots (·) cleanly!'; }
+    else if (activeWs === 'swap') { expr = 's.swapcase()'; html = esc(`"${[...baseStr].map((c) => c === c.toUpperCase() ? c.toLowerCase() : c.toUpperCase()).join('').replace(/ /g, '·')}"`); info = 'Flips uppercase ↔ lowercase across the entire string.'; }
+    else if (activeWs === 'find') { expr = 's.find("Jack")'; rType = 'int'; html = `<strong style="color:#facc15;">10</strong>&nbsp;&nbsp;<span style="font-size:0.74rem; color:#94a3b8;">(starts at index 10)</span>`; info = '.find() returns the first matching seat index!'; }
+    else if (activeWs === 'miss') { expr = 's.find("Zoe")'; rType = 'int'; html = `<strong style="color:#fb7185;">-1</strong>&nbsp;&nbsp;<span style="font-size:0.74rem; color:#94a3b8;">(missing → returns -1 safely!)</span>`; info = 'Unlike .index(), .find() returns -1 instead of crashing.'; }
+    else if (activeWs === 'count') {
+      expr = 's.count("a")'; rType = 'int';
+      const n = (baseStr.match(/a/g) || []).length;
+      html = esc(baseStr).replace(/a/g, '<mark>a</mark>') + ` &nbsp;→&nbsp; <strong style="color:#facc15;">${n}</strong>`;
+      info = `.count("a") found ${n} exact matches.`;
+    } else if (activeWs === 'replace') {
+      expr = 's.replace("Michael", "Ada")';
+      html = esc(`"${baseStr.replace('Michael', 'Ada').trim()}"`);
+      info = 'Replaces every match with a brand-new string (original stays intact!).';
+    } else if (activeWs === 'split') {
+      expr = 's.split()'; rType = 'list[str]';
+      html = baseStr.trim().split(/\s+/).map((w) => `<span class="ep4-chip-tok">"${esc(w)}"</span>`).join('');
+      info = '.split() breaks one string into a list of word tickets!';
+    } else if (activeWs === 'join') {
+      expr = '"-".join(s.split())';
+      html = esc(`"${baseStr.trim().split(/\s+/).join('-')}"`);
+      info = '.join() glues word tickets back into one string using "-"!';
+    } else if (activeWs === 'concat') {
+      expr = 's.strip() + "!"';
+      html = esc(`"${baseStr.trim()}!"`);
+      info = 'Concatenation (+) welds strings end-to-end.';
+    } else {
+      expr = '"Py!" * 3';
+      html = esc('"Py!Py!Py!"');
+      info = 'Replication (*) repeats the string N times!';
+    }
+    setText(wsExpr, expr);
+    setText(wsType, `returns ${rType}`);
+    wsOut.innerHTML = html;
+    setText(spell, expr);
+    if (msg) msg.innerHTML = `<strong>${esc(info)}</strong> Notice the original string on the left NEVER changed!`;
+  }
+  wsBtns.forEach((b) => b.addEventListener('click', () => { activeWs = b.dataset.ws; setActive(wsBtns, b); renderWorkshop(); }));
+
+  /* --- Chapter 3: Boarding Ticket Format Studio --- */
+  const fareEl = el.querySelector('#ep4-fare');
+  const berthEl = el.querySelector('#ep4-berth');
+  const fareV = el.querySelector('#ep4-fare-v');
+  const berthV = el.querySelector('#ep4-berth-v');
+  const btSName = el.querySelector('#bt-s-name');
+  const btSFare = el.querySelector('#bt-s-fare');
+  const btSBerth = el.querySelector('#bt-s-berth');
+  const btSRet = el.querySelector('#bt-s-ret');
+  const btMName = el.querySelector('#bt-m-name');
+  const btMFare = el.querySelector('#bt-m-fare');
+  const btMRet = el.querySelector('#bt-m-ret');
+  const btMStyle = el.querySelector('#bt-m-style');
+  const btMBerth = el.querySelector('#bt-m-berth');
+  const fmtCode = el.querySelector('#ep4-fmt-code');
+  let fmtName = 'Ada', fmtStyle = 'fstr', fmtPrec = 2, fmtAlign = '^';
+
+  function padAlign(str, width, align) {
+    if (str.length >= width) return str;
+    const gap = width - str.length;
+    if (align === '<') return str + '·'.repeat(gap);
+    if (align === '>') return '·'.repeat(gap) + str;
+    const l = Math.floor(gap / 2);
+    return '·'.repeat(l) + str + '·'.repeat(gap - l);
+  }
+
+  function syncHorizontalLever(slotEl, fillEl, knobEl, val, min, max) {
+    const pct = Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100));
+    if (knobEl) knobEl.style.left = `${pct}%`;
+    if (fillEl) fillEl.style.width = `${pct}%`;
+    slotEl?.setAttribute('aria-valuenow', String(val));
+  }
+
+  function renderFormat() {
+    if (!fareEl || !berthEl || !fmtCode) return;
+    const fare = parseFloat(fareEl.value);
+    const berth = parseInt(berthEl.value, 10);
+    syncHorizontalLever(el.querySelector('#ep4-slot-fare'), el.querySelector('#ep4-fill-fare'), el.querySelector('#ep4-knob-fare'), fare, 50, 499.95);
+    syncHorizontalLever(el.querySelector('#ep4-slot-berth'), el.querySelector('#ep4-fill-berth'), el.querySelector('#ep4-knob-berth'), berth, 1, 72);
+    const fareStr = fare.toFixed(fmtPrec);
+    const retStr = (fare * 2).toFixed(fmtPrec);
+    const berthStr = String(berth).padStart(3, '0');
+    const aligned = padAlign(fmtName, 10, fmtAlign);
+    const styleLbl = fmtStyle === 'fstr' ? 'f-string' : fmtStyle === 'format' ? '.format()' : '% legacy';
+
+    setText(fareV, fare.toFixed(2));
+    setText(berthV, String(berth));
+    setText(btSName, `[${aligned}]`);
+    setText(btSFare, `₹${fareStr}`);
+    setText(btSBerth, berthStr);
+    setText(btSRet, `₹${retStr}`);
+    setText(btMName, `[${aligned}]`);
+    setText(btMFare, `₹${fareStr}`);
+    setText(btMRet, `₹${retStr}`);
+    setText(btMStyle, styleLbl);
+    setText(btMBerth, berthStr);
+
+    const code = fmtStyle === 'fstr'
+      ? `f"PAX: [{name:${fmtAlign}10}]  FARE: ₹{fare:.${fmtPrec}f}  RET: ₹{fare*2:.${fmtPrec}f}  BERTH {berth:03d}"`
+      : fmtStyle === 'format'
+        ? `"PAX: [{:${fmtAlign}10}]  FARE: ₹{:.${fmtPrec}f}  RET: ₹{:.${fmtPrec}f}  BERTH {:03d}".format(name, fare, fare*2, berth)`
+        : `"PAX: [%${fmtAlign === '<' ? '-' : ''}10s]  FARE: ₹%.${fmtPrec}f  RET: ₹%.${fmtPrec}f  BERTH %03d" % (name, fare, fare*2, berth)`;
+    setText(fmtCode, code);
+    setText(spell, `f"{fare:.${fmtPrec}f}"  # "₹${fareStr}"`);
+    if (msg) msg.innerHTML = '<strong>Clean ticket formatting!</strong> Prefer modern <code>f-strings</code> for inline math like <code>{fare*2}</code> &amp; zero-padded berths <code>{berth:03d}</code>.';
+  }
+
+  el.querySelectorAll('[data-fmt-name]').forEach((b) => b.addEventListener('click', () => { fmtName = b.dataset.fmtName; setActive([...el.querySelectorAll('[data-fmt-name]')], b); renderFormat(); }));
+  el.querySelectorAll('[data-fmt-style]').forEach((b) => b.addEventListener('click', () => { fmtStyle = b.dataset.fmtStyle; setActive([...el.querySelectorAll('[data-fmt-style]')], b); renderFormat(); }));
+  el.querySelectorAll('[data-fmt-prec]').forEach((b) => b.addEventListener('click', () => { fmtPrec = parseInt(b.dataset.fmtPrec, 10); setActive([...el.querySelectorAll('[data-fmt-prec]')], b); renderFormat(); }));
+  el.querySelectorAll('[data-fmt-align]').forEach((b) => b.addEventListener('click', () => { fmtAlign = b.dataset.fmtAlign; setActive([...el.querySelectorAll('[data-fmt-align]')], b); renderFormat(); }));
+  fareEl?.addEventListener('input', renderFormat);
+  berthEl?.addEventListener('input', renderFormat);
+  wireHRangeLever(el.querySelector('#ep4-slot-fare'), fareEl, renderFormat, { min: 50, max: 499.95, step: 0.05 });
+  wireHRangeLever(el.querySelector('#ep4-slot-berth'), berthEl, renderFormat, { min: 1, max: 72, step: 1 });
+
+  /* --- Chapter 4: Multi-Mode Regex Decoder --- */
+  const postcard = el.querySelector('#s4-postcard');
+  const rxIn = el.querySelector('#s4-regex-pat');
+  const rxOut = el.querySelector('#s4-regex-out');
+  const rxModeBtns = [...el.querySelectorAll('[data-rx-mode]')];
+  const note = [
+    'From: stationmaster@codeville.in',
+    'To: ada.lovelace@python.org',
+    'Subject: Boarding Alert — Train 12951 at 18:30 #Python #Lab4',
+    'Date: 31 Dec 2026',
+    '',
+    'Dear Ada,',
+    'Your seat on Codeville Express (Train 12951) is confirmed for 18:30 at Gate 42.',
+    'For changes, email helpdesk@codeville.in or call +91-9876543210 before 17:45.',
+    'Backup contact: py.bot@myclass.edu (bring 3 batteries).',
+    'Regards, Station Master Vikram',
+  ].join('\n');
+  let rxMode = 'findall';
 
   function renderRegex() {
     if (!postcard || !rxIn || !rxOut) return;
     const pat = rxIn.value;
-    if (!pat) { postcard.textContent = note; setText(rxOut, 'Type a pattern above'); return; }
+    if (!pat) { postcard.textContent = note; setText(rxOut, 'Enter a regex pattern above.'); return; }
     try {
-      const re = new RegExp(pat, 'g');
-      const matches = [];
-      let last = 0;
-      let html = '';
-      for (const m of note.matchAll(re)) {
-        if (!m[0]) break;
-        html += esc(note.slice(last, m.index)) + `<mark>${esc(m[0])}</mark>`;
-        matches.push(m[0]);
-        last = m.index + m[0].length;
+      const reG = new RegExp(pat, 'g');
+      if (rxMode === 'findall') {
+        const matches = []; let last = 0, html = '';
+        for (const m of note.matchAll(reG)) {
+          if (!m[0]) break;
+          html += esc(note.slice(last, m.index)) + `<mark>${esc(m[0])}</mark>`;
+          matches.push(m[0]); last = m.index + m[0].length;
+        }
+        postcard.innerHTML = html + esc(note.slice(last));
+        setText(rxOut, `re.findall(r"${pat}", email) → [${matches.map((x) => `'${x}'`).join(', ')}]  (${matches.length} hits)`);
+        setText(spell, `re.findall(r"${pat}", email)`);
+      } else if (rxMode === 'search') {
+        const m = note.match(new RegExp(pat));
+        if (!m) { postcard.textContent = note; setText(rxOut, `re.search(r"${pat}", email) → None`); }
+        else {
+          postcard.innerHTML = esc(note.slice(0, m.index)) + `<mark>${esc(m[0])}</mark>` + esc(note.slice(m.index + m[0].length));
+          setText(rxOut, `match.group() → "${m[0]}"   |   .span() → (${m.index}, ${m.index + m[0].length})`);
+        }
+        setText(spell, `re.search(r"${pat}", email).span()`);
+      } else if (rxMode === 'sub') {
+        const replaced = note.replace(reG, '[REDACTED]');
+        postcard.innerHTML = esc(replaced).replace(/\[REDACTED\]/g, '<mark>[REDACTED]</mark>');
+        setText(rxOut, `re.sub(r"${pat}", "[REDACTED]", email)`);
+        setText(spell, `re.sub(r"${pat}", "[REDACTED]", email)`);
+      } else {
+        const parts = note.split(reG).filter((x) => x.trim().length > 0).slice(0, 14);
+        postcard.innerHTML = parts.map((p) => `<span class="ep4-chip-tok">${esc(p.trim())}</span>`).join('');
+        setText(rxOut, `re.split(r"${pat}", email) → ${parts.length} chunks`);
+        setText(spell, `re.split(r"${pat}", email)`);
       }
-      html += esc(note.slice(last));
-      postcard.innerHTML = html;
-      setText(rxOut, `Found ${matches.length}: [${matches.slice(0, 8).map((x) => `'${x}'`).join(', ')}]`);
+      if (msg) msg.innerHTML = `<strong>Regex <code>re.${rxMode}()</code> on a real email!</strong> Try Emails, Phone, Digits, Time, Tags, or Names!`;
     } catch (err) {
       postcard.textContent = note;
       setText(rxOut, `re.error: ${err.message}`);
     }
   }
 
-  [sEl, eEl, stEl].forEach((x) => x.addEventListener('input', renderSlice));
+  rxModeBtns.forEach((b) => b.addEventListener('click', () => { rxMode = b.dataset.rxMode; setActive(rxModeBtns, b); renderRegex(); }));
   rxIn?.addEventListener('input', renderRegex);
-  el.querySelectorAll('[data-rx-pre]').forEach((b) => {
-    b.addEventListener('click', () => {
-      if (rxIn) { rxIn.value = b.dataset.rxPre; renderRegex(); }
-    });
-  });
+  el.querySelectorAll('[data-rx-pre]').forEach((b) => b.addEventListener('click', () => { if (rxIn) { rxIn.value = b.dataset.rxPre; renderRegex(); } }));
 
-  renderSlice();
-  renderRegex();
+  goStep(0);
 }
 
 /* ==================== EP 05: SHOPPING TRAIN & TWIN LEASH ==================== */
@@ -1380,7 +1762,7 @@ export function wireSlideInteractions(slideEl, router) {
   initHero(slideEl, router);
   initAdventureMap(slideEl, router);
   initParcelMachine(slideEl, router);
-  initStringsRegex(slideEl);
+  initStringsRegex(slideEl, router);
   initListsTuples(slideEl);
   initDictsSets(slideEl);
   initConditions(slideEl);

@@ -1,41 +1,370 @@
-<section aria-label="Act I Episode 4 Laser Slicer and Secret Decoder">
-  <div class="story-slide">
-    <div class="story-head" data-reveal style="--stagger:0">
-      <div class="story-eyebrow">Act I · Ep 04 · Lab 4 · Strings, Slicing &amp; Regex</div>
-      <h2 class="story-title">The <span class="accent-text">Laser Slicer</span> &amp; Secret Decoder</h2>
+<section aria-label="Inside Coach 2S: Complete Strings and Regex" class="ep4-slide">
+  <!-- Compact Integrated Coach Header -->
+  <div class="ep3-topbar">
+    <button type="button" class="ui-btn" data-goto="1" style="color:#fde047; border-color:rgba(250,204,21,0.4);">← Platform</button>
+    <div class="ep3-title-group">
+      <span class="mono" style="font-size:0.62rem; color:#f59e0b; font-weight:700; letter-spacing:0.1em;">2S · LAB 4 · NOTES CH. 40–41, 64, 75</span>
+      <h2 class="ep3-title">Inside Coach <span class="accent-text">2S</span> · Strings &amp; Regex</h2>
     </div>
+    <div class="ep3-tabs" role="tablist" aria-label="String chapters">
+      <button type="button" class="ep3-tab is-active" role="tab" data-ep4-step="0">1 · Seat Slicer</button>
+      <button type="button" class="ep3-tab" role="tab" data-ep4-step="1">2 · Workshop</button>
+      <button type="button" class="ep3-tab" role="tab" data-ep4-step="2">3 · Format</button>
+      <button type="button" class="ep3-tab" role="tab" data-ep4-step="3">4 · Regex</button>
+    </div>
+  </div>
 
-    <div class="story-stage" style="display:flex; flex-direction:column; gap:12px;" data-reveal style="--stagger:1">
-      <div class="laser-stage">
-        <span class="laser-tag">⚡ NAME-TAG CONVEYOR · LASER BEAM SLICE</span>
-        <div id="s4-ruler" class="slice-ruler" style="border:0; background:transparent; padding:8px 0 4px;"></div>
-        <div style="display:grid; grid-template-columns:repeat(3,1fr) 1.2fr; gap:12px; align-items:center; margin-top:8px;">
-          <label class="mono" style="font-size:0.7rem;">start: <strong id="s4-sv" style="color:#facc15;">0</strong><input id="s4-s" type="range" class="py-slider" min="-15" max="15" value="0"></label>
-          <label class="mono" style="font-size:0.7rem;">stop: <strong id="s4-ev" style="color:#facc15;">7</strong><input id="s4-e" type="range" class="py-slider" min="-15" max="15" value="7"></label>
-          <label class="mono" style="font-size:0.7rem;">step: <strong id="s4-stv" style="color:#facc15;">1</strong><input id="s4-st" type="range" class="py-slider" min="-3" max="3" value="1"></label>
-          <div id="s4-out" class="spell-pill" style="max-width:none; color:#fef08a; border-color:#facc15;">s[0:7:1] → "Michael"</div>
-        </div>
-      </div>
-
-      <div style="display:grid; grid-template-columns:1.2fr 0.8fr; gap:12px; align-items:stretch;">
-        <div id="s4-postcard" class="postcard"></div>
-        <div style="display:flex; flex-direction:column; gap:8px; justify-content:center;">
-          <span class="mono" style="font-size:0.64rem; color:#06b6d4; font-weight:700;">🔍 DETECTIVE MAGNIFIER (re.findall)</span>
-          <input id="s4-regex-pat" type="text" class="py-input" value="\d+">
-          <div class="ui-btn-row">
-            <button type="button" class="ui-btn" data-rx-pre="\d+">Numbers</button>
-            <button type="button" class="ui-btn" data-rx-pre="[A-Z]\w+">Names</button>
-            <button type="button" class="ui-btn" data-rx-pre="#\w+">Hashtags</button>
+  <!-- Full-Height Stage -->
+  <div class="ep3-stage">
+    <!-- CHAPTER 1: TRAIN SEAT ROW SLICER, IMMUTABILITY & ESCAPES -->
+    <div class="ep3-panel is-active" data-ep4-panel="0">
+      <div class="ep4-col">
+        <div class="ep4-seat-deck">
+          <div class="ep4-row-head">
+            <span class="mono" style="font-size:0.62rem; color:#f59e0b; font-weight:800;">SECOND-SITTING ROW · s = "Michael Jackson" (len = 15)</span>
+            <span class="mono" style="font-size:0.6rem; color:#94a3b8;">Click any seat to test immutability lock</span>
           </div>
-          <div id="s4-regex-out" class="mono" style="font-size:0.7rem; color:#86efac;"></div>
+          <div id="s4-ruler" class="ep4-seats"></div>
+          <div id="s4-lock-toast" class="ep4-lock-toast" hidden></div>
+        </div>
+
+        <div class="ep4-slice-controls">
+          <div class="ep4-lever-bank" aria-label="Slice horizontal throttle levers">
+            <span class="ep4-lever-bank-lbl">SLICE THROTTLE DECK</span>
+            <div class="ep4-hlevers-stack">
+              <div class="ep4-hlever-row" style="--lc:#38bdf8; --lg:#0284c7;">
+                <span class="cab-name ep4-hrow-name">start</span>
+                <span id="s4-sv" class="cab-led ep4-hrow-led">0</span>
+                <span class="ep4-endcap ep4-endcap-r">-15</span>
+                <div id="s4-slot-s" class="ep4-hslot" role="slider" tabindex="0" aria-label="Slice start index" aria-valuemin="-15" aria-valuemax="15" aria-valuenow="0">
+                  <span class="ep4-hticks"></span>
+                  <span class="ep4-hzero" aria-hidden="true"></span>
+                  <span id="s4-fill-s" class="ep4-hfill-bi"></span>
+                  <span id="s4-knob-s" class="ep4-hknob"></span>
+                </div>
+                <span class="ep4-endcap">+15</span>
+                <input id="s4-s" type="range" min="-15" max="15" value="0" hidden>
+              </div>
+
+              <div class="ep4-hlever-row" style="--lc:#facc15; --lg:#ca8a04;">
+                <span class="cab-name ep4-hrow-name">stop</span>
+                <span id="s4-ev" class="cab-led ep4-hrow-led">7</span>
+                <span class="ep4-endcap ep4-endcap-r">-15</span>
+                <div id="s4-slot-e" class="ep4-hslot" role="slider" tabindex="0" aria-label="Slice stop index" aria-valuemin="-15" aria-valuemax="15" aria-valuenow="7">
+                  <span class="ep4-hticks"></span>
+                  <span class="ep4-hzero" aria-hidden="true"></span>
+                  <span id="s4-fill-e" class="ep4-hfill-bi"></span>
+                  <span id="s4-knob-e" class="ep4-hknob"></span>
+                </div>
+                <span class="ep4-endcap">+15</span>
+                <input id="s4-e" type="range" min="-15" max="15" value="7" hidden>
+              </div>
+
+              <div id="s4-col-st" class="ep4-hlever-row" style="--lc:#4ade80; --lg:#15803d;">
+                <span class="cab-name ep4-hrow-name">step</span>
+                <span id="s4-stv" class="cab-led ep4-hrow-led">1</span>
+                <span class="ep4-endcap ep4-endcap-r">-3</span>
+                <div id="s4-slot-st" class="ep4-hslot" role="slider" tabindex="0" aria-label="Slice step value" aria-valuemin="-3" aria-valuemax="3" aria-valuenow="1">
+                  <span class="ep4-hticks"></span>
+                  <span class="ep4-hzero" aria-hidden="true"></span>
+                  <span id="s4-fill-st" class="ep4-hfill-bi"></span>
+                  <span id="s4-knob-st" class="ep4-hknob"></span>
+                </div>
+                <span class="ep4-endcap">+3</span>
+                <input id="s4-st" type="range" min="-3" max="3" value="1" hidden>
+              </div>
+            </div>
+          </div>
+
+          <div class="ep4-preset-panel">
+            <span class="ep4-lever-bank-lbl">QUICK PRESETS</span>
+            <div class="ep4-presets">
+              <button type="button" class="ep4-dot-btn" style="--bc:#3b82f6; --bd:#1d4ed8;" data-slice="0,7,1">0:7</button>
+              <button type="button" class="ep4-dot-btn" style="--bc:#06b6d4; --bd:#0e7490;" data-slice="8,15,1">8:15</button>
+              <button type="button" class="ep4-dot-btn" style="--bc:#22c55e; --bd:#15803d;" data-slice="0,15,2">::2</button>
+              <button type="button" class="ep4-dot-btn" style="--bc:#f43f5e; --bd:#be123c;" data-slice="14,-16,-1">::-1</button>
+              <button type="button" class="ep4-dot-btn" style="--bc:#a855f7; --bd:#7e22ce;" data-slice="-7,15,1">-7:</button>
+            </div>
+            <span class="ep4-preset-hint mono">Drag handles or use ← → keys</span>
+          </div>
+        </div>
+
+        <div class="ep4-bottom-split">
+          <div class="ep4-ticket-out">
+            <span class="mono" style="font-size:0.6rem; color:#94a3b8;">SLICED TICKET</span>
+            <strong id="s4-out" class="mono" style="font-size:0.95rem; color:#fef08a;">s[0:7:1] → "Michael"</strong>
+          </div>
+          <div class="ep4-escape-bar">
+            <span class="mono" style="font-size:0.6rem; color:#38bdf8; font-weight:800;">ESCAPES:</span>
+            <button type="button" class="ui-btn is-active" data-esc="nl">\n</button>
+            <button type="button" class="ui-btn" data-esc="tab">\t</button>
+            <button type="button" class="ui-btn" data-esc="slash">\\</button>
+            <button type="button" class="ui-btn" data-esc="raw">r"..."</button>
+            <code id="s4-esc-out" class="ep4-esc-out">Line 1 ↵ Line 2</code>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="story-foot" data-reveal style="--stagger:2">
-      <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
-      <div class="story-caption"><strong>Strings are letter-beads welded on a ribbon.</strong> Slide <code>step = -1</code> to read backwards, or grab clues from the postcard with regex!</div>
-      <div class="spell-pill">s[::-1]  # reverses ribbon!</div>
+    <!-- CHAPTER 2: IMMUTABLE STRING WORKSHOP (ALL METHODS) -->
+    <div class="ep3-panel" data-ep4-panel="1">
+      <div class="ep4-col">
+        <div class="ep4-ws-compare">
+          <div class="ep4-ws-box">
+            <div class="ep4-row-head">
+              <span class="mono" style="font-size:0.62rem; color:#94a3b8; font-weight:800;">ORIGINAL STRING (NEVER MUTATES!)</span>
+              <span class="mono" style="font-size:0.6rem; color:#64748b;">Dots (·) show spaces</span>
+            </div>
+            <div id="ep4-ws-src" class="ep4-ws-src"></div>
+          </div>
+
+          <div class="ep4-ws-arrow" aria-hidden="true">→</div>
+
+          <div class="ep4-ws-box ep4-ws-out-box">
+            <div class="ep4-row-head">
+              <span id="ep4-ws-expr" class="mono" style="font-size:0.68rem; color:#4ade80; font-weight:800;">s.upper()</span>
+              <span id="ep4-ws-type" class="op-type" style="color:#fef08a; border-color:rgba(250,204,21,0.45);">returns str</span>
+            </div>
+            <div id="ep4-ws-out" class="ep4-ws-out"></div>
+          </div>
+        </div>
+
+        <div class="ep4-tool-groups">
+          <div class="ep4-tool-group">
+            <span class="mono">CASE &amp; TRIM</span>
+            <div class="ui-btn-row">
+              <button type="button" class="ui-btn is-active" data-ws="upper">.upper()</button>
+              <button type="button" class="ui-btn" data-ws="lower">.lower()</button>
+              <button type="button" class="ui-btn" data-ws="title">.title()</button>
+              <button type="button" class="ui-btn" data-ws="strip">.strip()</button>
+              <button type="button" class="ui-btn" data-ws="swap">.swapcase()</button>
+            </div>
+          </div>
+          <div class="ep4-tool-group">
+            <span class="mono">SEARCH &amp; EDIT</span>
+            <div class="ui-btn-row">
+              <button type="button" class="ui-btn" data-ws="find">.find("Jack")</button>
+              <button type="button" class="ui-btn" data-ws="miss">.find("Zoe")</button>
+              <button type="button" class="ui-btn" data-ws="count">.count("a")</button>
+              <button type="button" class="ui-btn" data-ws="replace">.replace("Michael","Ada")</button>
+            </div>
+          </div>
+          <div class="ep4-tool-group">
+            <span class="mono">SPLIT · JOIN · OPS</span>
+            <div class="ui-btn-row">
+              <button type="button" class="ui-btn" data-ws="split">.split()</button>
+              <button type="button" class="ui-btn" data-ws="join">"-".join()</button>
+              <button type="button" class="ui-btn" data-ws="concat">+ "!"</button>
+              <button type="button" class="ui-btn" data-ws="repeat">* 2</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
+
+    <!-- CHAPTER 3: BOARDING TICKET FORMAT STUDIO (f-strings, .format, %) -->
+    <div class="ep3-panel" data-ep4-panel="2">
+      <div class="ep4-col ep4-fmt-stack">
+        <!-- Realistic Red & White Boarding Pass / Train Ticket -->
+        <div class="ep4-bticket" aria-label="Live formatted train ticket">
+          <!-- Left & Right semicircular thumb punch notches -->
+          <span class="bt-notch bt-notch-l" aria-hidden="true"></span>
+          <span class="bt-notch bt-notch-r" aria-hidden="true"></span>
+
+          <!-- LEFT STUB (31%) -->
+          <div class="bt-stub">
+            <div class="bt-head bt-head-stub">
+              <strong class="bt-pass-title">Boarding Pass</strong>
+              <span class="bt-pass-sub">Codeville Express · 2S</span>
+            </div>
+            <div class="bt-stub-body">
+              <dl class="bt-kv">
+                <dt>NAME</dt><dd id="bt-s-name">[···Ada····]</dd>
+                <dt>FROM</dt><dd>BSW</dd>
+                <dt>TO</dt><dd>PY-HUB</dd>
+                <dt>CLASS</dt><dd>2S</dd>
+                <dt>FARE</dt><dd id="bt-s-fare">₹149.57</dd>
+              </dl>
+              <div class="bt-stub-foot">
+                <div><span>BERTH</span><strong id="bt-s-berth">007</strong></div>
+                <div><span>DEPART TIME</span><strong>18.45</strong></div>
+                <div><span>RETURN</span><strong id="bt-s-ret">₹299.14</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vertical perforated tear line -->
+          <div class="bt-perf" aria-hidden="true"></div>
+
+          <!-- RIGHT MAIN TICKET (69%) -->
+          <div class="bt-main">
+            <div class="bt-head bt-head-main">
+              <strong class="bt-main-title">TRAIN TICKET</strong>
+              <svg class="bt-train-icon" viewBox="0 0 64 64" aria-hidden="true">
+                <rect x="13" y="8" width="38" height="39" rx="9" fill="#ffffff"/>
+                <rect x="19" y="15" width="12" height="14" rx="2.5" fill="#c62828"/>
+                <rect x="33" y="15" width="12" height="14" rx="2.5" fill="#c62828"/>
+                <circle cx="22" cy="38" r="2.8" fill="#c62828"/>
+                <circle cx="32" cy="38" r="2.6" fill="#c62828"/>
+                <circle cx="42" cy="38" r="2.8" fill="#c62828"/>
+                <rect x="18" y="49" width="28" height="4" rx="2" fill="#ffffff"/>
+                <path d="M18 53 L13 59 M46 53 L51 59" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="bt-main-body">
+              <div class="bt-barcode" aria-hidden="true"></div>
+              <div class="bt-main-content">
+                <div class="bt-meta-grid">
+                  <dl class="bt-kv bt-kv-lg">
+                    <dt>PASSENGER NAME</dt><dd id="bt-m-name">[···Ada····]</dd>
+                    <dt>FROM</dt><dd>BSW</dd>
+                    <dt>TO</dt><dd>PY-HUB</dd>
+                  </dl>
+                  <dl class="bt-kv bt-kv-lg">
+                    <dt>FARE</dt><dd id="bt-m-fare">₹149.57</dd>
+                    <dt>RETURN</dt><dd id="bt-m-ret">₹299.14</dd>
+                    <dt>STYLE</dt><dd id="bt-m-style">f-string</dd>
+                  </dl>
+                </div>
+
+                <div class="bt-big-row">
+                  <div><span>CLASS</span><strong>2S</strong></div>
+                  <div><span>DEPART TIME</span><strong>18.45</strong></div>
+                  <div><span>BERTH</span><strong id="bt-m-berth">007</strong></div>
+                </div>
+
+                <p class="bt-note">* Please be at boarding gate well ahead of departure · Formatted live in Python</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Horizontal Brushed-Steel Lever Control Deck -->
+        <div class="ep4-hdeck">
+          <div class="ep4-hlevers-row" aria-label="Ticket value horizontal levers">
+            <div class="ep4-hlever-group" style="--lc:#facc15; --lg:#ca8a04;">
+              <div class="ep4-hlever-head">
+                <span class="cab-name">fare</span>
+                <span id="ep4-fare-v" class="cab-led ep4-led-wide">149.57</span>
+              </div>
+              <div class="ep4-hlever-track-wrap">
+                <span class="ep4-endcap">50</span>
+                <div id="ep4-slot-fare" class="ep4-hslot" role="slider" tabindex="0" aria-label="Ticket fare" aria-valuemin="50" aria-valuemax="499.95" aria-valuenow="149.57">
+                  <span class="ep4-hticks"></span>
+                  <span id="ep4-fill-fare" class="ep4-hfill"></span>
+                  <span id="ep4-knob-fare" class="ep4-hknob"></span>
+                </div>
+                <span class="ep4-endcap">500</span>
+              </div>
+              <input id="ep4-fare" type="range" min="50" max="499.95" step="0.05" value="149.57" hidden>
+            </div>
+
+            <div class="ep4-hlever-group" style="--lc:#38bdf8; --lg:#0284c7;">
+              <div class="ep4-hlever-head">
+                <span class="cab-name">berth</span>
+                <span id="ep4-berth-v" class="cab-led">7</span>
+              </div>
+              <div class="ep4-hlever-track-wrap">
+                <span class="ep4-endcap">1</span>
+                <div id="ep4-slot-berth" class="ep4-hslot" role="slider" tabindex="0" aria-label="Berth number" aria-valuemin="1" aria-valuemax="72" aria-valuenow="7">
+                  <span class="ep4-hticks"></span>
+                  <span id="ep4-fill-berth" class="ep4-hfill"></span>
+                  <span id="ep4-knob-berth" class="ep4-hknob"></span>
+                </div>
+                <span class="ep4-endcap">72</span>
+              </div>
+              <input id="ep4-berth" type="range" min="1" max="72" value="7" hidden>
+            </div>
+          </div>
+
+          <div class="ep4-hdeck-btns">
+            <div class="ep4-hfield">
+              <span class="mono">NAME</span>
+              <div class="ui-btn-row">
+                <button type="button" class="ui-btn is-active" data-fmt-name="Ada">Ada</button>
+                <button type="button" class="ui-btn" data-fmt-name="Py">Py</button>
+                <button type="button" class="ui-btn" data-fmt-name="Vikram">Vikram</button>
+              </div>
+            </div>
+            <div class="ep4-hfield">
+              <span class="mono">STYLE</span>
+              <div class="ui-btn-row">
+                <button type="button" class="ui-btn is-active" data-fmt-style="fstr">f-string</button>
+                <button type="button" class="ui-btn" data-fmt-style="format">.format()</button>
+                <button type="button" class="ui-btn" data-fmt-style="pct">% legacy</button>
+              </div>
+            </div>
+            <div class="ep4-hfield">
+              <span class="mono">PRECISION &amp; ALIGN</span>
+              <div class="ui-btn-row">
+                <button type="button" class="ui-btn" data-fmt-prec="0">.0f</button>
+                <button type="button" class="ui-btn" data-fmt-prec="1">.1f</button>
+                <button type="button" class="ui-btn is-active" data-fmt-prec="2">.2f</button>
+                <span class="tr3d-sep"></span>
+                <button type="button" class="ui-btn" data-fmt-align="<">&lt;10</button>
+                <button type="button" class="ui-btn is-active" data-fmt-align="^">^10</button>
+                <button type="button" class="ui-btn" data-fmt-align=">">&gt;10</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <pre id="ep4-fmt-code" class="ep3-cell-out ep4-fmt-codebar"></pre>
+      </div>
+    </div>
+
+    <!-- CHAPTER 4: MULTI-MODE REGEX DECODER (import re) -->
+    <div class="ep3-panel" data-ep4-panel="3">
+      <div class="ep4-col">
+        <div class="ep4-rx-top">
+          <div class="ui-btn-row">
+            <button type="button" class="ui-btn is-active" data-rx-mode="findall">re.findall()</button>
+            <button type="button" class="ui-btn" data-rx-mode="search">re.search()</button>
+            <button type="button" class="ui-btn" data-rx-mode="sub">re.sub()</button>
+            <button type="button" class="ui-btn" data-rx-mode="split">re.split()</button>
+          </div>
+          <input id="s4-regex-pat" type="text" class="py-input" style="max-width:250px;" value="[\w.-]+@[\w.-]+\.\w+">
+          <div class="ui-btn-row">
+            <button type="button" class="ui-btn" data-rx-pre="[\w.-]+@[\w.-]+\.\w+">Emails</button>
+            <button type="button" class="ui-btn" data-rx-pre="\+91-\d{10}">Phone</button>
+            <button type="button" class="ui-btn" data-rx-pre="\d+">Digits</button>
+            <button type="button" class="ui-btn" data-rx-pre="\d{2}:\d{2}">Time</button>
+            <button type="button" class="ui-btn" data-rx-pre="#\w+">Tags</button>
+            <button type="button" class="ui-btn" data-rx-pre="[A-Z]\w+">Names</button>
+          </div>
+        </div>
+
+        <div class="ep4-email-win" aria-label="Sample email message">
+          <div class="ep4-email-bar">
+            <div class="ep4-email-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="ep4-email-brand mono">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
+              Inbox · Codeville Mail
+            </div>
+            <span class="ep4-email-pill mono">VERIFIED SENDER</span>
+          </div>
+          <div id="s4-postcard" class="ep4-email-body"></div>
+        </div>
+
+        <pre id="s4-regex-out" class="ep3-cell-out" style="color:#86efac; font-size:0.78rem;"></pre>
+
+        <div class="ep4-rx-key mono">
+          <span><strong>\d</strong> digit</span>
+          <span><strong>\w</strong> word char</span>
+          <span><strong>\s</strong> space</span>
+          <span><strong>+</strong> 1 or more</span>
+          <span><strong>\.</strong> literal dot</span>
+          <span><strong>^ / $</strong> start / end</span>
+          <span><strong>\b</strong> word edge</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cohesive Dynamic Py Caption Footer -->
+  <div class="story-foot" style="padding:8px 14px;">
+    <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
+    <div id="ep4-story-msg" class="story-caption"><strong>Strings are Second-Sitting seats!</strong> Each character has a positive &amp; negative seat number — and seats are bolted down (immutable).</div>
+    <div id="ep4-spell" class="spell-pill">s[0:7:1]  # "Michael"</div>
   </div>
 </section>
