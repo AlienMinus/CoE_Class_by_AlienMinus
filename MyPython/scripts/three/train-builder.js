@@ -8,6 +8,7 @@ import {
   buildStationBoardTextures,
   buildCoachLabelTexture,
   buildShopTextures,
+  buildTicketCounterTextures,
   buildTailXTexture
 } from './pbr-textures.js';
 
@@ -967,6 +968,77 @@ export function buildRailwayWorld(scene) {
     steamEmitters.push(new THREE.Vector3(sx + 1.8, TRAIN_SPEC.platformY + 3.45, -4.7));
   });
 
+  /* ==================== 8. INDIAN RAILWAYS TICKET COUNTER (UTS / PRS) ON PLATFORM 1 ==================== */
+  const tktTex = buildTicketCounterTextures();
+  track(tktTex.frontMap); track(tktTex.frontEmissive);
+  track(tktTex.signMap); track(tktTex.signEmissive);
+
+  const tktWallMat = track(new THREE.MeshStandardMaterial({ color: 0x0f2942, roughness: 0.56, metalness: 0.28 }));
+  const tktFrontMat = track(new THREE.MeshStandardMaterial({
+    map: tktTex.frontMap,
+    emissive: 0xffffff,
+    emissiveMap: tktTex.frontEmissive,
+    emissiveIntensity: 0.78,
+    roughness: 0.22,
+    metalness: 0.22
+  }));
+  const tktSignMat = track(new THREE.MeshStandardMaterial({
+    map: tktTex.signMap,
+    emissive: 0xffffff,
+    emissiveMap: tktTex.signEmissive,
+    emissiveIntensity: 0.62,
+    roughness: 0.3,
+    metalness: 0.12
+  }));
+
+  const ticketMeshes = [];
+  const ticketX = -21.2;
+  const tktGroup = new THREE.Group();
+  tktGroup.position.set(ticketX, TRAIN_SPEC.platformY, -6.2);
+
+  const tktBody = new THREE.Mesh(track(new THREE.BoxGeometry(6.4, 3.2, 3.0)), [
+    tktWallMat, tktWallMat, roofMat, tktWallMat, tktFrontMat, tktWallMat
+  ]);
+  tktBody.position.y = 1.6;
+  tktBody.castShadow = true;
+  tktGroup.add(tktBody);
+
+  const tktRoof = new THREE.Mesh(track(new THREE.BoxGeometry(7.0, 0.2, 1.75)), track(new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.4, metalness: 0.35 })));
+  tktRoof.position.set(0, 3.26, 1.98);
+  tktRoof.rotation.x = 0.2;
+  tktGroup.add(tktRoof);
+
+  const tktSign = new THREE.Mesh(track(new THREE.BoxGeometry(6.0, 1.32, 0.18)), [
+    tktWallMat, tktWallMat, tktWallMat, tktWallMat, tktSignMat, tktWallMat
+  ]);
+  tktSign.position.set(0, 4.02, 1.48);
+  tktGroup.add(tktSign);
+
+  // Small stainless-steel queue divider railing out front
+  const qRailGeo = track(new THREE.CylinderGeometry(0.03, 0.03, 4.2, 8));
+  qRailGeo.rotateZ(Math.PI / 2);
+  const qRail = new THREE.Mesh(qRailGeo, handrailMat);
+  qRail.position.set(0, 0.85, 2.35);
+  tktGroup.add(qRail);
+  [-1.9, 0, 1.9].forEach((qx) => {
+    const qp = new THREE.Mesh(track(new THREE.CylinderGeometry(0.035, 0.035, 0.9, 8)), handrailMat);
+    qp.position.set(qx, 0.45, 2.35);
+    tktGroup.add(qp);
+  });
+
+  const tktLight = new THREE.PointLight(0x7dd3fc, 14, 18, 1.65);
+  tktLight.position.set(0, 2.55, 2.45);
+  tktGroup.add(tktLight);
+
+  tktGroup.traverse((child) => {
+    if (child.isMesh) {
+      child.userData.isTicket = true;
+      child.userData.ticketX = ticketX;
+      ticketMeshes.push(child);
+    }
+  });
+  scene.add(tktGroup);
+
   return {
     rakeGroup,
     wheelSets,
@@ -975,6 +1047,8 @@ export function buildRailwayWorld(scene) {
     doorAnimEntries,
     shopMeshes,
     shopSpots,
+    ticketMeshes,
+    ticketX,
     coachPositions,
     steamEmitters,
     totalTrainLen,

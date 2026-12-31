@@ -13,6 +13,7 @@ import { MYPYTHON_CHEATSHEET } from '../data/cheatsheet.data.js';
 import { runPy, sliceSeq } from './py-runner.js';
 import { COACHES } from '../three/coaches.data.js';
 import { mountTrainViewer } from '../three/train-viewer.js';
+import { mountBaggageScanner } from '../three/baggage-scanner.js';
 
 let cleanups = [];
 const addCleanup = (fn) => cleanups.push(fn);
@@ -145,6 +146,49 @@ function initAdventureMap(el, router) {
     setText(spellEl, 'chai.serve("hot")');
   }
 
+  function renderTicketPanel() {
+    panel.style.setProperty('--pc', '#38bdf8');
+    panel.innerHTML = `
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+        <span class="mono" style="background:#38bdf8; color:#06101c; font-weight:800; font-size:0.66rem; padding:2px 8px; border-radius:999px;">🎫 TICKET COUNTER</span>
+        <span class="mono" style="font-size:0.62rem; color:#bae6fd;">UTS / PRS · BSW</span>
+      </div>
+      <div style="font-size:0.75rem; color:#e0f2fe; line-height:1.4;">Reserve your Python Express coach &amp; print an instant boarding ticket!</div>
+      <label class="mono" style="font-size:0.62rem; color:#94a3b8;">DESTINATION COACH:</label>
+      <select id="tkt-dest" class="py-input" style="font-size:0.72rem; padding:5px 8px;">
+        ${COACHES.map((c, i) => `<option value="${i}" ${i === cur ? 'selected' : ''}>${esc(c.code)} · ${esc(c.milestone)}</option>`).join('')}
+      </select>
+      <button id="tkt-book-btn" type="button" class="board-btn" style="background:#38bdf8; border-color:#38bdf8; color:#06101c;">🎫 Print Boarding Ticket</button>
+      <div id="tkt-pass" class="mono" style="display:none; font-size:0.62rem; color:#fef08a; background:rgba(6,12,24,0.85); border:1px dashed #facc15; border-radius:8px; padding:7px 9px; line-height:1.48;"></div>
+      <button id="tkt-board-btn" type="button" class="board-btn" style="display:none;">Board Now →</button>
+      <button id="tkt-back-btn" type="button" class="ui-btn" style="margin-top:auto;">← Back to Train</button>
+    `;
+    let bookedIdx = cur;
+    panel.querySelector('#tkt-book-btn')?.addEventListener('click', () => {
+      bookedIdx = parseInt(panel.querySelector('#tkt-dest')?.value || '0', 10);
+      const dest = COACHES[bookedIdx];
+      const pnr = `PY3-${Math.floor(1000 + Math.random() * 9000)}`;
+      const seat = `LB-${String((bookedIdx * 3 + 7) % 72 + 1).padStart(2, '0')}`;
+      const pass = panel.querySelector('#tkt-pass');
+      const boardBtn = panel.querySelector('#tkt-board-btn');
+      if (pass) {
+        pass.style.display = 'block';
+        pass.innerHTML = `PNR: <strong>${pnr}</strong> · 12026 PYTHON EXP<br>FROM: BSW (PF 01) → <strong>${esc(dest.code)} (${esc(dest.milestone)})</strong><br>BERTH: ${seat} · STATUS: <span style="color:#4ade80;">CNF ✓</span>`;
+      }
+      if (boardBtn) {
+        boardBtn.style.display = 'block';
+        boardBtn.textContent = `Board ${dest.code} (${dest.milestone}) →`;
+      }
+    });
+    panel.querySelector('#tkt-board-btn')?.addEventListener('click', () => router?.goTo(COACHES[bookedIdx].slide));
+    panel.querySelector('#tkt-back-btn')?.addEventListener('click', () => {
+      renderPanel();
+      viewer.focusCoach(cur);
+    });
+    setText(posBadge, '🎫 TICKET COUNTER · UTS / PRS');
+    setText(spellEl, 'ticket.book(coach)');
+  }
+
   const viewer = mountTrainViewer(stage, {
     initialCoach: 0,
     onSelectCoach(idx) {
@@ -173,6 +217,18 @@ function initAdventureMap(el, router) {
     onVisitShop() {
       stopAuto();
       renderShopPanel();
+    },
+    onHoverTicket(isOver) {
+      if (isOver) {
+        setText(posBadge, '🎫 Click counter to book a Python Ticket →');
+      } else {
+        const c = COACHES[cur];
+        setText(posBadge, c.isEngine ? 'WAP-7 · PYTHON 3 INTERPRETER' : `${c.code} · ${c.milestone}`);
+      }
+    },
+    onVisitTicket() {
+      stopAuto();
+      renderTicketPanel();
     },
     onEnterCoach(idx) {
       stopAuto();
@@ -227,92 +283,107 @@ function initAdventureMap(el, router) {
   renderPanel();
 }
 
-/* ==================== EP 03: THE PARCEL SHAPE MACHINE ==================== */
-function initParcelMachine(el) {
-  const rawInput = el.querySelector('#b-raw-val');
-  const inLbl = el.querySelector('#p3-in-lbl');
-  const gateFn = el.querySelector('#p3-gate-fn');
-  const outBox = el.querySelector('#p3-out-box');
-  const outVal = el.querySelector('#p3-out-val');
-  const outType = el.querySelector('#p3-out-type');
-  const spellOut = el.querySelector('#b-cast-out');
+/* ==================== EP 03: 3-CHAPTER INTERACTIVE STORY (LABS 1–3) ==================== */
+function initParcelMachine(el, router) {
+  const tabs = [...el.querySelectorAll('[data-ep3-step]')];
+  const panels = [...el.querySelectorAll('[data-ep3-panel]')];
   const msg = el.querySelector('#p3-story-msg');
+  const spellOut = el.querySelector('#b-cast-out');
+  if (!tabs.length || !panels.length) return;
+
+  function goStep(idx) {
+    tabs.forEach((t, i) => t.classList.toggle('is-active', i === idx));
+    panels.forEach((p, i) => p.classList.toggle('is-active', i === idx));
+    if (idx === 0) {
+      if (msg) msg.innerHTML = '<strong>Chapter 1 · Google Colab:</strong> Flip the power switch to wake up Python 3 inside your cloud notebook!';
+      setText(spellOut, 'print("Hello, Codeville!")');
+    } else if (idx === 1) {
+      updateParcel(false);
+    } else if (idx === 2) {
+      updateClock();
+    }
+  }
+  tabs.forEach((t) => t.addEventListener('click', () => goStep(parseInt(t.dataset.ep3Step, 10))));
+  el.querySelectorAll('[data-ep3-jump]').forEach((b) => b.addEventListener('click', () => goStep(parseInt(b.dataset.ep3Jump, 10))));
+  el.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => router?.goTo(parseInt(b.dataset.goto, 10))));
+
+  /* --- Chapter 1: Colab Boot & Comment Highlight --- */
+  const bootBtn = el.querySelector('#ep3-boot-btn');
+  const bootOut = el.querySelector('#ep3-boot-out');
+  const cmBtn = el.querySelector('#ep3-cm-btn');
+  let showCm = false;
+
+  bootBtn?.addEventListener('click', () => {
+    setText(bootOut, '⚡ Connecting to Colab runtime...\nHello, Codeville!\nPython 3.12  ✓ Ready!');
+    if (msg) msg.innerHTML = '<strong>Runtime online!</strong> Notice how Python skipped the grey <code># comment</code> line completely.';
+    setText(spellOut, 'import sys; sys.version');
+  });
+  cmBtn?.addEventListener('click', () => {
+    showCm = !showCm;
+    el.querySelector('#ep3-c1')?.classList.toggle('is-dim', showCm);
+    ['ep3-c2', 'ep3-c3', 'ep3-c4'].forEach((id) => el.querySelector(`#${id}`)?.classList.toggle('is-lit', showCm));
+    cmBtn.textContent = showCm ? 'Show All Lines' : '👁 Highlight # Comment vs Code';
+  });
+
+  /* --- Chapter 2: Unified In-Scene 3D Luggage Shelf + X-Ray Baggage Scanner --- */
+  const scannerHost = el.querySelector('#ep3-scanner-3d');
+  const resetBagsBtn = el.querySelector('#ep3-reset-bags');
   const castBtns = [...el.querySelectorAll('[data-cast]')];
-  const minSlider = el.querySelector('#p3-min');
-  const minVal = el.querySelector('#p3-min-v');
-  const pizza = el.querySelector('#p3-pizza');
-  const mathStory = el.querySelector('#p3-math-story');
-  if (!rawInput || !outBox) return;
-
   let mode = 'int';
+  let scanner3d = null;
 
-  function updateParcel() {
-    const raw = rawInput.value.trim();
-    setText(inLbl, raw === '' ? '""' : `"${raw.slice(0, 7)}"`);
-    setText(gateFn, `${mode}(x)`);
-
-    outBox.className = 'parcel-box';
-    if (mode === 'int') {
-      if (/^-?\d+$/.test(raw)) {
-        outBox.classList.add('shape-int');
-        setText(outVal, String(parseInt(raw, 10)));
-        setText(outType, 'int cube');
-        setText(spellOut, `int("${raw}") → ${parseInt(raw, 10)}`);
-        if (msg) msg.innerHTML = '<strong>Clean morph!</strong> Whole digits pack tightly into a solid blue <code>int</code> cube.';
-      } else {
-        outBox.classList.add('shape-err');
-        setText(outVal, 'JAM!');
-        setText(outType, 'ValueError');
-        setText(spellOut, `int("${raw}") → ValueError!`);
-        if (msg) msg.innerHTML = `<strong>CLANK! Shaper jammed!</strong> Python can’t squeeze <code>"${esc(raw)}"</code> directly into an <code>int</code> cube.`;
-      }
-    } else if (mode === 'float') {
+  function computeCastResult(raw, castMode) {
+    if (castMode === 'int') {
+      if (/^-?\d+$/.test(raw)) return { ok: true, label: String(parseInt(raw, 10)), spell: `int("${raw}") → ${parseInt(raw, 10)}`, msg: `<strong>Cleared!</strong> Your bag exited with integer value <code>${parseInt(raw, 10)}</code>.` };
+      return { ok: false, label: 'ValueError!', spell: `int("${raw}") → ValueError!`, msg: `<strong>ALARM! Scanner jammed!</strong> Can’t convert <code>"${esc(raw)}"</code> directly to <code>int</code>.` };
+    }
+    if (castMode === 'float') {
       const n = Number(raw);
       if (raw !== '' && !Number.isNaN(n)) {
         const s = Number.isInteger(n) ? `${n}.0` : String(n);
-        outBox.classList.add('shape-float');
-        setText(outVal, s);
-        setText(outType, 'float flask');
-        setText(spellOut, `float("${raw}") → ${s}`);
-        if (msg) msg.innerHTML = '<strong>Decimal flask!</strong> <code>float</code> holds smooth liquid values with a decimal point.';
-      } else {
-        outBox.classList.add('shape-err');
-        setText(outVal, 'JAM!');
-        setText(outType, 'ValueError');
-        setText(spellOut, `float("${raw}") → ValueError!`);
-        if (msg) msg.innerHTML = `<strong>Not a number!</strong> <code>float("${esc(raw)}")</code> raises a <code>ValueError</code>.`;
+        return { ok: true, label: s, spell: `float("${raw}") → ${s}`, msg: `<strong>Cleared!</strong> Your bag exited with decimal float <code>${s}</code>.` };
       }
-    } else if (mode === 'str') {
-      outBox.classList.add('shape-str');
-      setText(outVal, `"${raw.slice(0, 6)}"`);
-      setText(outType, 'str scroll');
-      setText(spellOut, `str(x) → "${raw}"`);
-      if (msg) msg.innerHTML = '<strong>Universal wrapper!</strong> Literally anything fits inside a purple <code>str</code> text scroll.';
-    } else if (mode === 'bool') {
-      const truth = raw.length > 0;
-      outBox.classList.add(truth ? 'shape-bool' : 'shape-err');
-      setText(outVal, truth ? 'True' : 'False');
-      setText(outType, truth ? 'switch ON' : 'switch OFF');
-      setText(spellOut, `bool("${raw}") → ${truth ? 'True' : 'False'}`);
-      if (msg) msg.innerHTML = truth
-        ? '<strong>Light ON!</strong> Any non-empty text (even <code>"0"</code>!) flips <code>bool()</code> to <code>True</code>.'
-        : '<strong>Light OFF!</strong> Only an empty scroll <code>""</code> flips <code>bool()</code> to <code>False</code>.';
+      return { ok: false, label: 'ValueError!', spell: `float("${raw}") → ValueError!`, msg: `<strong>ALARM! Not a number!</strong> <code>float("${esc(raw)}")</code> raised <code>ValueError</code>.` };
     }
+    if (castMode === 'str') {
+      return { ok: true, label: `"${raw}"`, spell: `str(x) → "${raw}"`, msg: `<strong>Cleared!</strong> Everything stays valid inside quotes: <code>"${esc(raw)}"</code>.` };
+    }
+    const truth = raw.length > 0;
+    return {
+      ok: true,
+      label: truth ? 'True' : 'False',
+      spell: `bool("${raw}") → ${truth ? 'True' : 'False'}`,
+      msg: truth ? '<strong>Cleared!</strong> Non-empty bag content evaluates to <code>True</code>.' : '<strong>Cleared!</strong> Empty duffle <code>""</code> evaluates to <code>False</code>.'
+    };
   }
 
-  function updateClock() {
-    if (!minSlider || !pizza || !mathStory) return;
-    const total = parseInt(minSlider.value, 10);
-    setText(minVal, String(total));
-    const hrs = Math.floor(total / 60);
-    const rem = total % 60;
-    const chunks = [];
-    for (let i = 0; i < hrs; i++) {
-      chunks.push(`<div class="pizza-chunk" style="flex:60; background:#3b82f6;">60m</div>`);
+  function ensureScanner() {
+    if (!scanner3d && scannerHost) {
+      scanner3d = mountBaggageScanner(scannerHost, {
+        computeCast: computeCastResult,
+        onScanState({ phase, val, res }) {
+          if (phase === 'scanning') {
+            if (msg) msg.innerHTML = `<strong>Scanning <code>"${esc(val)}"</code>...</strong> Watch it pass through the cutaway X-ray glass!`;
+            setText(spellOut, `${mode}("${val}")  # scanning`);
+          } else if (phase === 'revealed' && res) {
+            if (msg) msg.innerHTML = res.msg;
+            setText(spellOut, res.spell);
+          } else if (phase === 'reset') {
+            if (msg) msg.innerHTML = '<strong>All 8 bags returned to the shelf!</strong> Drag any 3D luggage onto the left belt to scan again.';
+            setText(spellOut, `${mode}(bag)`);
+          }
+        }
+      });
+      scanner3d.setMode(mode);
     }
-    if (rem > 0) chunks.push(`<div class="pizza-chunk" style="flex:${rem}; background:#facc15;">${rem}m</div>`);
-    pizza.innerHTML = chunks.join('');
-    mathStory.innerHTML = `${total} / 60 = <strong>${(total / 60).toFixed(2)}</strong> hrs (exact)<br>${total} // 60 = <strong>${hrs}</strong> full hrs &nbsp;·&nbsp; ${total} % 60 = <strong>${rem}</strong> leftover min`;
+  }
+  addCleanup(() => { scanner3d?.dispose(); scanner3d = null; });
+
+  function updateParcel() {
+    ensureScanner();
+    scanner3d?.setMode(mode);
+    if (msg) msg.innerHTML = `<strong>Scanner set to <code>${mode}(x)</code>.</strong> Drag any 3D bag from the shelf onto the left belt!`;
+    setText(spellOut, `${mode}(bag)`);
   }
 
   castBtns.forEach((btn) => {
@@ -322,17 +393,142 @@ function initParcelMachine(el) {
       updateParcel();
     });
   });
-  el.querySelectorAll('[data-raw-pre]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      rawInput.value = btn.dataset.rawPre;
-      updateParcel();
-    });
+  resetBagsBtn?.addEventListener('click', () => {
+    ensureScanner();
+    scanner3d?.resetAll();
   });
-  rawInput.addEventListener('input', updateParcel);
-  minSlider?.addEventListener('input', updateClock);
 
-  updateParcel();
+  /* --- Chapter 3: All 7 Python Arithmetic Operators Live Station Scene --- */
+  const opA = el.querySelector('#op-a');
+  const opB = el.querySelector('#op-b');
+  const opAV = el.querySelector('#op-a-v');
+  const opBV = el.querySelector('#op-b-v');
+  const crewGrid = el.querySelector('#op-crew-grid');
+  let spotOp = '+';
+
+  function buildOpViz(sym, a, b) {
+    if ((sym === '/' || sym === '//' || sym === '%') && b === 0) {
+      return `<div class="mono" style="color:#f87171; font-size:0.72rem; font-weight:800;">ALARM: Cannot divide by 0!</div>`;
+    }
+    if (sym === '+') {
+      const tot = Math.max(1, a + b);
+      return `<div style="display:flex; width:100%; height:22px; gap:4px; align-items:center;">
+        <div style="flex:${Math.max(0.5, a)}; height:100%; border-radius:6px; background:#38bdf8; color:#06101c; font-family:monospace; font-size:0.66rem; font-weight:800; display:grid; place-items:center;">${a}</div>
+        <span style="color:#22c55e; font-weight:900;">+</span>
+        <div style="flex:${Math.max(0.5, b)}; height:100%; border-radius:6px; background:#facc15; color:#06101c; font-family:monospace; font-size:0.66rem; font-weight:800; display:grid; place-items:center;">${b}</div>
+      </div>`;
+    }
+    if (sym === '-') {
+      const max = Math.max(1, a, b);
+      const keepPct = Math.max(0, (a - b) / max) * 100;
+      const cutPct = Math.min(a, b) / max * 100;
+      return `<div style="display:flex; width:100%; height:22px; border-radius:6px; overflow:hidden; background:rgba(255,255,255,0.06);">
+        <div style="width:${keepPct}%; background:#4ade80;"></div>
+        <div style="width:${cutPct}%; background:repeating-linear-gradient(45deg,#ef4444,#ef4444 4px,#450a0a 4px,#450a0a 8px); opacity:0.85;"></div>
+      </div>`;
+    }
+    if (sym === '*') {
+      const rows = Math.min(4, Math.max(0, b));
+      const cols = Math.min(8, Math.max(0, a));
+      if (rows === 0 || cols === 0) return `<span class="mono" style="font-size:0.68rem; color:#64748b;">0 tiles</span>`;
+      const cells = [];
+      for (let i = 0; i < rows * cols; i++) cells.push(`<span style="width:9px; height:9px; border-radius:2px; background:#38bdf8; display:inline-block;"></span>`);
+      return `<div style="display:grid; grid-template-columns:repeat(${cols}, 9px); gap:3px;">${cells.join('')}</div>`;
+    }
+    if (sym === '/') {
+      const val = a / b;
+      const frac = val - Math.floor(val);
+      const deg = frac * 360;
+      const rad = (deg * Math.PI) / 180;
+      const ex = 26 + Math.sin(rad) * 20;
+      const ey = 26 - Math.cos(rad) * 20;
+      const arc = frac === 0 ? '' : `<path d="M26 26 L26 6 A20 20 0 ${deg > 180 ? 1 : 0} 1 ${ex.toFixed(1)} ${ey.toFixed(1)} Z" fill="#facc15"/>`;
+      return `<div style="display:flex; align-items:center; gap:10px;">
+        <svg viewBox="0 0 52 52" width="44" height="44"><circle cx="26" cy="26" r="20" fill="#0f2544" stroke="#60a5fa" stroke-width="2.5"/>${arc}</svg>
+        <span class="mono" style="font-size:0.68rem; color:#bae6fd;">Exact float<br>${Number.isInteger(val) ? `${val}.0` : val.toFixed(2)}</span>
+      </div>`;
+    }
+    if (sym === '//') {
+      const full = Math.floor(a / b);
+      const shown = Math.min(8, full);
+      const boxes = Array.from({ length: shown }, () => `<span style="width:16px; height:16px; border-radius:4px; background:#22c55e; display:grid; place-items:center; font-size:0.55rem; color:#052e16; font-weight:900;">${b}</span>`).join('');
+      return `<div style="display:flex; gap:4px; flex-wrap:wrap; justify-content:center;">${boxes || '<span class="mono" style="font-size:0.66rem; color:#64748b;">0 full</span>'}${full > 8 ? `<span class="mono" style="font-size:0.66rem; color:#86efac;">+${full - 8}</span>` : ''}</div>`;
+    }
+    if (sym === '%') {
+      const rem = a % b;
+      const pct = (rem / b) * 100;
+      return `<div style="display:flex; flex-direction:column; width:100%; gap:4px; align-items:center;">
+        <div style="width:100%; height:16px; border-radius:999px; background:rgba(255,255,255,0.08); overflow:hidden;">
+          <div style="width:${pct}%; height:100%; background:#facc15; transition:width 220ms ease;"></div>
+        </div>
+        <span class="mono" style="font-size:0.62rem; color:#fde047;">${rem} / ${b} leftover wedge</span>
+      </div>`;
+    }
+    // '**' Exponential Power Tower
+    const steps = Math.min(5, Math.max(1, b));
+    const maxP = Math.max(1, Math.pow(Math.max(1, a), steps));
+    const bars = Array.from({ length: steps }, (_, i) => {
+      const h = Math.max(10, (Math.pow(Math.max(1, a), i + 1) / maxP) * 100);
+      return `<div style="width:18px; height:${h}%; border-radius:4px 4px 0 0; background:linear-gradient(180deg,#fb7185,#be123c);"></div>`;
+    }).join('');
+    return `<div style="display:flex; align-items:flex-end; justify-content:center; gap:6px; height:44px; width:100%;">${bars}</div>`;
+  }
+
+  function updateClock() {
+    if (!opA || !opB || !crewGrid) return;
+    const a = parseInt(opA.value, 10);
+    const b = parseInt(opB.value, 10);
+    setText(opAV, String(a));
+    setText(opBV, String(b));
+
+    const ops = [
+      { sym: '+',  role: 'COUPLER · ADD',    color: '#22c55e', val: a + b,                         type: 'int',   desc: `<strong>Coupler (<code>+</code>):</strong> Snaps ${a} and ${b} together into <strong>${a + b}</strong>.` },
+      { sym: '-',  role: 'UNLOADER · SUB',   color: '#4ade80', val: a - b,                         type: 'int',   desc: `<strong>Unloader (<code>−</code>):</strong> Removes ${b} from ${a}, leaving <strong>${a - b}</strong>.` },
+      { sym: '*',  role: 'CLONER · MUL',     color: '#38bdf8', val: a * b,                         type: 'int',   desc: `<strong>Grid Cloner (<code>*</code>):</strong> Repeats ${a} tiles across ${b} rows → <strong>${a * b}</strong>.` },
+      { sym: '/',  role: 'SLICER · DIV',     color: '#60a5fa', val: b === 0 ? 'ZeroDiv!' : (Number.isInteger(a / b) ? `${a / b}.0` : (a / b).toFixed(2)), type: b === 0 ? 'err' : 'float', desc: b === 0 ? '<strong>ZeroDivisionError!</strong> Never divide by 0!' : `<strong>Exact Slicer (<code>/</code>):</strong> ALWAYS returns a <code>float</code> (even when exact!).` },
+      { sym: '//', role: 'PACKER · FLOOR',   color: '#facc15', val: b === 0 ? 'ZeroDiv!' : Math.floor(a / b), type: b === 0 ? 'err' : 'int', desc: b === 0 ? '<strong>ZeroDivisionError!</strong> Floor division also needs b ≠ 0.' : `<strong>Crate Packer (<code>//</code>):</strong> Packs <strong>${Math.floor(a / b)}</strong> full groups of ${b}, dropping the fraction!` },
+      { sym: '%',  role: 'LEFTOVER · MOD',   color: '#f59e0b', val: b === 0 ? 'ZeroDiv!' : a % b, type: b === 0 ? 'err' : 'int', desc: b === 0 ? '<strong>ZeroDivisionError!</strong> Modulo needs b ≠ 0.' : `<strong>Overflow Bin (<code>%</code>):</strong> Catches the exact remainder <strong>${a % b}</strong> after packing.` },
+      { sym: '**', role: 'BOOSTER · POWER',  color: '#f43f5e', val: Math.pow(a, b) > 999999 ? Math.pow(a, b).toExponential(1) : Math.pow(a, b), type: 'int', wide: true, desc: `<strong>Power Booster (<code>**</code>):</strong> Multiplies ${a} by itself ${b} times → exponential surge!` }
+    ];
+
+    crewGrid.innerHTML = ops.map((o) => `
+      <button type="button" class="op-card ${o.wide ? 'op-card-wide' : ''} ${spotOp === o.sym ? 'is-spot' : ''}" data-op-sym="${o.sym}" style="--oc:${o.color};">
+        <div class="op-card-top">
+          <span class="op-sym">${o.sym}</span>
+          <span class="op-role">${o.role}</span>
+        </div>
+        <div class="op-viz">${buildOpViz(o.sym, a, b)}</div>
+        <div class="op-readout">
+          <span class="op-expr">${a} ${o.sym} ${b} =</span>
+          <span class="op-val ${o.type === 'err' ? 'is-err' : ''}">${o.val}</span>
+          <span class="op-type">${o.type}</span>
+        </div>
+      </button>
+    `).join('');
+
+    const active = ops.find((o) => o.sym === spotOp) || ops[0];
+    if (msg) msg.innerHTML = active.desc;
+    setText(spellOut, `${a} ${active.sym} ${b}  # → ${active.val} (${active.type})`);
+
+    crewGrid.querySelectorAll('[data-op-sym]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        spotOp = btn.dataset.opSym;
+        updateClock();
+      });
+    });
+  }
+
+  opA?.addEventListener('input', updateClock);
+  opB?.addEventListener('input', updateClock);
+  el.querySelectorAll('[data-op-pre]').forEach((btn) => btn.addEventListener('click', () => {
+    const [pa, pb] = btn.dataset.opPre.split(',');
+    if (opA) opA.value = pa;
+    if (opB) opB.value = pb;
+    updateClock();
+  }));
+
   updateClock();
+  goStep(0);
 }
 
 /* ==================== EP 04: LASER SLICER & POSTCARD DECODER ==================== */
@@ -1183,7 +1379,7 @@ export function wireSlideInteractions(slideEl, router) {
   if (!slideEl) return;
   initHero(slideEl, router);
   initAdventureMap(slideEl, router);
-  initParcelMachine(slideEl);
+  initParcelMachine(slideEl, router);
   initStringsRegex(slideEl);
   initListsTuples(slideEl);
   initDictsSets(slideEl);

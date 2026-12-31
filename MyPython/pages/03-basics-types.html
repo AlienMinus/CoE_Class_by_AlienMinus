@@ -1,59 +1,118 @@
-<section aria-label="Act I Episode 3 The Parcel Machine">
-  <div class="story-slide">
-    <div class="story-head" data-reveal style="--stagger:0">
-      <div class="story-eyebrow">Act I · Ep 03 · Labs 1–3 · Types, Casting &amp; Division</div>
-      <h2 class="story-title">The <span class="accent-text">Parcel Shape</span> Machine</h2>
+<section aria-label="Inside Coach EOG and UR/GS: Google Colab, Types and Math" class="ep3-slide">
+  <!-- Compact Integrated Coach Story Header -->
+  <div class="ep3-topbar">
+    <button type="button" class="ui-btn" data-goto="1" style="color:#fde047; border-color:rgba(250,204,21,0.4);">← Platform</button>
+    <div class="ep3-title-group">
+      <span class="mono" style="font-size:0.62rem; color:#facc15; font-weight:700; letter-spacing:0.1em;">EOG · UR/GS · LABS 1–3</span>
+      <h2 class="ep3-title">Inside the <span class="accent-text">Power &amp; Cargo</span> Car</h2>
     </div>
+    <div class="ep3-tabs" role="tablist" aria-label="Story chapters">
+      <button type="button" class="ep3-tab is-active" role="tab" data-ep3-step="0">1 · Power On</button>
+      <button type="button" class="ep3-tab" role="tab" data-ep3-step="1">2 · Shape Shifter</button>
+      <button type="button" class="ep3-tab" role="tab" data-ep3-step="2">3 · Operator Crew</button>
+    </div>
+  </div>
 
-    <div class="story-stage" data-reveal style="--stagger:1">
-      <div class="parcel-belt-scene">
-        <div style="display:flex; flex-direction:column; gap:10px;">
-          <div style="display:flex; gap:8px; align-items:center;">
-            <span class="mono" style="font-size:0.68rem; color:#94a3b8; white-space:nowrap;">Parcel label:</span>
-            <input id="b-raw-val" type="text" class="py-input" value="42" placeholder="Try 42, 3.14, hello, or empty">
-            <button type="button" class="ui-btn" data-raw-pre="hello">"hello"</button>
-            <button type="button" class="ui-btn" data-raw-pre="3.9">"3.9"</button>
-            <button type="button" class="ui-btn" data-raw-pre="">""</button>
-          </div>
-          <div class="belt-track">
-            <div class="belt-stripes" aria-hidden="true"></div>
-            <div id="p3-in-box" class="parcel-box shape-raw">
-              <span id="p3-in-lbl" style="font-size:0.9rem;">"42"</span>
-              <span style="font-size:0.55rem; opacity:0.8;">RAW str</span>
-            </div>
-            <div class="scanner-gate">
-              <div class="scanner-beam" aria-hidden="true"></div>
-              <span id="p3-gate-fn" class="mono" style="font-size:0.78rem; font-weight:700; color:#facc15;">int(x)</span>
-              <span style="font-size:0.55rem; color:#fef08a;">SHAPER</span>
-            </div>
-            <div id="p3-out-box" class="parcel-box shape-int">
-              <span id="p3-out-val" style="font-size:0.9rem;">42</span>
-              <span id="p3-out-type" style="font-size:0.55rem; opacity:0.85;">int</span>
-            </div>
-          </div>
-          <div class="ui-btn-row" style="justify-content:center;">
-            <button type="button" class="ui-btn is-active" data-cast="int">int(x) · Cube</button>
-            <button type="button" class="ui-btn" data-cast="float">float(x) · Flask</button>
-            <button type="button" class="ui-btn" data-cast="str">str(x) · Scroll</button>
-            <button type="button" class="ui-btn" data-cast="bool">bool(x) · Switch</button>
-          </div>
+  <!-- Full-Height Dynamic Visual Story Stage -->
+  <div class="ep3-stage">
+    <!-- CHAPTER 1: GOOGLE COLAB & COMMENTS (LAB 1) -->
+    <div class="ep3-panel is-active" data-ep3-panel="0">
+      <div class="ep3-comic-grid">
+        <div class="ep3-comic-card">
+          <span class="ep3-chip" style="--cc:#facc15;">SCENE 01 · NO SETUP</span>
+          <div style="font-size:2.1rem; text-align:center;">⚡☁️</div>
+          <p><strong>Power up in Google Colab.</strong> No heavy installs — your code runs straight inside a cloud notebook cell wired to <code>Python 3.12</code>.</p>
+          <button id="ep3-boot-btn" type="button" class="board-btn">▶ Flip Power Switch</button>
         </div>
 
-        <div class="clock-split">
-          <span class="mono" style="font-size:0.64rem; color:#facc15; font-weight:700;">⏱ SHIFT SPLITTER (142 MIN ALBUM)</span>
-          <label class="mono" style="font-size:0.7rem; color:#cbd5e1;">Total minutes: <strong id="p3-min-v">142</strong>
-            <input id="p3-min" type="range" class="py-slider" min="30" max="240" value="142">
-          </label>
-          <div id="p3-pizza" class="pizza-bar"></div>
-          <div id="p3-math-story" class="mono" style="font-size:0.72rem; color:#86efac; line-height:1.5;"></div>
+        <div class="ep3-comic-card ep3-colab-card">
+          <span class="ep3-chip" style="--cc:#38bdf8;">SCENE 02 · LIVE NOTEBOOK CELL</span>
+          <div class="ep3-cell-box">
+            <div class="ep3-cell-line" id="ep3-c1"><span class="ep3-cm"># Human note — Python skips this!</span></div>
+            <div class="ep3-cell-line" id="ep3-c2"><span class="ep3-kw">import</span> sys</div>
+            <div class="ep3-cell-line" id="ep3-c3"><span class="ep3-fn">print</span>(<span class="ep3-st">"Hello, Codeville!"</span>)</div>
+            <div class="ep3-cell-line" id="ep3-c4"><span class="ep3-fn">print</span>(<span class="ep3-st">"Python"</span>, sys.version[:4])</div>
+          </div>
+          <pre id="ep3-boot-out" class="ep3-cell-out">Waiting for power switch...</pre>
+          <button id="ep3-cm-btn" type="button" class="ui-btn" style="align-self:flex-start;">👁 Highlight # Comment vs Code</button>
+        </div>
+
+        <div class="ep3-comic-card" style="justify-content:space-between;">
+          <span class="ep3-chip" style="--cc:#22c55e;">SCENE 03 · NEXT STOP</span>
+          <div style="display:flex; flex-direction:column; gap:8px; align-items:center; text-align:center;">
+            <div style="font-size:2rem;">📦➜🔵</div>
+            <p>Power is online! Now step deeper into the cargo bay where raw labels get morphed into real Python shapes.</p>
+          </div>
+          <button type="button" class="board-btn" style="background:#22c55e; border-color:#22c55e;" data-ep3-jump="1">Chapter 2: Shape Shifter →</button>
         </div>
       </div>
     </div>
 
-    <div class="story-foot" data-reveal style="--stagger:2">
-      <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
-      <div id="p3-story-msg" class="story-caption"><strong>Values have physical shapes!</strong> Try typing <code>"hello"</code> and hitting <code>int(x)</code> to jam the shaper gate!</div>
-      <div id="b-cast-out" class="spell-pill">int("42") → 42</div>
+    <!-- CHAPTER 2: IN-SCENE 3D LUGGAGE SHELF + X-RAY BAGGAGE SCANNER (LAB 2) -->
+    <div class="ep3-panel" data-ep3-panel="1">
+      <div class="ep3-shifter-wrap" style="gap:8px; height:100%;">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <div class="ep3-gate-row" style="flex:1; min-width:300px;">
+            <button type="button" class="ep3-gate-btn is-active" data-cast="int"><strong>int(x)</strong><span>Whole Number</span></button>
+            <button type="button" class="ep3-gate-btn" data-cast="float"><strong>float(x)</strong><span>Decimal</span></button>
+            <button type="button" class="ep3-gate-btn" data-cast="str"><strong>str(x)</strong><span>Text</span></button>
+            <button type="button" class="ep3-gate-btn" data-cast="bool"><strong>bool(x)</strong><span>True / False</span></button>
+          </div>
+          <button id="ep3-reset-bags" type="button" class="ui-btn" style="height:100%; padding:8px 14px;">↺ Reset Bags</button>
+        </div>
+
+        <!-- Full-Height Unified 3D Scene: 8 actual 3D bags on shelf + cutaway X-ray belt -->
+        <div class="xray-3d-wrap" style="flex:1; min-height:290px;">
+          <div id="ep3-scanner-3d" class="xray-3d-canvas"></div>
+          <div class="tr3d-hud-hint" style="bottom:8px; right:10px; max-width:96%; white-space:nowrap;">Drag any 3D bag → left belt</div>
+        </div>
+      </div>
     </div>
+
+    <!-- CHAPTER 3: ALL 7 PYTHON OPERATORS ON ONE LIVE STATION FLOOR (LAB 3) -->
+    <div class="ep3-panel" data-ep3-panel="2">
+      <div class="op-deck">
+        <!-- Top Shared Input Tanks: a & b -->
+        <div class="op-input-bar">
+          <label class="op-tank" style="--tc:#38bdf8;">
+            <span class="mono">a = <strong id="op-a-v">10</strong></span>
+            <input id="op-a" type="range" class="py-slider" min="0" max="20" value="10">
+          </label>
+          <label class="op-tank" style="--tc:#facc15;">
+            <span class="mono">b = <strong id="op-b-v">3</strong></span>
+            <input id="op-b" type="range" class="py-slider" min="0" max="10" value="3">
+          </label>
+          <div class="op-presets">
+            <button type="button" class="ui-btn" data-op-pre="10,3">10 &amp; 3</button>
+            <button type="button" class="ui-btn" data-op-pre="14,6">14 &amp; 6</button>
+            <button type="button" class="ui-btn" data-op-pre="2,5">2 &amp; 5</button>
+            <button type="button" class="ui-btn" data-op-pre="9,0">9 &amp; 0</button>
+          </div>
+        </div>
+
+        <!-- All 7 Operator Machines Working Together Live -->
+        <div id="op-crew-grid" class="op-crew-grid" aria-label="Interactive grid of all 7 Python arithmetic operators"></div>
+
+        <!-- Compact Precedence Track (PEMDAS) -->
+        <div class="op-pemdas">
+          <span class="mono" style="font-size:0.62rem; color:#94a3b8; font-weight:700;">PRIORITY ORDER (PEMDAS):</span>
+          <span class="op-rank" style="--rc:#94a3b8;">( )</span>
+          <span class="op-arrow">→</span>
+          <span class="op-rank" style="--rc:#f43f5e;">**</span>
+          <span class="op-arrow">→</span>
+          <span class="op-rank" style="--rc:#38bdf8;">*  /  //  %</span>
+          <span class="op-arrow">→</span>
+          <span class="op-rank" style="--rc:#22c55e;">+  −</span>
+          <span class="mono" style="margin-left:auto; font-size:0.6rem; color:#64748b;">Click any operator machine to spotlight it</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cohesive Dynamic Py Story Caption Footer -->
+  <div class="story-foot" style="padding:8px 14px;">
+    <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
+    <div id="p3-story-msg" class="story-caption"><strong>Step 1:</strong> Flip the Colab power switch to wake up Python 3 inside Codeville!</div>
+    <div id="b-cast-out" class="spell-pill">print("Hello, Codeville!")</div>
   </div>
 </section>

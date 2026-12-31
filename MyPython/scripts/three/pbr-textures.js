@@ -677,6 +677,82 @@ export function buildShopTextures() {
   };
 }
 
+/** Authentic Indian Railways UTS / PRS Ticket Counter storefront + signboard */
+export function buildTicketCounterTextures() {
+  const sw = 512, sh = 256;
+  const col = makeCanvas(sw, sh);
+  const em = makeCanvas(sw, sh);
+
+  // Classic IR blue-teal tiled booking booth wall
+  col.ctx.fillStyle = '#0f2942';
+  col.ctx.fillRect(0, 0, sw, sh);
+  em.ctx.fillStyle = '#000000';
+  em.ctx.fillRect(0, 0, sw, sh);
+
+  // Twin glowing ticket windows with glass talking grilles
+  [96, 304].forEach((wx) => {
+    col.ctx.fillStyle = '#071121';
+    col.ctx.fillRect(wx - 8, 42, 128, 124);
+    const wg = col.ctx.createLinearGradient(wx, 50, wx, 158);
+    wg.addColorStop(0, '#bae6fd');
+    wg.addColorStop(0.65, '#38bdf8');
+    wg.addColorStop(1, '#0c4a6e');
+    col.ctx.fillStyle = wg;
+    col.ctx.fillRect(wx, 50, 112, 108);
+    em.ctx.fillStyle = '#0ea5e9';
+    em.ctx.fillRect(wx + 2, 52, 108, 104);
+
+    // Circular speaker grille holes + pass-through tray slot
+    col.ctx.fillStyle = 'rgba(7,17,33,0.72)';
+    col.ctx.beginPath(); col.ctx.arc(wx + 56, 104, 18, 0, Math.PI * 2); col.ctx.fill();
+    col.ctx.fillRect(wx + 32, 140, 48, 14);
+    col.ctx.fillStyle = '#e2e8f0';
+    for (let g = 0; g < 6; g++) {
+      col.ctx.fillRect(wx + 44 + g * 4, 96, 2, 16);
+    }
+  });
+
+  // Lower counter shelf band
+  col.ctx.fillStyle = '#1e3a5f';
+  col.ctx.fillRect(0, 178, sw, 78);
+  col.ctx.fillStyle = '#facc15';
+  col.ctx.fillRect(0, 174, sw, 8);
+
+  // Signboard: "TICKETS · UTS / PRS"
+  const bw = 512, bh = 128;
+  const bCol = makeCanvas(bw, bh);
+  const bEm = makeCanvas(bw, bh);
+  bCol.ctx.fillStyle = '#0c4a6e';
+  bCol.ctx.fillRect(0, 0, bw, bh);
+  bCol.ctx.strokeStyle = '#facc15';
+  bCol.ctx.lineWidth = 10;
+  bCol.ctx.strokeRect(8, 8, bw - 16, bh - 16);
+  bCol.ctx.textAlign = 'center';
+  bCol.ctx.font = '800 44px "Space Grotesk", Arial, sans-serif';
+  bCol.ctx.fillStyle = '#facc15';
+  bCol.ctx.fillText('TICKET COUNTER', bw / 2, 68);
+  bCol.ctx.font = '700 22px monospace';
+  bCol.ctx.fillStyle = '#bae6fd';
+  bCol.ctx.fillText('UTS / PRS  ·  BSW PLATFORM 01', bw / 2, 102);
+
+  bEm.ctx.fillStyle = '#062033';
+  bEm.ctx.fillRect(0, 0, bw, bh);
+  bEm.ctx.textAlign = 'center';
+  bEm.ctx.font = '800 44px "Space Grotesk", Arial, sans-serif';
+  bEm.ctx.fillStyle = '#facc15';
+  bEm.ctx.fillText('TICKET COUNTER', bw / 2, 68);
+  bEm.ctx.font = '700 22px monospace';
+  bEm.ctx.fillStyle = '#38bdf8';
+  bEm.ctx.fillText('UTS / PRS  ·  BSW PLATFORM 01', bw / 2, 102);
+
+  return {
+    frontMap: finalizeTex(col.c),
+    frontEmissive: finalizeTex(em.c),
+    signMap: finalizeTex(bCol.c),
+    signEmissive: finalizeTex(bEm.c)
+  };
+}
+
 /** Soft layered radial puff texture for volumetric steam & ground fog */
 export function buildSteamPuffTexture() {
   const s = 256;

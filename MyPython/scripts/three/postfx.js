@@ -256,8 +256,8 @@ export function createAtmosphereAndPostFX(renderer, scene, camera, { platformBou
     uniforms: {
       tScene: { value: sceneRT.texture },
       tBloom: { value: blurRT_B.texture },
-      uBloomStrength: { value: 0.56 },
-      uExposure: { value: 1.15 }
+      uBloomStrength: { value: 0.48 },
+      uExposure: { value: 1.24 }
     }
   }));
   const fsMesh = new THREE.Mesh(fsQuadGeo, brightMat);

@@ -8,7 +8,7 @@ import { createAtmosphereAndPostFX } from './postfx.js';
  * Mounts the high-magnification interactive night-rain Three.js Python 3 Express viewer.
  * Returns a control API with `focusCoach`, `setPreset`, `toggleRain`, and `dispose`.
  */
-export function mountTrainViewer(container, { onSelectCoach, onEnterCoach, onHoverDoor, onVisitShop, onHoverShop, initialCoach = 0 } = {}) {
+export function mountTrainViewer(container, { onSelectCoach, onEnterCoach, onHoverDoor, onVisitShop, onHoverShop, onVisitTicket, onHoverTicket, initialCoach = 0 } = {}) {
   const width = Math.max(container.clientWidth || 780, 320);
   const height = Math.max(container.clientHeight || 420, 260);
   const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
@@ -41,15 +41,18 @@ export function mountTrainViewer(container, { onSelectCoach, onEnterCoach, onHov
   const nightEnv = buildNightHDRI(renderer);
   scene.environment = nightEnv.texture;
 
-  // Practical ambient + cool silver moonlight rim tracing roof bevels & pantograph
-  const hemi = new THREE.HemisphereLight(0x6ba4e8, 0x161d2b, 0.48);
+  // Practical ambient + moonlight key + snow-bounce fill + cool rear rim light
+  const hemi = new THREE.HemisphereLight(0x8bbbf0, 0x202a3d, 0.66);
   scene.add(hemi);
-  const moonDir = new THREE.DirectionalLight(0xaad0ff, 1.38);
+  const moonDir = new THREE.DirectionalLight(0xb8d8ff, 1.58);
   moonDir.position.set(-14, 24, 18);
   moonDir.castShadow = true;
   moonDir.shadow.mapSize.set(1024, 1024);
   scene.add(moonDir);
-  const rimLight = new THREE.DirectionalLight(0x60a5fa, 0.92);
+  const frontFill = new THREE.DirectionalLight(0x93c5fd, 0.8);
+  frontFill.position.set(-8, 6, 20);
+  scene.add(frontFill);
+  const rimLight = new THREE.DirectionalLight(0x60a5fa, 1.05);
   rimLight.position.set(18, 14, -20);
   scene.add(rimLight);
 
@@ -111,6 +114,7 @@ export function mountTrainViewer(container, { onSelectCoach, onEnterCoach, onHov
   let downX = 0, downY = 0;
   let hoveredDoorEntry = null;
   let hoveredShop = false;
+  let hoveredTicket = false;
   let enteringDoor = null; // { coachIdx, timer }
 
   function updatePointer(e) {
@@ -141,6 +145,18 @@ export function mountTrainViewer(container, { onSelectCoach, onEnterCoach, onHov
     } else if (hoveredShop) {
       hoveredShop = false;
       onHoverShop?.(false);
+    }
+    if (!nextEntry && !hoveredShop && world.ticketMeshes?.length) {
+      const tktHits = raycaster.intersectObjects(world.ticketMeshes, false);
+      const isTkt = tktHits.length > 0;
+      if (isTkt !== hoveredTicket) {
+        hoveredTicket = isTkt;
+        renderer.domElement.style.cursor = isTkt ? 'pointer' : 'grab';
+        onHoverTicket?.(isTkt);
+      }
+    } else if (hoveredTicket) {
+      hoveredTicket = false;
+      onHoverTicket?.(false);
     }
   });
 
@@ -181,7 +197,18 @@ export function mountTrainViewer(container, { onSelectCoach, onEnterCoach, onHov
       }
     }
 
-    // 3. Otherwise clicking a coach body or overhead label glides to inspect it
+    // 3. Clicking the Ticket Counter glides right up to the UTS/PRS booking window!
+    if (world.ticketMeshes?.length) {
+      const tktHits = raycaster.intersectObjects(world.ticketMeshes, false);
+      if (tktHits.length) {
+        const tx = tktHits[0].object.userData.ticketX ?? -21.2;
+        focusShop(tx);
+        onVisitTicket?.(tx);
+        return;
+      }
+    }
+
+    // 4. Otherwise clicking a coach body or overhead label glides to inspect it
     const hits = raycaster.intersectObjects(world.coachMeshes, false);
     if (hits.length) {
       const idx = hits[0].object.userData.coachIndex;
