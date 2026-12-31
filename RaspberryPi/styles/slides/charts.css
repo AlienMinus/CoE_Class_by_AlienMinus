@@ -1,0 +1,474 @@
+/* ==========================================================================
+   Animated Benchmark & Scaling Charts
+   ========================================================================== */
+
+.chart-panel {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  padding: clamp(18px, 2.4vw, 28px);
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.chart-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.chart-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 92px;
+  align-items: center;
+  gap: 14px;
+}
+
+.bar-label {
+  display: flex;
+  flex-direction: column;
+}
+
+.bar-model {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--text-primary);
+}
+
+.bar-year {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.bar-track {
+  position: relative;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(var(--era-accent-rgb), 0.72), var(--era-accent));
+  box-shadow: 0 0 18px rgba(var(--era-accent-rgb), 0.35);
+  transition: width 820ms var(--ease-out-expo);
+}
+
+.bar-row.is-peak .bar-fill {
+  background: linear-gradient(90deg, var(--copper), var(--pi-crimson));
+}
+
+.bar-value {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-align: right;
+}
+
+.chart-summary-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.summary-callout {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.summary-callout strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2.3vw, 2rem);
+  color: var(--era-accent);
+}
+
+.summary-callout span {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 720px) {
+  .bar-row {
+    grid-template-columns: 112px minmax(0, 1fr) 74px;
+    gap: 8px;
+  }
+
+  .chart-summary-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   Slide 12: Detailed 26-Board Comparison Table
+   ========================================================================== */
+
+.compare-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  padding: clamp(12px, 1.8vw, 18px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.36);
+  min-height: 0;
+  flex: 1 1 auto;
+  max-height: clamp(320px, 60vh, 560px);
+}
+
+.compare-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.compare-search {
+  min-width: 200px;
+  padding: 7px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  outline: none;
+  transition: border-color var(--transition-fast);
+}
+
+.compare-search::placeholder {
+  color: var(--text-muted);
+}
+
+.compare-search:focus {
+  border-color: var(--era-accent);
+  box-shadow: 0 0 0 2px rgba(var(--era-accent-rgb), 0.22);
+}
+
+.compare-scroll {
+  overflow: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: rgba(7, 12, 11, 0.6);
+  flex: 1 1 auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  min-width: 980px;
+}
+
+.compare-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 10px 12px;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  background: rgba(13, 21, 19, 0.96);
+  border-bottom: 1px solid var(--border-strong);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.compare-table thead th.is-sortable {
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+
+.compare-table thead th.is-sortable:hover,
+.compare-table thead th.is-sorted {
+  color: var(--era-accent);
+}
+
+.compare-table tbody tr {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+  transition: background 140ms ease;
+}
+
+.compare-table tbody tr:hover {
+  background: rgba(var(--era-accent-rgb), 0.1);
+}
+
+.compare-table td {
+  padding: 9px 12px;
+  color: var(--text-secondary);
+  vertical-align: middle;
+}
+
+.td-model {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.td-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--row-color, var(--era-accent));
+  box-shadow: 0 0 8px var(--row-color, var(--era-accent));
+  flex-shrink: 0;
+}
+
+.cat-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--row-color, var(--text-primary));
+  background: rgba(255, 255, 255, 0.04);
+  white-space: nowrap;
+}
+
+.td-mono {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+
+.td-price {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--copper);
+  white-space: nowrap;
+}
+
+.td-uses {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  min-width: 175px;
+  max-width: 240px;
+  line-height: 1.35;
+}
+
+.compare-select {
+  padding: 7px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: rgba(11, 18, 16, 0.9);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  outline: none;
+  cursor: pointer;
+}
+
+.compare-select:focus {
+  border-color: var(--era-accent);
+}
+
+/* Transposed Matrix Overrides */
+.compare-table--transposed {
+  min-width: max-content;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.compare-table--transposed thead th {
+  vertical-align: bottom;
+  text-align: center;
+  padding: 10px 10px 10px;
+  min-width: 158px;
+  max-width: 168px;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid var(--border-strong);
+  background: rgba(12, 20, 18, 0.97);
+}
+
+.compare-table--transposed thead th.sticky-corner {
+  position: sticky;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  min-width: 132px;
+  max-width: 132px;
+  text-align: left;
+  vertical-align: middle;
+  font-size: 0.68rem;
+  color: var(--copper);
+  background: rgba(10, 16, 14, 0.99);
+  border-right: 1px solid var(--border-strong);
+}
+
+.compare-table--transposed tbody th.row-attr {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  min-width: 132px;
+  max-width: 132px;
+  padding: 9px 12px;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  background: rgba(11, 18, 16, 0.96);
+  border-right: 1px solid var(--border-strong);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+  white-space: nowrap;
+}
+
+.compare-table--transposed tbody td {
+  min-width: 158px;
+  max-width: 168px;
+  text-align: center;
+  padding: 8px 10px;
+  border-right: 1px solid rgba(255, 255, 255, 0.045);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+  font-size: 0.76rem;
+  line-height: 1.32;
+  white-space: normal;
+  vertical-align: middle;
+}
+
+.compare-table--transposed tbody td.td-uses {
+  min-width: 158px;
+  max-width: 168px;
+  font-size: 0.72rem;
+}
+
+.col-board-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 6px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.025);
+  transition: transform 200ms var(--ease-out-expo), border-color 180ms ease, background 180ms ease;
+}
+
+.col-board-btn:hover {
+  transform: translateY(-3px);
+  border-color: var(--row-color, var(--era-accent));
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.col-3d-frame {
+  width: 132px;
+  height: 86px;
+  border-radius: 7px;
+  background: radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.09), rgba(6, 10, 9, 0.55));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.col-3d-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
+  transition: transform 220ms var(--ease-out-expo);
+}
+
+.col-board-btn:hover .col-3d-thumb {
+  transform: scale(1.08);
+}
+
+.col-3d-loading {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--text-muted);
+}
+
+.col-board-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-transform: none;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+.col-3d-cta {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  color: var(--row-color, var(--era-accent));
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Quick-Inspect Live 3D Modal */
+.table-3d-modal {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.table-3d-modal[hidden] {
+  display: none;
+}
+
+.table-3d-panel {
+  position: relative;
+  width: min(860px, 100%);
+  animation: overviewPop 240ms var(--ease-out-expo);
+}
+
+.compare-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}

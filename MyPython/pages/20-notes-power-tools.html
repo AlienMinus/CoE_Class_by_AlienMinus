@@ -1,0 +1,47 @@
+<section aria-label="Bonus Act Hero Gadgets and Async Race">
+  <div class="story-slide">
+    <div class="story-head" data-reveal style="--stagger:0">
+      <div class="story-eyebrow">Bonus Act · 840-Page Notes · Ch. 37, 47, 53, 54, 87</div>
+      <h2 class="story-title">Hero <span class="accent-text">Gadgets</span> &amp; Async Race</h2>
+    </div>
+
+    <div class="story-stage" style="display:flex; flex-direction:column; gap:12px;" data-reveal style="--stagger:1">
+      <div class="ui-btn-row" style="justify-content:center;">
+        <button type="button" class="ui-btn is-active" data-nt="decorator">🎁 @Decorator</button>
+        <button type="button" class="ui-btn" data-nt="counter">📊 Counter</button>
+        <button type="button" class="ui-btn" data-nt="itertools">🔗 itertools</button>
+        <button type="button" class="ui-btn" data-nt="types">🏷 @dataclass</button>
+        <button type="button" class="ui-btn" data-nt="asyncio">⚡ asyncio</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:stretch;">
+        <div style="border-radius:14px; border:1px solid rgba(255,255,255,0.1); background:#07101f; padding:12px; display:flex; flex-direction:column; gap:6px;">
+          <strong id="nt-title" class="mono" style="color:#a78bfa; font-size:0.84rem;"></strong>
+          <div id="nt-desc" style="font-size:0.8rem; color:#cbd5e1; line-height:1.45;"></div>
+          <pre id="nt-code" class="py-code" style="font-size:0.68rem; flex:1;"></pre>
+        </div>
+
+        <div style="border-radius:14px; border:1px solid rgba(255,255,255,0.1); background:#07101f; padding:12px; display:flex; flex-direction:column; gap:10px; justify-content:center;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="mono" style="font-size:0.68rem; color:#facc15; font-weight:700;">🏁 COURIER RACE: 3 API CALLS</span>
+            <button id="nt-race-btn" type="button" class="btn-primary" style="padding:5px 12px; font-size:0.74rem;">Start Race!</button>
+          </div>
+          <div>
+            <span class="mono" style="font-size:0.64rem; color:#94a3b8;">Sync (1 → 2 → 3): waits every stop</span>
+            <div class="race-lane"><div id="nt-sync" class="runner-dot" style="background:#f97316;">🐢 SYNC</div></div>
+          </div>
+          <div>
+            <span class="mono" style="font-size:0.64rem; color:#4ade80;">Async (all 3 at once!): 3× faster</span>
+            <div class="race-lane"><div id="nt-async" class="runner-dot" style="background:#22c55e;">⚡ ASYNC</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="story-foot" data-reveal style="--stagger:2">
+      <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
+      <div class="story-caption"><strong>Level-up gadgets!</strong> Why wait in a slow single line when <code>asyncio.gather()</code> dispatches all couriers at the same time?</div>
+      <div class="spell-pill">await asyncio.gather(a, b, c)</div>
+    </div>
+  </div>
+</section>

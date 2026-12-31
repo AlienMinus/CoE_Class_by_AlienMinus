@@ -1,0 +1,115 @@
+/* Slides 14–20: Pandas DataFrame, NumPy 1D/2D, REST APIs, GDP, BS4, ETL */
+
+.df-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--term-bg);
+}
+.df-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.74rem; }
+.df-table th, .df-table td {
+  padding: 7px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  text-align: left;
+  color: var(--text-secondary);
+  transition: background 150ms ease, color 150ms ease;
+}
+.df-table th { background: #0e1729; color: #c4b5fd; font-weight: 700; }
+.df-table td.is-sel, .df-table th.is-sel {
+  background: rgba(167, 139, 250, 0.28);
+  color: #fff;
+  font-weight: 700;
+}
+
+/* 2D NumPy Matrix blocks */
+.mat-stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.mat-box {
+  display: grid;
+  gap: 5px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--mc, #38bdf8);
+  background: var(--term-bg);
+}
+.mat-cell {
+  width: 44px;
+  height: 36px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+.mat-cell.is-hi { background: rgba(250, 204, 21, 0.25); color: #facc15; border: 1px solid #facc15; }
+
+/* HTTP Request/Response Flow */
+.http-flow {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+}
+.http-node {
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--term-bg);
+  padding: 12px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+/* BeautifulSoup DOM Tree */
+.dom-tree {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--term-bg);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.7;
+}
+.dom-node { display: block; padding: 1px 8px; border-radius: 5px; color: #94a3b8; }
+.dom-node.is-match { background: rgba(20, 184, 166, 0.26); color: #5eead4; font-weight: 700; box-shadow: inset 3px 0 0 #14b8a6; }
+
+/* ETL Pipeline Cards */
+.etl-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  gap: 10px;
+  align-items: stretch;
+}
+.etl-stage {
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-glass);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.etl-stage.is-active {
+  border-color: var(--era-accent);
+  box-shadow: 0 0 24px rgba(var(--era-accent-rgb), 0.28);
+}
+
+/* Async vs Sync Race */
+.race-track { width: 100%; height: 18px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); overflow: hidden; }
+.race-fill { height: 100%; width: 0%; border-radius: 999px; transition: width 120ms linear; }
+
+@media (max-width: 860px) {
+  .http-flow, .etl-grid { grid-template-columns: 1fr; }
+}

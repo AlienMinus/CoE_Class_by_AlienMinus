@@ -1,0 +1,59 @@
+<section aria-label="Act I Episode 3 The Parcel Machine">
+  <div class="story-slide">
+    <div class="story-head" data-reveal style="--stagger:0">
+      <div class="story-eyebrow">Act I · Ep 03 · Labs 1–3 · Types, Casting &amp; Division</div>
+      <h2 class="story-title">The <span class="accent-text">Parcel Shape</span> Machine</h2>
+    </div>
+
+    <div class="story-stage" data-reveal style="--stagger:1">
+      <div class="parcel-belt-scene">
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="mono" style="font-size:0.68rem; color:#94a3b8; white-space:nowrap;">Parcel label:</span>
+            <input id="b-raw-val" type="text" class="py-input" value="42" placeholder="Try 42, 3.14, hello, or empty">
+            <button type="button" class="ui-btn" data-raw-pre="hello">"hello"</button>
+            <button type="button" class="ui-btn" data-raw-pre="3.9">"3.9"</button>
+            <button type="button" class="ui-btn" data-raw-pre="">""</button>
+          </div>
+          <div class="belt-track">
+            <div class="belt-stripes" aria-hidden="true"></div>
+            <div id="p3-in-box" class="parcel-box shape-raw">
+              <span id="p3-in-lbl" style="font-size:0.9rem;">"42"</span>
+              <span style="font-size:0.55rem; opacity:0.8;">RAW str</span>
+            </div>
+            <div class="scanner-gate">
+              <div class="scanner-beam" aria-hidden="true"></div>
+              <span id="p3-gate-fn" class="mono" style="font-size:0.78rem; font-weight:700; color:#facc15;">int(x)</span>
+              <span style="font-size:0.55rem; color:#fef08a;">SHAPER</span>
+            </div>
+            <div id="p3-out-box" class="parcel-box shape-int">
+              <span id="p3-out-val" style="font-size:0.9rem;">42</span>
+              <span id="p3-out-type" style="font-size:0.55rem; opacity:0.85;">int</span>
+            </div>
+          </div>
+          <div class="ui-btn-row" style="justify-content:center;">
+            <button type="button" class="ui-btn is-active" data-cast="int">int(x) · Cube</button>
+            <button type="button" class="ui-btn" data-cast="float">float(x) · Flask</button>
+            <button type="button" class="ui-btn" data-cast="str">str(x) · Scroll</button>
+            <button type="button" class="ui-btn" data-cast="bool">bool(x) · Switch</button>
+          </div>
+        </div>
+
+        <div class="clock-split">
+          <span class="mono" style="font-size:0.64rem; color:#facc15; font-weight:700;">⏱ SHIFT SPLITTER (142 MIN ALBUM)</span>
+          <label class="mono" style="font-size:0.7rem; color:#cbd5e1;">Total minutes: <strong id="p3-min-v">142</strong>
+            <input id="p3-min" type="range" class="py-slider" min="30" max="240" value="142">
+          </label>
+          <div id="p3-pizza" class="pizza-bar"></div>
+          <div id="p3-math-story" class="mono" style="font-size:0.72rem; color:#86efac; line-height:1.5;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="story-foot" data-reveal style="--stagger:2">
+      <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
+      <div id="p3-story-msg" class="story-caption"><strong>Values have physical shapes!</strong> Try typing <code>"hello"</code> and hitting <code>int(x)</code> to jam the shaper gate!</div>
+      <div id="b-cast-out" class="spell-pill">int("42") → 42</div>
+    </div>
+  </div>
+</section>

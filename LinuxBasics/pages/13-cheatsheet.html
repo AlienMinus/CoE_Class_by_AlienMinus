@@ -1,0 +1,40 @@
+<section aria-label="Linux Command Cheat Sheet">
+  <header class="slide-header" style="gap:4px;">
+    <div class="slide-eyebrow" data-reveal style="--stagger:0">Quick Reference · Click Any Command to Copy</div>
+    <h2 class="slide-title" style="font-size:clamp(1.65rem, 3vw, 2.4rem);" data-reveal style="--stagger:1">
+      Essential Linux <span class="accent-text">Cheat Sheet</span>
+    </h2>
+  </header>
+
+  <div class="cheat-shell" data-reveal style="--stagger:2">
+    <div class="cheat-toolbar">
+      <div class="segmented" role="group" aria-label="Filter commands by category">
+        <button type="button" class="seg-btn is-active" data-cheat-filter="All">All</button>
+        <button type="button" class="seg-btn" data-cheat-filter="Files">Files</button>
+        <button type="button" class="seg-btn" data-cheat-filter="Text">Text</button>
+        <button type="button" class="seg-btn" data-cheat-filter="Permissions">Permissions</button>
+        <button type="button" class="seg-btn" data-cheat-filter="Processes">Processes</button>
+        <button type="button" class="seg-btn" data-cheat-filter="Network">Network</button>
+        <button type="button" class="seg-btn" data-cheat-filter="Packages">Packages</button>
+      </div>
+      <input id="cheat-search" class="cheat-search" type="search" placeholder="Search command or flag..." aria-label="Search Linux commands">
+    </div>
+
+    <div class="cheat-scroll">
+      <table class="cheat-table" aria-label="Linux command quick reference">
+        <thead>
+          <tr><th>Command</th><th>Category</th><th>What It Does</th><th>Example</th></tr>
+        </thead>
+        <tbody id="cheat-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="cheat-footer">
+      <span id="cheat-count">Showing commands</span>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-ghost" style="padding:6px 14px; font-size:0.78rem;" data-goto="11">Open Sandbox</button>
+        <button type="button" class="btn-primary" style="padding:6px 14px; font-size:0.78rem;" data-goto="0">Replay Deck</button>
+      </div>
+    </div>
+  </div>
+</section>

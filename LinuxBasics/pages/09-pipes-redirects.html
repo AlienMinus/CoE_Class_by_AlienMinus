@@ -1,0 +1,24 @@
+<section aria-label="Pipes and Redirection Flow">
+  <header class="slide-header">
+    <div class="slide-eyebrow" data-reveal style="--stagger:0">Unix Philosophy · Chain Small Tools</div>
+    <h2 class="slide-title" data-reveal style="--stagger:1"><span class="accent-text">Pipes</span> &amp; Redirection</h2>
+  </header>
+
+  <div class="segmented" role="group" aria-label="Choose stream mode" data-reveal style="--stagger:2">
+    <button type="button" class="seg-btn is-active" data-pipe-mode="pipe">| Pipe Chain</button>
+    <button type="button" class="seg-btn" data-pipe-mode="overwrite">&gt; Overwrite</button>
+    <button type="button" class="seg-btn" data-pipe-mode="append">&gt;&gt; Append</button>
+  </div>
+
+  <div id="pipe-stage" class="pipe-stage" data-reveal style="--stagger:3"></div>
+
+  <div class="term-window" style="border-radius:12px;" data-reveal style="--stagger:4">
+    <pre id="pipe-output" class="boot-log-body" style="margin:0; padding:14px 16px; font-size:0.86rem; color:#22c55e;"></pre>
+  </div>
+
+  <div class="chip-row" data-reveal style="--stagger:5">
+    <span class="chip chip--accent">0 = stdin</span>
+    <span class="chip chip--amber">1 = stdout</span>
+    <span class="chip" style="border-color:rgba(244,63,94,0.45); color:#fb7185;">2 = stderr (2&gt; err.log)</span>
+  </div>
+</section>

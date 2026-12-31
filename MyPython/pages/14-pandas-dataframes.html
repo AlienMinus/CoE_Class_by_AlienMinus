@@ -1,0 +1,28 @@
+<section aria-label="Act IV Episode 14 The Spreadsheet Crane">
+  <div class="story-slide">
+    <div class="story-head" data-reveal style="--stagger:0">
+      <div class="story-eyebrow">Act IV · Ep 14 · Labs 17–18 · Pandas DataFrames</div>
+      <h2 class="story-title">The <span class="accent-text">Spreadsheet Crane</span></h2>
+    </div>
+
+    <div class="story-stage" style="display:flex; flex-direction:column; gap:12px;" data-reveal style="--stagger:1">
+      <div class="ui-btn-row" style="justify-content:center;">
+        <button type="button" class="ui-btn is-active" data-df-q="all">Full Grid (df)</button>
+        <button type="button" class="ui-btn" data-df-q="dept">df[["Name", "Dept"]]</button>
+        <button type="button" class="ui-btn" data-df-q="loc">df.loc[1:2, "Name":"Dept"]</button>
+        <button type="button" class="ui-btn" data-df-q="iloc">df.iloc[0, 3]</button>
+        <button type="button" class="ui-btn" data-df-q="filter">df[df["Salary"] &gt;= 80000]</button>
+      </div>
+      <div class="df-table-wrap">
+        <table class="df-table" id="df-table"></table>
+      </div>
+      <div id="df-out" class="mono" style="font-size:0.78rem; color:#c4b5fd; text-align:center;"></div>
+    </div>
+
+    <div class="story-foot" data-reveal style="--stagger:2">
+      <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
+      <div class="story-caption"><strong>Two ways to aim the crane:</strong> <code>.loc</code> reads <em>shelf labels</em> (inclusive stop!), while <code>.iloc</code> counts <em>numeric positions</em>.</div>
+      <div class="spell-pill">df.loc[row, col]  # vs .iloc</div>
+    </div>
+  </div>
+</section>

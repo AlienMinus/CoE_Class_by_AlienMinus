@@ -1,0 +1,136 @@
+/* Slides 21 & 22: Offline Python IDE & Detailed 4-Column Cheat Sheet */
+
+.pg-missions {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  width: 100%;
+}
+.pg-mission {
+  padding: 5px 6px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.03);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+.pg-mission.is-done { border-color: #22c55e; background: rgba(34, 197, 94, 0.16); color: #86efac; font-weight: 700; }
+
+.pg-ide {
+  width: 100%;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(var(--era-accent-rgb), 0.4);
+  background: var(--term-bg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.pg-editor {
+  width: 100%;
+  min-height: 225px;
+  padding: 12px 14px;
+  border: 0;
+  outline: none;
+  resize: vertical;
+  background: #070e1a;
+  color: #f1f5f9;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.54;
+  tab-size: 4;
+}
+.pg-shell {
+  min-height: 112px;
+  max-height: 150px;
+  overflow-y: auto;
+  padding: 10px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: #040811;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.48;
+  white-space: pre-wrap;
+}
+
+.cheat-wrap {
+  width: 100%;
+  max-height: 315px;
+  overflow-y: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--term-bg);
+}
+.cheat-tbl { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+.cheat-tbl th {
+  position: sticky;
+  top: 0;
+  background: #0b1526;
+  color: var(--text-muted);
+  text-align: left;
+  padding: 8px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.cheat-tbl td {
+  padding: 7px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: var(--text-secondary);
+  vertical-align: top;
+}
+.cs-pre {
+  margin: 0;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #e0f2fe;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
+.cs-copy {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(34, 197, 94, 0.36);
+  background: rgba(34, 197, 94, 0.08);
+  color: #86efac;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  cursor: pointer;
+}
+.cs-copy:hover { border-color: #22c55e; background: rgba(34, 197, 94, 0.18); }
+
+.cs-badge {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+  border: 1px solid currentColor;
+}
+
+.errata-bar {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(250, 204, 21, 0.4);
+  background: rgba(250, 204, 21, 0.08);
+  font-size: 0.72rem;
+  color: #fef08a;
+}
+
+@media (max-width: 900px) {
+  .pg-missions { grid-template-columns: repeat(2, 1fr); }
+}

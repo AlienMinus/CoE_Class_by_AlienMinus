@@ -1,0 +1,166 @@
+/* ==========================================================================
+   Base Reset, Stage Layout & Typography
+   ========================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.matrix-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--z-canvas);
+  pointer-events: none;
+}
+
+.bg-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-vignette);
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(var(--era-accent-rgb), 0.1) 0%, transparent 58%),
+    radial-gradient(circle at 18% 82%, rgba(245, 158, 11, 0.06) 0%, transparent 45%),
+    radial-gradient(ellipse at center, transparent 42%, rgba(4, 8, 10, 0.9) 100%);
+  transition: background 800ms var(--ease-out-expo);
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  margin: 0;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+}
+
+p { margin: 0; color: var(--text-secondary); }
+button { font-family: inherit; color: inherit; cursor: pointer; }
+code { font-family: var(--font-mono); }
+
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--era-accent);
+  outline-offset: 2px;
+}
+
+.mono { font-family: var(--font-mono); }
+.accent-text { color: var(--era-accent); }
+.amber-text { color: var(--term-amber); }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.stage {
+  position: relative;
+  z-index: var(--z-stage);
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  padding: calc(var(--hud-height) + 10px) clamp(50px, 5.5vw, 88px) calc(var(--footer-height) + 10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.slide-host {
+  position: relative;
+  width: 100%;
+  max-width: var(--max-stage-width);
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(12px, 2vh, 22px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: clamp(6px, 1.2vh, 14px) 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+
+.slide-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.slide-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--era-accent);
+}
+
+.slide-eyebrow::before {
+  content: "";
+  width: 22px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--era-accent);
+  box-shadow: 0 0 12px var(--era-glow);
+}
+
+.slide-title {
+  font-size: clamp(1.75rem, 3.3vw, 2.9rem);
+  font-weight: 700;
+}
+
+.slide-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: clamp(16px, 2.6vw, 36px);
+  align-items: center;
+}
+
+.slide-split--equal {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.slide-col {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.5vh, 16px);
+  min-width: 0;
+}
+
+@media (max-width: 960px) {
+  .stage { padding: calc(var(--hud-height) + 6px) 16px calc(var(--footer-height) + 6px); }
+  .slide { justify-content: flex-start; padding-top: 12px; }
+  .slide-split, .slide-split--equal { grid-template-columns: 1fr; }
+}

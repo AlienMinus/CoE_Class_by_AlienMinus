@@ -1,0 +1,62 @@
+<section aria-label="Linux Permissions and Interactive chmod Calculator">
+  <header class="slide-header">
+    <div class="slide-eyebrow" data-reveal style="--stagger:0">Security Model · r=4  w=2  x=1</div>
+    <h2 class="slide-title" data-reveal style="--stagger:1">Interactive <span class="accent-text">chmod</span> Calculator</h2>
+  </header>
+
+  <div class="slide-split slide-split--equal">
+    <div class="glass-card slide-col" data-reveal style="--stagger:2">
+      <table class="chmod-table" aria-label="Toggle read, write, and execute bits">
+        <thead>
+          <tr><th>Scope</th><th>Read (4)</th><th>Write (2)</th><th>Exec (1)</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Owner (u)</td>
+            <td><button type="button" class="perm-toggle is-on" data-who="u" data-bit="0">r</button></td>
+            <td><button type="button" class="perm-toggle is-on" data-who="u" data-bit="1">w</button></td>
+            <td><button type="button" class="perm-toggle is-on" data-who="u" data-bit="2">x</button></td>
+          </tr>
+          <tr>
+            <td>Group (g)</td>
+            <td><button type="button" class="perm-toggle is-on" data-who="g" data-bit="0">r</button></td>
+            <td><button type="button" class="perm-toggle" data-who="g" data-bit="1">w</button></td>
+            <td><button type="button" class="perm-toggle is-on" data-who="g" data-bit="2">x</button></td>
+          </tr>
+          <tr>
+            <td>Other (o)</td>
+            <td><button type="button" class="perm-toggle is-on" data-who="o" data-bit="0">r</button></td>
+            <td><button type="button" class="perm-toggle" data-who="o" data-bit="1">w</button></td>
+            <td><button type="button" class="perm-toggle is-on" data-who="o" data-bit="2">x</button></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="chip-row" style="margin-top:4px;">
+        <button type="button" class="cmd-chip" data-preset="644">644 File</button>
+        <button type="button" class="cmd-chip" data-preset="755">755 Script</button>
+        <button type="button" class="cmd-chip" data-preset="600">600 SSH Key</button>
+        <button type="button" class="cmd-chip" data-preset="777">777 Open</button>
+      </div>
+    </div>
+
+    <div class="slide-col" data-reveal="right" style="--stagger:3">
+      <div class="chmod-readout">
+        <div class="chmod-box"><strong id="chmod-octal">755</strong><span>Octal</span></div>
+        <div class="chmod-box" style="grid-column:span 2;"><strong id="chmod-symbolic" style="font-size:1.25rem;">-rwxr-xr-x</strong><span>Symbolic (ls -l)</span></div>
+      </div>
+
+      <div class="term-window" style="border-radius:12px;">
+        <div class="boot-log-body" style="padding:14px 16px;">
+          <div><span class="term-prompt">$</span> <span id="chmod-cmd" style="color:#22c55e; font-weight:700;">chmod 755 deploy.sh</span></div>
+          <div style="margin-top:6px; font-size:0.78rem; color:var(--text-secondary);" id="chmod-note"></div>
+        </div>
+      </div>
+
+      <div class="chip-row">
+        <span class="chip chip--amber">chown user:group file</span>
+        <span class="chip chip--accent">sudo for root actions</span>
+      </div>
+    </div>
+  </div>
+</section>

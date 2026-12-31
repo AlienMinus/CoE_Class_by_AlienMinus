@@ -1,0 +1,133 @@
+/* ==========================================================================
+   Design Tokens & Era Color Themes
+   ========================================================================== */
+
+:root {
+  /* Core Surfaces (Matte Solder-Mask Obsidian) */
+  --bg-deep: #09100e;
+  --bg-surface: #0f1815;
+  --bg-elevated: rgba(18, 28, 25, 0.82);
+  --bg-glass: rgba(14, 22, 20, 0.68);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  /* Ink & Silkscreen */
+  --text-primary: #f4f7f5;
+  --text-secondary: #b6c4be;
+  --text-muted: #7c8d86;
+
+  /* Hardware Metals */
+  --copper: #d4a359;
+  --copper-soft: rgba(212, 163, 89, 0.22);
+  --pi-crimson: #e31c58;
+  --pi-crimson-deep: #b91446;
+
+  /* Active Era Accent (dynamically updated per slide) */
+  --era-accent: #e31c58;
+  --era-accent-rgb: 227, 28, 88;
+  --era-secondary: #d4a359;
+  --era-glow: rgba(var(--era-accent-rgb), 0.28);
+
+  /* Typography */
+  --font-display: 'Space Grotesk', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, monospace;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --transition-fast: 180ms var(--ease-out-expo);
+  --transition-med: 420ms var(--ease-out-expo);
+  --transition-slide: 560ms var(--ease-out-expo);
+
+  /* Layout */
+  --hud-height: 64px;
+  --footer-height: 68px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --max-stage-width: 1320px;
+
+  /* Layering */
+  --z-canvas: 0;
+  --z-vignette: 1;
+  --z-stage: 10;
+  --z-hud: 30;
+  --z-arrows: 35;
+  --z-drawer: 50;
+  --z-modal: 70;
+}
+
+/* Per-era semantic theme overrides */
+body[data-era="flagship"] {
+  --era-accent: #e31c58;
+  --era-accent-rgb: 227, 28, 88;
+  --era-secondary: #d4a359;
+}
+
+body[data-era="origins"] {
+  --era-accent: #f43f5e;
+  --era-accent-rgb: 244, 63, 94;
+  --era-secondary: #fbbf24;
+}
+
+body[data-era="gen1"] {
+  --era-accent: #22c55e;
+  --era-accent-rgb: 34, 197, 94;
+  --era-secondary: #d4a359;
+}
+
+body[data-era="gen2"] {
+  --era-accent: #eab308;
+  --era-accent-rgb: 234, 179, 8;
+  --era-secondary: #22c55e;
+}
+
+body[data-era="zero"] {
+  --era-accent: #10b981;
+  --era-accent-rgb: 16, 185, 129;
+  --era-secondary: #34d399;
+}
+
+body[data-era="gen3"] {
+  --era-accent: #14b8a6;
+  --era-accent-rgb: 20, 184, 166;
+  --era-secondary: #38bdf8;
+}
+
+body[data-era="gen4"] {
+  --era-accent: #38bdf8;
+  --era-accent-rgb: 56, 189, 248;
+  --era-secondary: #818cf8;
+}
+
+body[data-era="pico"] {
+  --era-accent: #a78bfa;
+  --era-accent-rgb: 167, 139, 250;
+  --era-secondary: #34d399;
+}
+
+body[data-era="gen5"] {
+  --era-accent: #e31c58;
+  --era-accent-rgb: 227, 28, 88;
+  --era-secondary: #f59e0b;
+}
+
+body[data-era="keyboard"] {
+  --era-accent: #f472b6;
+  --era-accent-rgb: 244, 114, 182;
+  --era-secondary: #fbbf24;
+}
+
+body[data-era="charts"] {
+  --era-accent: #2dd4bf;
+  --era-accent-rgb: 45, 212, 191;
+  --era-secondary: #e31c58;
+}
+
+body[data-era="alternatives"] {
+  --era-accent: #f97316;
+  --era-accent-rgb: 249, 115, 22;
+  --era-secondary: #38bdf8;
+}

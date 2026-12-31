@@ -1,0 +1,42 @@
+<section aria-label="Act II Episode 5 Shopping Train and Twin Leash">
+  <div class="story-slide">
+    <div class="story-head" data-reveal style="--stagger:0">
+      <div class="story-eyebrow">Act II · Ep 05 · Labs 5–6 · Lists, Tuples &amp; Aliasing</div>
+      <h2 class="story-title">The <span class="accent-text">Shopping Train</span> &amp; Twin Leash</h2>
+    </div>
+
+    <div class="story-stage" style="display:flex; flex-direction:column; gap:12px;" data-reveal style="--stagger:1">
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;">
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input id="sl-item-in" type="text" class="py-input" style="width:190px;" placeholder="Add cargo (e.g. Bike)">
+            <button id="sl-add-btn" type="button" class="ui-btn is-active">+ Couple (.append)</button>
+            <button id="sl-pop-btn" type="button" class="ui-btn">− Uncouple (.pop)</button>
+          </div>
+          <button id="tuple-lock-btn" type="button" class="tuple-vault" title="Click to try modifying a tuple">🔒 Tuple Crate: (2026, "Codeville")</button>
+        </div>
+        <div id="sl-train" class="train-track"></div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1.1fr 0.9fr; gap:12px; align-items:center;">
+        <div class="leash-stage">
+          <svg id="leash-svg" viewBox="0 0 420 120" width="100%" height="112" aria-label="Alias vs Clone leash visualization"></svg>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="ui-btn-row">
+            <button id="cp-alias-btn" type="button" class="ui-btn is-active">One Basket (B = A)</button>
+            <button id="cp-clone-btn" type="button" class="ui-btn">Clone Basket (B = A[:])</button>
+          </div>
+          <button id="cp-mut-btn" type="button" class="btn-primary" style="padding:7px 14px; font-size:0.78rem;">Drop 🍌 into A[0]!</button>
+          <div id="cp-out" class="mono" style="font-size:0.72rem; color:#fde047;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="story-foot" data-reveal style="--stagger:2">
+      <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
+      <div class="story-caption"><strong>The #1 beginner trap:</strong> <code>B = A</code> ties TWO leashes to ONE basket! Always clone with <code>A[:]</code> when you want a separate basket.</div>
+      <div class="spell-pill">B = A[:]  # safe clone!</div>
+    </div>
+  </div>
+</section>

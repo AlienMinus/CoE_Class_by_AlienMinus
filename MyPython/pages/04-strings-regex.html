@@ -1,0 +1,41 @@
+<section aria-label="Act I Episode 4 Laser Slicer and Secret Decoder">
+  <div class="story-slide">
+    <div class="story-head" data-reveal style="--stagger:0">
+      <div class="story-eyebrow">Act I · Ep 04 · Lab 4 · Strings, Slicing &amp; Regex</div>
+      <h2 class="story-title">The <span class="accent-text">Laser Slicer</span> &amp; Secret Decoder</h2>
+    </div>
+
+    <div class="story-stage" style="display:flex; flex-direction:column; gap:12px;" data-reveal style="--stagger:1">
+      <div class="laser-stage">
+        <span class="laser-tag">⚡ NAME-TAG CONVEYOR · LASER BEAM SLICE</span>
+        <div id="s4-ruler" class="slice-ruler" style="border:0; background:transparent; padding:8px 0 4px;"></div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr) 1.2fr; gap:12px; align-items:center; margin-top:8px;">
+          <label class="mono" style="font-size:0.7rem;">start: <strong id="s4-sv" style="color:#facc15;">0</strong><input id="s4-s" type="range" class="py-slider" min="-15" max="15" value="0"></label>
+          <label class="mono" style="font-size:0.7rem;">stop: <strong id="s4-ev" style="color:#facc15;">7</strong><input id="s4-e" type="range" class="py-slider" min="-15" max="15" value="7"></label>
+          <label class="mono" style="font-size:0.7rem;">step: <strong id="s4-stv" style="color:#facc15;">1</strong><input id="s4-st" type="range" class="py-slider" min="-3" max="3" value="1"></label>
+          <div id="s4-out" class="spell-pill" style="max-width:none; color:#fef08a; border-color:#facc15;">s[0:7:1] → "Michael"</div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1.2fr 0.8fr; gap:12px; align-items:stretch;">
+        <div id="s4-postcard" class="postcard"></div>
+        <div style="display:flex; flex-direction:column; gap:8px; justify-content:center;">
+          <span class="mono" style="font-size:0.64rem; color:#06b6d4; font-weight:700;">🔍 DETECTIVE MAGNIFIER (re.findall)</span>
+          <input id="s4-regex-pat" type="text" class="py-input" value="\d+">
+          <div class="ui-btn-row">
+            <button type="button" class="ui-btn" data-rx-pre="\d+">Numbers</button>
+            <button type="button" class="ui-btn" data-rx-pre="[A-Z]\w+">Names</button>
+            <button type="button" class="ui-btn" data-rx-pre="#\w+">Hashtags</button>
+          </div>
+          <div id="s4-regex-out" class="mono" style="font-size:0.7rem; color:#86efac;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="story-foot" data-reveal style="--stagger:2">
+      <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
+      <div class="story-caption"><strong>Strings are letter-beads welded on a ribbon.</strong> Slide <code>step = -1</code> to read backwards, or grab clues from the postcard with regex!</div>
+      <div class="spell-pill">s[::-1]  # reverses ribbon!</div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,34 @@
+<section aria-label="Loops for and while">
+  <header class="slide-header">
+    <div class="slide-eyebrow" data-reveal style="--stagger:0">Repeat Without Copy-Pasting</div>
+    <h2 class="slide-title" data-reveal style="--stagger:1"><span class="accent-text">for</span> &amp; <span class="accent-text">while</span> Loops</h2>
+  </header>
+
+  <div class="slide-split" data-reveal style="--stagger:2">
+    <div class="slide-col" style="gap:12px;">
+      <div class="pico-ctrl-row">
+        <button type="button" class="pico-btn is-active" id="loop-mode-for">for i in range(8)</button>
+        <button type="button" class="pico-btn" id="loop-mode-while">while count &lt; 6</button>
+      </div>
+
+      <div class="code-card" id="loop-code-box"></div>
+
+      <div class="pico-ctrl-row">
+        <button type="button" class="btn-primary" id="loop-play-btn" style="padding:7px 14px; font-size:0.78rem;">Play ▶</button>
+        <button type="button" class="pico-btn" id="loop-step-btn">Step +1</button>
+        <button type="button" class="pico-btn" id="loop-reset-btn">Reset</button>
+      </div>
+    </div>
+
+    <div class="glass-card" style="padding:16px; display:flex; flex-direction:column; gap:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="mono" style="font-size:0.68rem; color:var(--text-muted); font-weight:700;">ITERATION TIMELINE</span>
+        <span id="loop-status" class="mono" style="font-size:0.78rem; color:var(--era-accent); font-weight:700;">i = 0</span>
+      </div>
+      <div id="loop-timeline" class="loop-timeline"></div>
+      <div id="loop-led-lamp" class="output-lamp" style="--lamp-c:#22c55e;">
+        <span class="lamp-dot"></span><span>led.toggle() — blinking on every pass!</span>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,34 @@
+<section aria-label="Master Python Cheat Sheet and PDF Errata">
+  <header class="slide-header" style="gap:3px;">
+    <div class="slide-eyebrow" data-reveal style="--stagger:0">Field Guide · python_cheatsheet.pdf + 840-Page Notes</div>
+    <h2 class="slide-title" style="font-size:clamp(1.55rem, 2.7vw, 2.2rem);" data-reveal style="--stagger:1">Codeville <span class="accent-text">Spellbook</span> &amp; Errata</h2>
+  </header>
+  <div class="ui-btn-row" data-reveal style="--stagger:1; width:100%;">
+    <button type="button" class="ui-btn is-active" data-cs-cat="All">All</button>
+    <button type="button" class="ui-btn" data-cs-cat="Basics">Basics</button>
+    <button type="button" class="ui-btn" data-cs-cat="Strings">Strings</button>
+    <button type="button" class="ui-btn" data-cs-cat="Structs">Structs</button>
+    <button type="button" class="ui-btn" data-cs-cat="Logic">Logic</button>
+    <button type="button" class="ui-btn" data-cs-cat="OOP">OOP</button>
+    <button type="button" class="ui-btn" data-cs-cat="Data">Data</button>
+    <button type="button" class="ui-btn" data-cs-cat="Web">Web</button>
+    <span id="cs-count" class="mono" style="font-size:0.64rem; color:var(--text-muted); margin-left:4px;"></span>
+    <input id="cs-search" type="search" placeholder="Search syntax..." style="margin-left:auto; padding:5px 10px; border-radius:7px; border:1px solid var(--border-strong); background:var(--term-bg); color:#fff; font-family:var(--font-mono); font-size:0.74rem;">
+  </div>
+  <div class="cheat-wrap" data-reveal style="--stagger:2">
+    <table class="cheat-tbl">
+      <thead>
+        <tr>
+          <th style="width:16%;">Topic</th>
+          <th style="width:27%;">Exact Syntax</th>
+          <th style="width:31%;">Example (Click to Copy)</th>
+          <th style="width:26%;">Source Notes</th>
+        </tr>
+      </thead>
+      <tbody id="cs-tbody"></tbody>
+    </table>
+  </div>
+  <div class="errata-bar" data-reveal style="--stagger:3">
+    <strong>Source PDF Errata Fixed:</strong> Page 2 of <code>python_cheatsheet.pdf</code> writes <code>file.append(content)</code>. In Python 3, open in append mode instead: <code>with open(name, "a") as f: f.write(content)</code>.
+  </div>
+</section>

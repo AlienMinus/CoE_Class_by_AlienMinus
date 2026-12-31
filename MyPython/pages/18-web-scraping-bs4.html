@@ -1,0 +1,40 @@
+<section aria-label="Act V Episode 18 The Webpage Spider-Bot">
+  <div class="story-slide">
+    <div class="story-head" data-reveal style="--stagger:0">
+      <div class="story-eyebrow">Act V · Ep 18 · Lab 25 · Web Scraping (BeautifulSoup)</div>
+      <h2 class="story-title">The <span class="accent-text">Webpage Spider-Bot</span></h2>
+    </div>
+
+    <div class="story-stage" style="display:flex; flex-direction:column; gap:12px;" data-reveal style="--stagger:1">
+      <div class="ui-btn-row" style="justify-content:center;">
+        <button type="button" class="ui-btn is-active" data-bs="h3">🕷 Grab &lt;h3&gt; Title</button>
+        <button type="button" class="ui-btn" data-bs="p">🕷 Grab all &lt;p&gt;</button>
+        <button type="button" class="ui-btn" data-bs="a">🕷 Grab &lt;a&gt; Link</button>
+        <button type="button" class="ui-btn" data-bs="parent">🕷 Climb to .parent</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1.05fr 0.95fr; gap:12px; align-items:stretch;">
+        <div class="mini-browser">
+          <div class="mini-browser-bar"><span>🔴 🟡 🟢</span><span>https://codeville-hoops.example/player</span></div>
+          <div id="bs-card" class="mini-card">
+            <h3 id="bs-h3" class="mini-el" style="font-family:var(--font-display); font-size:1.15rem; color:#f8fafc;">LeBron James</h3>
+            <p id="bs-p1" class="mini-el" style="font-size:0.82rem; color:#cbd5e1;">Salary: $47.6M</p>
+            <p id="bs-p2" class="mini-el" style="font-size:0.82rem; color:#cbd5e1;">Team: Lakers</p>
+            <a id="bs-a1" class="mini-el" href="#player" style="display:inline-block; font-size:0.78rem; color:#5eead4; text-decoration:underline; margin-top:4px;">Profile →</a>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <span class="mono" style="font-size:0.64rem; color:#5eead4; font-weight:700;">🧺 SPIDER’S HARVEST BASKET</span>
+          <pre id="bs-out" class="py-code" style="flex:1; color:#86efac; font-size:0.74rem;"></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="story-foot" data-reveal style="--stagger:2">
+      <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
+      <div class="story-caption"><strong>Every webpage is a tree of boxes.</strong> BeautifulSoup sends a spider crawling through the tags so you can pluck out only the exact text you need!</div>
+      <div class="spell-pill">soup.find("h3").text</div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,52 @@
+<section aria-label="Act V Episode 19 The 3-Stage Data Factory">
+  <div class="story-slide">
+    <div class="story-head" data-reveal style="--stagger:0">
+      <div class="story-eyebrow">Act V · Ep 19 · Lab 26 · Data Engineering &amp; ETL</div>
+      <h2 class="story-title">The <span class="accent-text">3-Stage Data</span> Factory</h2>
+    </div>
+
+    <div class="story-stage" style="display:flex; flex-direction:column; gap:12px;" data-reveal style="--stagger:1">
+      <div class="ui-btn-row" style="justify-content:center;">
+        <button type="button" class="ui-btn is-active" data-etl="0">1 · Extract Hopper</button>
+        <button type="button" class="ui-btn" data-etl="1">2 · Transform Wash</button>
+        <button type="button" class="ui-btn" data-etl="2">3 · Load Silo</button>
+      </div>
+
+      <svg viewBox="0 0 900 74" width="100%" height="64" aria-hidden="true">
+        <line x1="60" y1="37" x2="840" y2="37" stroke="#334155" stroke-width="8" stroke-linecap="round"/>
+        <circle r="10" fill="#38bdf8"><animateMotion dur="3.4s" repeatCount="indefinite" path="M60,37 L840,37"/></circle>
+        <circle r="10" fill="#facc15"><animateMotion dur="3.4s" begin="1.1s" repeatCount="indefinite" path="M60,37 L840,37"/></circle>
+        <circle r="10" fill="#22c55e"><animateMotion dur="3.4s" begin="2.2s" repeatCount="indefinite" path="M60,37 L840,37"/></circle>
+        <rect x="30" y="15" width="76" height="44" rx="10" fill="#0f2544" stroke="#38bdf8" stroke-width="2.5"/>
+        <text x="68" y="42" text-anchor="middle" font-family="monospace" font-size="11" fill="#7dd3fc" font-weight="700">CSV/API</text>
+        <rect x="412" y="15" width="76" height="44" rx="10" fill="#322305" stroke="#facc15" stroke-width="2.5"/>
+        <text x="450" y="42" text-anchor="middle" font-family="monospace" font-size="11" fill="#fde047" font-weight="700">CLEAN</text>
+        <rect x="794" y="15" width="76" height="44" rx="10" fill="#092919" stroke="#22c55e" stroke-width="2.5"/>
+        <text x="832" y="42" text-anchor="middle" font-family="monospace" font-size="11" fill="#86efac" font-weight="700">DB/PLOT</text>
+      </svg>
+
+      <div class="etl-grid">
+        <div class="etl-stage is-active" id="etl-0">
+          <strong class="mono" style="color:#38bdf8;">📥 1 · EXTRACT</strong>
+          <div style="font-size:0.78rem; color:#cbd5e1;">Scoop messy raw data from CSV, JSON, XML, images, or APIs.</div>
+        </div>
+        <span class="mono" style="align-self:center; color:#facc15; font-size:1.3rem;">➜</span>
+        <div class="etl-stage" id="etl-1">
+          <strong class="mono" style="color:#facc15;">🧼 2 · TRANSFORM</strong>
+          <div style="font-size:0.78rem; color:#cbd5e1;">Scrub missing cells, standardize units, round numbers &amp; merge tables.</div>
+        </div>
+        <span class="mono" style="align-self:center; color:#facc15; font-size:1.3rem;">➜</span>
+        <div class="etl-stage" id="etl-2">
+          <strong class="mono" style="color:#22c55e;">🚀 3 · LOAD</strong>
+          <div style="font-size:0.78rem; color:#cbd5e1;">Store sparkling clean tables into SQLite, CSV, Parquet, or dashboards!</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="story-foot" data-reveal style="--stagger:2">
+      <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
+      <div class="story-caption"><strong>Real data engineers build automated assembly lines</strong> so Codeville never cleans spreadsheets by hand twice!</div>
+      <div class="spell-pill">extract() → transform() → load()</div>
+    </div>
+  </div>
+</section>

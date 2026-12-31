@@ -1,0 +1,66 @@
+/* ==========================================================================
+   Design Tokens — MicroPython & Logic Building (Cyan + Emerald MCU Studio)
+   ========================================================================== */
+
+:root {
+  --bg-deep: #060b0f;
+  --bg-surface: #0b141b;
+  --bg-elevated: rgba(13, 22, 28, 0.86);
+  --bg-glass: rgba(10, 17, 23, 0.74);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  --text-primary: #f1f6f8;
+  --text-secondary: #a8bec6;
+  --text-muted: #6c858f;
+
+  --term-bg: #070d12;
+  --term-green: #22c55e;
+  --term-amber: #facc15;
+  --term-cyan: #06b6d4;
+  --term-red: #f43f5e;
+  --term-violet: #a78bfa;
+
+  --era-accent: #06b6d4;
+  --era-accent-rgb: 6, 182, 212;
+  --era-secondary: #22c55e;
+  --era-glow: rgba(var(--era-accent-rgb), 0.3);
+
+  --font-display: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --transition-fast: 170ms var(--ease-out-expo);
+  --transition-med: 420ms var(--ease-out-expo);
+  --transition-slide: 520ms var(--ease-out-expo);
+
+  --hud-height: 62px;
+  --footer-height: 66px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --max-stage-width: 1320px;
+
+  --z-canvas: 0;
+  --z-vignette: 1;
+  --z-stage: 10;
+  --z-hud: 30;
+  --z-arrows: 35;
+  --z-drawer: 50;
+  --z-modal: 70;
+}
+
+body[data-era="intro"]    { --era-accent: #06b6d4; --era-accent-rgb: 6, 182, 212;   --era-secondary: #22c55e; }
+body[data-era="boards"]   { --era-accent: #10b981; --era-accent-rgb: 16, 185, 129;  --era-secondary: #facc15; }
+body[data-era="logic"]    { --era-accent: #a78bfa; --era-accent-rgb: 167, 139, 250; --era-secondary: #06b6d4; }
+body[data-era="vars"]     { --era-accent: #facc15; --era-accent-rgb: 250, 204, 21;  --era-secondary: #38bdf8; }
+body[data-era="branch"]   { --era-accent: #f43f5e; --era-accent-rgb: 244, 63, 94;   --era-secondary: #facc15; }
+body[data-era="loops"]    { --era-accent: #22c55e; --era-accent-rgb: 34, 197, 94;   --era-secondary: #06b6d4; }
+body[data-era="funcs"]    { --era-accent: #38bdf8; --era-accent-rgb: 56, 189, 248;  --era-secondary: #a78bfa; }
+body[data-era="patterns"] { --era-accent: #f97316; --era-accent-rgb: 249, 115, 22;  --era-secondary: #facc15; }
+body[data-era="signals"]  { --era-accent: #14b8a6; --era-accent-rgb: 20, 184, 166;  --era-secondary: #facc15; }
+body[data-era="lab"]      { --era-accent: #22c55e; --era-accent-rgb: 34, 197, 94;   --era-secondary: #facc15; }
+body[data-era="roadmap"]  { --era-accent: #2dd4bf; --era-accent-rgb: 45, 212, 191;  --era-secondary: #a78bfa; }

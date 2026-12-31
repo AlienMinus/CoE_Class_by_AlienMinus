@@ -1,0 +1,23 @@
+<section aria-label="Act V Episode 17 World Economy Bar Race">
+  <div class="story-slide">
+    <div class="story-head" data-reveal style="--stagger:0">
+      <div class="story-eyebrow">Act V · Ep 17 · Lab 22 · GDP Data Extraction Project</div>
+      <h2 class="story-title">The <span class="accent-text">World Economy</span> Bar Race</h2>
+    </div>
+
+    <div class="story-stage" style="display:flex; flex-direction:column; gap:14px;" data-reveal style="--stagger:1">
+      <div class="ui-btn-row" style="justify-content:center;">
+        <button type="button" class="ui-btn is-active" data-gdp-unit="million">Raw Scraped (Million USD)</button>
+        <button type="button" class="ui-btn" data-gdp-unit="billion">Cleaned ÷ 1000 (Billion USD)</button>
+      </div>
+      <div id="gdp-bars" class="gdp-bars"></div>
+      <div id="gdp-step-note" class="mono" style="font-size:0.74rem; color:#fde047; text-align:center;"></div>
+    </div>
+
+    <div class="story-foot" data-reveal style="--stagger:2">
+      <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
+      <div class="story-caption"><strong>Raw web tables are messy.</strong> We convert millions → billions with <code>round(x / 1000, 2)</code> and save straight to <code>Largest_economies.csv</code>!</div>
+      <div class="spell-pill">df.to_csv("economies.csv")</div>
+    </div>
+  </div>
+</section>

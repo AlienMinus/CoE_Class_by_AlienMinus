@@ -1,0 +1,47 @@
+<section aria-label="What Is MicroPython and 3D Microcontroller Switcher">
+  <header class="slide-header">
+    <div class="slide-eyebrow" data-reveal style="--stagger:0">Python Meets Silicon</div>
+    <h2 class="slide-title" data-reveal style="--stagger:1">What Is <span class="accent-text">MicroPython</span>?</h2>
+  </header>
+
+  <div class="slide-split">
+    <div class="slide-col" style="gap:12px;" data-reveal style="--stagger:2">
+      <div class="glass-card" style="display:grid; grid-template-columns:1fr 1fr; gap:14px; padding:14px;">
+        <div>
+          <span class="mono" style="font-size:0.66rem; color:var(--text-muted); font-weight:700;">PC PYTHON</span>
+          <h3 style="margin:4px 0 6px; font-size:1rem;">Needs an OS</h3>
+          <p style="font-size:0.78rem; color:var(--text-secondary); line-height:1.45;">GBs of RAM · Runs apps, AI &amp; websites inside Windows/Linux.</p>
+        </div>
+        <div style="border-left:1px solid var(--border-subtle); padding-left:14px;">
+          <span class="mono" style="font-size:0.66rem; color:var(--era-accent); font-weight:700;">MICROPYTHON</span>
+          <h3 style="margin:4px 0 6px; font-size:1rem;">Bare Metal</h3>
+          <p style="font-size:0.78rem; color:var(--text-secondary); line-height:1.45;">264 KB RAM · Boots in milliseconds to read sensors &amp; control pins.</p>
+        </div>
+      </div>
+
+      <div class="pico-ctrl-row" id="board-picker">
+        <button type="button" class="pico-btn is-active" data-board="pico">Pico ($4)</button>
+        <button type="button" class="pico-btn" data-board="pico-w">Pico W</button>
+        <button type="button" class="pico-btn" data-board="pico-2">Pico 2</button>
+        <button type="button" class="pico-btn" data-board="pico-2w">Pico 2 W</button>
+        <button type="button" class="pico-btn" data-board="esp32-s3">ESP32-S3</button>
+      </div>
+
+      <div class="glass-card" id="board-info-card" style="padding:14px; display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div><span class="mono" style="font-size:0.62rem; color:var(--text-muted);">CHIP</span><div id="bi-chip" style="font-weight:700; font-size:0.84rem;"></div></div>
+        <div><span class="mono" style="font-size:0.62rem; color:var(--text-muted);">RAM / FLASH</span><div id="bi-mem" style="font-weight:700; font-size:0.84rem;"></div></div>
+        <div><span class="mono" style="font-size:0.62rem; color:var(--text-muted);">WIRELESS</span><div id="bi-wifi" style="font-weight:700; font-size:0.84rem;"></div></div>
+        <div><span class="mono" style="font-size:0.62rem; color:var(--text-muted);">PRICE</span><div id="bi-price" style="font-weight:700; font-size:0.84rem; color:var(--era-accent);"></div></div>
+        <div style="grid-column:1 / -1; padding-top:6px; border-top:1px solid var(--border-subtle); font-size:0.8rem; color:var(--text-secondary);" id="bi-best"></div>
+      </div>
+    </div>
+
+    <div class="pico-3d-shell" data-reveal="right" style="--stagger:3">
+      <div class="term-titlebar" style="padding:8px 12px;">
+        <span id="board-3d-title" style="font-weight:700; color:#f1f5f9;">Raspberry Pi Pico</span>
+        <button type="button" class="pico-btn" id="board-explode-btn" aria-pressed="false">Explode Layers</button>
+      </div>
+      <div id="board-pico-mount" class="pico-3d-mount"></div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,32 @@
+<section aria-label="Act IV Episode 13 The Gym Filing Room">
+  <div class="story-slide">
+    <div class="story-head" data-reveal style="--stagger:0">
+      <div class="story-eyebrow">Act IV · Ep 13 · Labs 15–16 · File I/O &amp; cleanFiles()</div>
+      <h2 class="story-title">The <span class="accent-text">Gym Filing</span> Room</h2>
+    </div>
+
+    <div class="story-stage" style="display:flex; flex-direction:column; gap:12px;" data-reveal style="--stagger:1">
+      <div class="ui-btn-row" style="justify-content:center;">
+        <button id="cf-run-btn" type="button" class="btn-primary" style="padding:7px 16px; font-size:0.8rem;">🗂 Run cleanFiles()</button>
+        <button id="cf-reset-btn" type="button" class="ui-btn">↺ Restore All Cards</button>
+      </div>
+      <div class="cabinet-room">
+        <div class="cabinet" style="--cab-c:#22c55e;">
+          <span class="mono" style="font-size:0.68rem; color:#4ade80; font-weight:700;">📁 currentMem.txt (ACTIVE)</span>
+          <div id="cf-active" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+        <div style="display:flex; align-items:center; font-size:1.5rem; color:#facc15;">➜</div>
+        <div class="cabinet" style="--cab-c:#f43f5e;">
+          <span class="mono" style="font-size:0.68rem; color:#fb7185; font-weight:700;">📦 exMem.txt (ARCHIVE)</span>
+          <div id="cf-inactive" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="story-foot" data-reveal style="--stagger:2">
+      <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
+      <div class="story-caption"><strong><code>with open(...)</code> auto-locks the filing cabinet</strong> when you leave — even if an error pops up! Red expired cards move to Archive.</div>
+      <div class="spell-pill">with open("mem.txt", "r+") as f:</div>
+    </div>
+  </div>
+</section>

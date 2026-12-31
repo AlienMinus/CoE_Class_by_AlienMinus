@@ -1,0 +1,25 @@
+<section aria-label="Meet the 3D Raspberry Pi Pico Pinout">
+  <header class="slide-header">
+    <div class="slide-eyebrow" data-reveal style="--stagger:0">Click Any Pin to Inspect</div>
+    <h2 class="slide-title" data-reveal style="--stagger:1">Meet the <span class="accent-text">Pico Pinout</span></h2>
+  </header>
+
+  <div class="slide-split">
+    <div class="slide-col" style="gap:10px;" data-reveal style="--stagger:2">
+      <div class="pin-table" id="pinout-grid"></div>
+      <div class="glass-card" style="padding:12px 14px;">
+        <span id="pin-detail-tag" class="mono" style="font-size:0.66rem; font-weight:700; color:#22c55e;">PIN 20 · GPIO</span>
+        <h3 id="pin-detail-name" style="margin:3px 0; font-size:1rem;">GP15 · LED</h3>
+        <p id="pin-detail-desc" style="font-size:0.8rem; color:var(--text-secondary);">Popular output pin (LED / PWM / servo)</p>
+      </div>
+    </div>
+
+    <div class="pico-3d-shell" data-reveal="right" style="--stagger:3">
+      <div class="term-titlebar" style="padding:8px 12px;">
+        <span style="font-weight:700; color:#f1f5f9;">3D Pico 2 W Header View</span>
+        <button type="button" class="pico-btn" id="pin-led-btn">Blink Onboard LED</button>
+      </div>
+      <div id="pinout-pico-mount" class="pico-3d-mount"></div>
+    </div>
+  </div>
+</section>

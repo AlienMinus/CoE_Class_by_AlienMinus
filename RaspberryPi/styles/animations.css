@@ -1,0 +1,201 @@
+/* ==========================================================================
+   Animations, Keyframes, Slide Transitions & Reduced Motion
+   ========================================================================== */
+
+/* Directional Slide Enter / Exit (GPU-composited only) */
+.slide.is-entering-forward {
+  animation: slideEnterForward var(--transition-slide) both;
+}
+
+.slide.is-leaving-forward {
+  animation: slideLeaveForward 440ms var(--ease-out-expo) both;
+  pointer-events: none;
+}
+
+.slide.is-entering-backward {
+  animation: slideEnterBackward var(--transition-slide) both;
+}
+
+.slide.is-leaving-backward {
+  animation: slideLeaveBackward 440ms var(--ease-out-expo) both;
+  pointer-events: none;
+}
+
+@keyframes slideEnterForward {
+  from {
+    opacity: 0;
+    transform: translate3d(56px, 0, 0) scale(0.97);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes slideLeaveForward {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(-48px, 0, 0) scale(0.97);
+  }
+}
+
+@keyframes slideEnterBackward {
+  from {
+    opacity: 0;
+    transform: translate3d(-56px, 0, 0) scale(0.97);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes slideLeaveBackward {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(48px, 0, 0) scale(0.97);
+  }
+}
+
+/* Staggered Element Reveals */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 580ms var(--ease-out-expo),
+    transform 620ms var(--ease-out-expo);
+  transition-delay: calc(var(--stagger, 0) * 75ms + 110ms);
+}
+
+[data-reveal="left"] {
+  transform: translate3d(-24px, 0, 0);
+}
+
+[data-reveal="right"] {
+  transform: translate3d(24px, 0, 0);
+}
+
+[data-reveal="scale"] {
+  transform: scale(0.92);
+}
+
+.slide.is-active [data-reveal] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* SVG Blueprint Trace Drawing */
+.pcb-trace-draw {
+  stroke-dasharray: var(--trace-len, 800);
+  stroke-dashoffset: var(--trace-len, 800);
+  transition: stroke-dashoffset 1200ms var(--ease-out-expo);
+  transition-delay: calc(var(--trace-delay, 0) * 120ms + 180ms);
+}
+
+.slide.is-active .pcb-trace-draw {
+  stroke-dashoffset: 0;
+}
+
+/* Ambient Floating & Pulse Utilities */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+@keyframes pulseDot {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(var(--era-accent-rgb), 0.7);
+  }
+  50% {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 10px rgba(var(--era-accent-rgb), 0);
+  }
+}
+
+@keyframes signalFlow {
+  0% {
+    stroke-dashoffset: 48;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes laneSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes scanline {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20%, 80% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(340%);
+    opacity: 0;
+  }
+}
+
+.float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+/* Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .pcb-canvas {
+    opacity: 0.25;
+  }
+
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .pcb-trace-draw {
+    stroke-dashoffset: 0;
+  }
+}

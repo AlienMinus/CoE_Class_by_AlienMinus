@@ -1,0 +1,37 @@
+<section aria-label="Conditions if elif else">
+  <header class="slide-header">
+    <div class="slide-eyebrow" data-reveal style="--stagger:0">Making Decisions</div>
+    <h2 class="slide-title" data-reveal style="--stagger:1"><span class="accent-text">if / elif / else</span> Branches</h2>
+  </header>
+
+  <div class="slide-split" data-reveal style="--stagger:2">
+    <div class="slide-col" style="gap:14px;">
+      <div class="glass-card" style="padding:16px;">
+        <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:0.82rem; margin-bottom:8px;">
+          <span>Room Temperature</span>
+          <strong id="cond-temp-val" style="color:var(--era-accent);">24°C</strong>
+        </div>
+        <input type="range" id="cond-temp-slider" class="mp-slider" min="10" max="42" value="24">
+      </div>
+
+      <div class="slide-col" style="gap:8px;">
+        <div class="output-lamp" id="cond-heater" style="--lamp-c:#f43f5e;"><span class="lamp-dot"></span><span>Heater Relay ON (&lt; 18°C)</span></div>
+        <div class="output-lamp" id="cond-ok" style="--lamp-c:#22c55e;"><span class="lamp-dot"></span><span>Ideal Range · Standby (18–29°C)</span></div>
+        <div class="output-lamp" id="cond-fan" style="--lamp-c:#38bdf8;"><span class="lamp-dot"></span><span>Cooling Fan ON (≥ 30°C)</span></div>
+      </div>
+    </div>
+
+    <div class="glass-card" style="padding:16px;">
+      <span class="mono" style="font-size:0.66rem; color:var(--text-muted); font-weight:700;">ACTIVE BRANCH LIGHTS UP LIVE</span>
+      <div class="code-card" style="margin-top:10px;">
+        <span class="code-line" id="cb-0">temp = <span id="cb-temp-lit">24</span></span>
+        <span class="code-line" id="cb-1">if temp &lt; 18:</span>
+        <span class="code-line" id="cb-2">    heater.on()</span>
+        <span class="code-line" id="cb-3">elif temp &gt;= 30:</span>
+        <span class="code-line" id="cb-4">    fan.on()</span>
+        <span class="code-line" id="cb-5">else:</span>
+        <span class="code-line" id="cb-6">    all_off()  # Comfy!</span>
+      </div>
+    </div>
+  </div>
+</section>

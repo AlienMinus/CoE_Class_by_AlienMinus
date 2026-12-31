@@ -1,0 +1,36 @@
+<section aria-label="Functions def">
+  <header class="slide-header">
+    <div class="slide-eyebrow" data-reveal style="--stagger:0">Package Reusable Logic</div>
+    <h2 class="slide-title" data-reveal style="--stagger:1">Functions (<span class="accent-text">def</span>)</h2>
+  </header>
+
+  <div class="fn-machine" data-reveal style="--stagger:2">
+    <div class="glass-card" style="padding:14px; display:flex; flex-direction:column; gap:10px;">
+      <span class="mono" style="font-size:0.64rem; color:#38bdf8; font-weight:700;">INPUT ARGUMENTS</span>
+      <label class="mono" style="font-size:0.74rem;">Celsius: <strong id="fn-c-val">25</strong>°C
+        <input type="range" id="fn-c-slider" class="mp-slider" min="0" max="100" value="25">
+      </label>
+      <label class="mono" style="font-size:0.74rem;">Alert above: <strong id="fn-limit-val">80</strong>°F
+        <input type="range" id="fn-limit-slider" class="mp-slider" min="50" max="140" value="80">
+      </label>
+    </div>
+
+    <span class="ipo-arrow" aria-hidden="true">→</span>
+
+    <div class="fn-core">
+      <div style="font-size:0.72rem; color:var(--era-accent); margin-bottom:8px;">def c_to_f(celsius):</div>
+      <div class="code-card" style="text-align:left; font-size:0.72rem;">
+        <span class="code-line">def c_to_f(c):</span>
+        <span class="code-line">    return round(c * 9 / 5 + 32, 1)</span>
+      </div>
+    </div>
+
+    <span class="ipo-arrow" aria-hidden="true">→</span>
+
+    <div class="glass-card" style="padding:16px; text-align:center; display:flex; flex-direction:column; gap:8px;">
+      <span class="mono" style="font-size:0.64rem; color:#a78bfa; font-weight:700;">RETURN VALUE</span>
+      <div id="fn-result" style="font-family:var(--font-display); font-size:2.1rem; font-weight:700; color:#facc15;">77.0°F</div>
+      <span id="fn-alert" class="mono" style="font-size:0.72rem; color:#22c55e;">Safe temperature ✓</span>
+    </div>
+  </div>
+</section>

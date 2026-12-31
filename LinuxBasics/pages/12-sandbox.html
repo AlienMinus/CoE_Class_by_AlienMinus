@@ -1,0 +1,44 @@
+<section aria-label="Hands-On Terminal Challenge: 5 Mini Missions">
+  <header class="slide-header">
+    <div class="slide-eyebrow" data-reveal style="--stagger:0">Live Sandbox · Solve All 5</div>
+    <h2 class="slide-title" data-reveal style="--stagger:1">Terminal <span class="accent-text">Challenge</span></h2>
+  </header>
+
+  <div class="slide-split">
+    <div class="slide-col" data-reveal style="--stagger:2">
+      <div id="mission-list" class="mission-list">
+        <div class="mission-item" data-mission="pwd"><span class="mission-check">✓</span><span>Run <code>pwd</code> to inspect your current directory</span></div>
+        <div class="mission-item" data-mission="mkdir"><span class="mission-check">✓</span><span>Create folder <code>projects</code> in <code>~</code></span></div>
+        <div class="mission-item" data-mission="touch"><span class="mission-check">✓</span><span>Create file <code>hello.txt</code> in <code>~</code></span></div>
+        <div class="mission-item" data-mission="chmod"><span class="mission-check">✓</span><span>Make <code>deploy.sh</code> executable (<code>chmod +x deploy.sh</code>)</span></div>
+        <div class="mission-item" data-mission="grep"><span class="mission-check">✓</span><span>Filter errors: <code>cat app.log | grep ERROR</code></span></div>
+      </div>
+    </div>
+
+    <div class="term-window" data-terminal data-reveal="right" style="--stagger:3">
+      <div class="term-titlebar">
+        <div class="term-dots"><span class="term-dot term-dot--r"></span><span class="term-dot term-dot--y"></span><span class="term-dot term-dot--g"></span></div>
+        <span>pi@raspberrypi — Mission Terminal</span>
+      </div>
+      <div class="term-screen term-screen--tall"></div>
+      <div class="term-quick-bar">
+        <button type="button" class="cmd-chip" data-run-cmd="pwd">pwd</button>
+        <button type="button" class="cmd-chip" data-run-cmd="mkdir projects">mkdir projects</button>
+        <button type="button" class="cmd-chip" data-run-cmd="touch hello.txt">touch hello.txt</button>
+        <button type="button" class="cmd-chip" data-run-cmd="chmod +x deploy.sh">chmod +x deploy.sh</button>
+        <button type="button" class="cmd-chip" data-run-cmd="cat app.log | grep ERROR | wc -l">grep ERROR | wc -l</button>
+        <button type="button" class="cmd-chip" data-run-cmd="ip a">ip a</button>
+        <button type="button" class="cmd-chip" data-run-cmd="ifconfig">ifconfig</button>
+        <button type="button" class="cmd-chip" data-run-cmd="ipconfig">ipconfig</button>
+        <button type="button" class="cmd-chip" data-run-cmd="neofetch">neofetch</button>
+        <button type="button" class="cmd-chip" data-run-cmd="python3 blink_pi500.py">python3</button>
+        <button type="button" class="cmd-chip" data-run-cmd="vcgencmd measure_temp">vcgencmd</button>
+        <button type="button" class="cmd-chip" data-run-cmd="help">help</button>
+      </div>
+      <div class="term-input-row">
+        <span class="term-live-prompt"></span>
+        <input class="term-input" type="text" placeholder="Type any command (try: help, ipconfig, ip a, neofetch, tree, python3)..." autocomplete="off" spellcheck="false" aria-label="Linux sandbox mission terminal">
+      </div>
+    </div>
+  </div>
+</section>

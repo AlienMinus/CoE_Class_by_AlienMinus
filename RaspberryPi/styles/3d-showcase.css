@@ -1,0 +1,403 @@
+/* ==========================================================================
+   Three.js Interactive 3D Viewport & Clickable Model Selector Styling
+   ========================================================================== */
+
+.viewer-3d-shell {
+  position: relative;
+  width: 100%;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(var(--era-accent-rgb), 0.42);
+  background:
+    radial-gradient(circle at 50% 44%, rgba(var(--era-accent-rgb), 0.16) 0%, transparent 58%),
+    radial-gradient(circle at 80% 15%, rgba(212, 163, 89, 0.12) 0%, transparent 46%),
+    linear-gradient(160deg, rgba(16, 25, 22, 0.96), rgba(7, 12, 11, 0.98));
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.viewer-3d-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(9, 15, 13, 0.7);
+  z-index: 3;
+}
+
+.viewer-3d-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.viewer-3d-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--era-accent);
+  box-shadow: 0 0 12px var(--era-glow);
+  flex-shrink: 0;
+}
+
+.viewer-3d-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.viewer-3d-badge {
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(var(--era-accent-rgb), 0.48);
+  background: rgba(var(--era-accent-rgb), 0.14);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--era-accent);
+  white-space: nowrap;
+}
+
+.viewer-3d-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.v3d-btn {
+  padding: 4px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.v3d-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--era-accent);
+  background: rgba(var(--era-accent-rgb), 0.16);
+}
+
+.v3d-btn.is-active,
+.v3d-btn[aria-pressed="true"] {
+  color: #fff;
+  border-color: var(--era-accent);
+  background: var(--era-accent);
+  box-shadow: 0 0 14px var(--era-glow);
+}
+
+/* Live WebGL Canvas Mount */
+.viewer-3d-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: clamp(275px, 43vh, 430px);
+  cursor: grab;
+  touch-action: none;
+}
+
+.viewer-3d-canvas-wrap--hero {
+  height: clamp(320px, 50vh, 480px);
+}
+
+.viewer-3d-canvas-wrap:active {
+  cursor: grabbing;
+}
+
+.three-canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  outline: none;
+}
+
+.viewer-3d-hint {
+  position: absolute;
+  bottom: 10px;
+  right: 12px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(7, 12, 11, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--text-muted);
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* 3D-Projected Component Callout Labels */
+.v3d-labels-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 3;
+  transition: opacity 220ms ease;
+}
+
+.v3d-labels-layer.is-hidden {
+  opacity: 0;
+}
+
+.v3d-callout {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: -4px;
+  margin-top: -12px;
+  will-change: transform, opacity;
+  transition: opacity 200ms ease;
+}
+
+.v3d-callout-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--era-accent);
+  border: 1.5px solid #fff;
+  box-shadow: 0 0 10px var(--era-glow), 0 0 0 2px rgba(0, 0, 0, 0.55);
+  flex-shrink: 0;
+}
+
+.v3d-callout-box {
+  display: flex;
+  flex-direction: column;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(8, 14, 12, 0.84);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.v3d-callout-box strong {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.v3d-callout-box small {
+  font-family: var(--font-mono);
+  font-size: 0.54rem;
+  color: var(--copper);
+}
+
+/* Dynamic live spec strip underneath 3D canvas */
+.viewer-3d-specs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(9, 15, 13, 0.72);
+}
+
+.v3d-spec {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.v3d-spec-k {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.v3d-spec-v {
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Clickable Model Selector Buttons (Replaces static variant rows!) */
+.model-btn-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.model-btn {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.03);
+  text-align: left;
+  transition:
+    transform 180ms var(--ease-out-expo),
+    border-color 180ms ease,
+    background 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.model-btn:hover {
+  transform: translateX(4px);
+  border-color: rgba(var(--era-accent-rgb), 0.55);
+  background: rgba(var(--era-accent-rgb), 0.08);
+}
+
+.model-btn.is-active {
+  transform: translateX(4px);
+  border-color: var(--era-accent);
+  background: linear-gradient(90deg, rgba(var(--era-accent-rgb), 0.2), rgba(var(--era-accent-rgb), 0.05));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3), inset 3px 0 0 var(--era-accent);
+}
+
+.model-btn-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.model-3d-pill {
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid rgba(var(--era-accent-rgb), 0.45);
+  background: rgba(var(--era-accent-rgb), 0.14);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--era-accent);
+  flex-shrink: 0;
+}
+
+.model-btn.is-active .model-3d-pill {
+  background: var(--era-accent);
+  color: #fff;
+}
+
+.model-btn-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: var(--text-primary);
+}
+
+.model-btn-meta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Quick Hero Board Switcher Chips */
+.hero-orbit-chips {
+  display: flex;
+  justify-content: flex-start;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.hero-orbit-chip {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: rgba(15, 24, 21, 0.85);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  transition: all var(--transition-fast);
+}
+
+.hero-orbit-chip:hover,
+.hero-orbit-chip.is-active {
+  border-color: var(--era-accent);
+  color: #fff;
+  background: var(--era-accent);
+  box-shadow: 0 0 16px var(--era-glow);
+}
+
+/* Visual KPI Row (tighter, less prose) */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.kpi-tile {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.kpi-val {
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 1.8vw, 1.45rem);
+  font-weight: 700;
+  color: var(--era-accent);
+}
+
+.kpi-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+}
+
+/* Visual Card Photo Thumb (Finale) */
+.kbd-photo-3d {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+@media (max-width: 900px) {
+  .viewer-3d-canvas-wrap,
+  .viewer-3d-canvas-wrap--hero {
+    height: 260px;
+  }
+
+  .viewer-3d-specs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .model-btn-meta {
+    display: none;
+  }
+
+  .kpi-strip {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

@@ -1,0 +1,31 @@
+<section aria-label="Input Process Output Thinking">
+  <header class="slide-header">
+    <div class="slide-eyebrow" data-reveal style="--stagger:0">Computational Thinking</div>
+    <h2 class="slide-title" data-reveal style="--stagger:1">Input → <span class="accent-text">Process</span> → Output</h2>
+  </header>
+
+  <div class="ipo-stage" data-reveal style="--stagger:2">
+    <div class="ipo-box">
+      <span class="mono" style="font-size:0.68rem; color:var(--text-muted); font-weight:700;">1 · INPUT (SENSORS)</span>
+      <button type="button" class="toggle-chip is-on" data-ipo-in="button"><span>Push Button</span><strong>PRESSED</strong></button>
+      <button type="button" class="toggle-chip" data-ipo-in="dark"><span>Room Dark</span><strong>NO</strong></button>
+      <button type="button" class="toggle-chip" data-ipo-in="hot"><span>Temp &gt; 30°C</span><strong>NO</strong></button>
+    </div>
+
+    <span class="ipo-arrow" aria-hidden="true">→</span>
+
+    <div class="ipo-box ipo-box--active">
+      <span class="mono" style="font-size:0.68rem; color:var(--era-accent); font-weight:700;">2 · PROCESS (YOUR LOGIC)</span>
+      <div class="code-card" id="ipo-code" style="font-size:0.74rem;"></div>
+    </div>
+
+    <span class="ipo-arrow" aria-hidden="true">→</span>
+
+    <div class="ipo-box">
+      <span class="mono" style="font-size:0.68rem; color:var(--text-muted); font-weight:700;">3 · OUTPUT (ACTUATORS)</span>
+      <div class="output-lamp" id="ipo-out-led" style="--lamp-c:#22c55e;"><span class="lamp-dot"></span><span>Status LED (GP15)</span></div>
+      <div class="output-lamp" id="ipo-out-lamp" style="--lamp-c:#facc15;"><span class="lamp-dot"></span><span>Night Lamp (GP16)</span></div>
+      <div class="output-lamp" id="ipo-out-fan" style="--lamp-c:#38bdf8;"><span class="lamp-dot"></span><span>Cooling Fan (GP17)</span></div>
+    </div>
+  </div>
+</section>

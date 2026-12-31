@@ -1,0 +1,37 @@
+<section aria-label="MicroPython Cheat Sheet and Starter Projects">
+  <header class="slide-header" style="gap:4px;">
+    <div class="slide-eyebrow" data-reveal style="--stagger:0">Proper Syntax · Examples · Next Builds</div>
+    <h2 class="slide-title" style="font-size:clamp(1.6rem, 2.8vw, 2.25rem);" data-reveal style="--stagger:1">
+      Cheat Sheet &amp; <span class="accent-text">Projects</span>
+    </h2>
+  </header>
+
+  <div class="pico-ctrl-row" data-reveal style="--stagger:1; width:100%;">
+    <button type="button" class="pico-btn is-active" data-mp-filter="All">All</button>
+    <button type="button" class="pico-btn" data-mp-filter="Logic">Logic</button>
+    <button type="button" class="pico-btn" data-mp-filter="Data">Data</button>
+    <button type="button" class="pico-btn" data-mp-filter="GPIO">GPIO</button>
+    <button type="button" class="pico-btn" data-mp-filter="Analog">Analog</button>
+    <button type="button" class="pico-btn" data-mp-filter="Timing">Timing</button>
+    <button type="button" class="pico-btn" data-mp-filter="Bus">Bus</button>
+    <button type="button" class="pico-btn" data-mp-filter="Wi-Fi">Wi-Fi</button>
+    <span id="mp-cheat-count" class="mono" style="font-size:0.65rem; color:var(--text-muted); margin-left:8px;"></span>
+    <input id="mp-search" type="search" placeholder="Search syntax or topic..." style="margin-left:auto; padding:5px 10px; border-radius:7px; border:1px solid var(--border-strong); background:var(--term-bg); color:#fff; font-family:var(--font-mono); font-size:0.74rem;">
+  </div>
+
+  <div class="cheat-table-wrap cheat-table-wrap--detailed" data-reveal style="--stagger:2">
+    <table class="cheat-table">
+      <thead>
+        <tr>
+          <th style="width:15%;">Topic</th>
+          <th style="width:27%;">Exact Syntax</th>
+          <th style="width:30%;">Example (Click to Copy)</th>
+          <th style="width:28%;">Notes &amp; Gotchas</th>
+        </tr>
+      </thead>
+      <tbody id="mp-cheat-tbody"></tbody>
+    </table>
+  </div>
+
+  <div id="mp-project-grid" class="project-grid" data-reveal style="--stagger:3"></div>
+</section>

@@ -1,0 +1,53 @@
+<section aria-label="Live MicroPython Lab with 3D Pico and Breadboard">
+  <header class="slide-header" style="gap:3px;">
+    <div class="slide-eyebrow" data-reveal style="--stagger:0">Write Real Code · Control Live Hardware</div>
+    <h2 class="slide-title" style="font-size:clamp(1.6rem, 2.8vw, 2.25rem);" data-reveal style="--stagger:1">
+      Live <span class="accent-text">MicroPython</span> Lab
+    </h2>
+  </header>
+
+  <div class="mission-strip" data-reveal style="--stagger:1" id="lab-missions">
+    <div class="mp-mission" data-m="onboard">1 · Light Onboard LED</div>
+    <div class="mp-mission" data-m="gp15">2 · Output on GP15</div>
+    <div class="mp-mission" data-m="button">3 · Read Button GP14</div>
+    <div class="mp-mission" data-m="pwm">4 · Use PWM / ADC</div>
+    <div class="mp-mission" data-m="loop">5 · Use a Loop</div>
+  </div>
+
+  <div class="lab-grid" data-reveal style="--stagger:2">
+    <div class="mp-ide">
+      <div class="term-titlebar" style="padding:7px 10px; gap:6px; flex-wrap:wrap;">
+        <button type="button" class="pico-btn is-active" id="lab-run-btn" style="background:#22c55e; border-color:#22c55e; color:#05130b;">▶ Run Code</button>
+        <button type="button" class="pico-btn" id="lab-stop-btn" disabled>■ Stop</button>
+        <button type="button" class="pico-btn" data-lab-preset="blink">Blink</button>
+        <button type="button" class="pico-btn" data-lab-preset="button">Button</button>
+        <button type="button" class="pico-btn" data-lab-preset="pwm">PWM Dial</button>
+        <button type="button" class="pico-btn" data-lab-preset="traffic">Traffic</button>
+      </div>
+      <textarea id="lab-editor" class="mp-editor" spellcheck="false" aria-label="MicroPython code editor"></textarea>
+      <div id="lab-shell" class="mp-shell"></div>
+    </div>
+
+    <div class="slide-col" style="gap:10px;">
+      <div class="pico-3d-shell">
+        <div id="lab-pico-mount" class="pico-3d-mount" style="height:215px;"></div>
+      </div>
+
+      <div class="breadboard-card">
+        <div class="bb-row">
+          <span class="bb-led" id="bb-led-onboard" style="--c:#22c55e;"><span class="bb-bulb"></span>LED</span>
+          <span class="bb-led" id="bb-led-15" style="--c:#22c55e;"><span class="bb-bulb"></span>GP15</span>
+          <span class="bb-led" id="bb-led-16" style="--c:#facc15;"><span class="bb-bulb"></span>GP16</span>
+          <span class="bb-led" id="bb-led-17" style="--c:#f43f5e;"><span class="bb-bulb"></span>GP17</span>
+        </div>
+        <div class="bb-row">
+          <button type="button" class="pico-btn" id="bb-btn-toggle" aria-pressed="false">Push GP14: RELEASED</button>
+          <label class="mono" style="font-size:0.68rem; color:var(--text-secondary); display:flex; align-items:center; gap:6px;">
+            ADC26 <strong id="bb-adc-val">50%</strong>
+            <input type="range" id="bb-adc-slider" class="mp-slider" min="0" max="65535" value="32768" style="width:92px;">
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,40 @@
+<section aria-label="Python 3 Express 3D Night-Rain Train" class="tr3d-slide">
+  <div class="tr3d-topbar">
+    <div class="coach-banner tr3d-banner">
+      <span class="coach-banner-check" aria-hidden="true">✓</span>
+      <span>Browser Window (BSW) · Python 3 Express</span>
+    </div>
+
+    <div class="tr3d-controls">
+      <button id="tr-prev" type="button" class="ui-btn" title="Previous coach">◀ Prev</button>
+      <button id="tr-play" type="button" class="ui-btn is-active" style="background:#facc15; border-color:#facc15; color:#06101c;">▶ Auto</button>
+      <button id="tr-next" type="button" class="ui-btn" title="Next coach">Next ▶</button>
+      <span class="tr3d-sep" aria-hidden="true"></span>
+      <button type="button" class="ui-btn is-active" data-tr-cam="hero">Hero 3/4</button>
+      <button type="button" class="ui-btn" data-tr-cam="side">Side</button>
+      <button type="button" class="ui-btn" data-tr-cam="loco">WAP-7</button>
+      <button id="tr-rain" type="button" class="ui-btn is-active">❄ Snow</button>
+    </div>
+  </div>
+
+  <div class="tr3d-grid">
+    <!-- LEFT (~74%): High-Magnification Cinematic Three.js Viewport -->
+    <div class="tr3d-viewport-wrap">
+      <div id="train-3d-stage" class="tr3d-canvas-host" role="img" aria-label="Interactive 3D night-rain Indian Railways LHB Python 3 Express"></div>
+      <div id="tr-pos-badge" class="tr3d-hud-badge">WAP-7 · PYTHON 3 INTERPRETER</div>
+      <div class="tr3d-hud-hint">Drag 360° · Scroll zoom · Click any 🚪 door to enter!</div>
+    </div>
+
+    <!-- RIGHT (~26%): Compact Coach Inspector & Quick Jump Strip -->
+    <aside class="tr3d-side">
+      <div id="metro-tooltip" class="tr3d-info-card"></div>
+      <div class="tr3d-jump-wrap">
+        <div class="tr3d-jump-head">
+          <span class="mono" style="font-size:0.6rem; color:#94a3b8; font-weight:700;">JUMP TO COACH (22)</span>
+          <span id="tr-spell" class="mono" style="font-size:0.58rem; color:#60a5fa;">python3 main.py</span>
+        </div>
+        <div id="tr-coach-strip" class="tr3d-coach-strip"></div>
+      </div>
+    </aside>
+  </div>
+</section>

@@ -1,0 +1,32 @@
+<section aria-label="Act IV Episode 12 Word Detective Corkboard">
+  <div class="story-slide">
+    <div class="story-head" data-reveal style="--stagger:0">
+      <div class="story-eyebrow">Act IV · Ep 12 · Lab 14 · TextAnalyzer Practice Lab</div>
+      <h2 class="story-title">The <span class="accent-text">Word Detective</span> Corkboard</h2>
+    </div>
+
+    <div class="story-stage" style="padding:10px;" data-reveal style="--stagger:1">
+      <div class="corkboard">
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <span class="mono" style="font-size:0.65rem; color:#fde047; font-weight:700;">📌 SUSPECT NOTE (edit to re-investigate!)</span>
+          <textarea id="ta-input" class="clue-note">Lorem ipsum dolor! Diam amet, consetetur Lorem magna. sed diam nonumy eirmod tempor. diam et labore? et diam magna. et diam amet.</textarea>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="mono" style="font-size:0.7rem; color:#fde047;">🔍 Hunt word:</span>
+            <input id="ta-query" type="text" class="py-input" style="max-width:150px;" value="lorem">
+            <span id="ta-q-out" class="mono" style="font-size:1rem; font-weight:700; color:#facc15;">0×</span>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px; justify-content:center;">
+          <span class="mono" style="font-size:0.65rem; color:#fb923c; font-weight:700;">📊 TOP CLUES (freqAll() bar chart)</span>
+          <div id="ta-bars" style="display:flex; flex-direction:column; gap:9px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="story-foot" data-reveal style="--stagger:2">
+      <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
+      <div class="story-caption"><strong>First clean the evidence</strong> (strip <code>. , ! ?</code> &amp; lowercase), then count every word! This combines OOP + Strings + Dicts.</div>
+      <div class="spell-pill">t = TextAnalyzer(note)</div>
+    </div>
+  </div>
+</section>

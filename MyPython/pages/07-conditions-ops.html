@@ -1,0 +1,51 @@
+<section aria-label="Act III Episode 7 The Velvet Rope Bouncer">
+  <div class="story-slide">
+    <div class="story-head" data-reveal style="--stagger:0">
+      <div class="story-eyebrow">Act III · Ep 07 · Lab 9 · Conditions &amp; Boolean Logic</div>
+      <h2 class="story-title">The <span class="accent-text">Velvet Rope</span> Bouncer</h2>
+    </div>
+
+    <div class="story-stage" style="display:flex; flex-direction:column; gap:12px;" data-reveal style="--stagger:1">
+      <div class="club-scene">
+        <div id="c7-spot" class="club-spotlight" style="background:#ef4444;"></div>
+        <div id="c7-guest" class="guest-actor">
+          <div id="c7-bubble" style="background:#f8fafc; color:#0f172a; font-family:var(--font-mono); font-size:0.68rem; font-weight:700; padding:4px 9px; border-radius:10px;">Age: 16</div>
+          <svg viewBox="0 0 60 90" width="58" height="86" aria-hidden="true">
+            <circle cx="30" cy="20" r="14" fill="#fde047" stroke="#0f172a" stroke-width="2.5"/>
+            <circle cx="25" cy="18" r="2.2" fill="#0f172a"/><circle cx="35" cy="18" r="2.2" fill="#0f172a"/>
+            <path d="M24 25q6 4 12 0" fill="none" stroke="#0f172a" stroke-width="2"/>
+            <rect x="16" y="36" width="28" height="32" rx="9" fill="#3b82f6"/>
+            <rect x="18" y="68" width="9" height="18" rx="4" fill="#1e293b"/>
+            <rect x="33" y="68" width="9" height="18" rx="4" fill="#1e293b"/>
+          </svg>
+        </div>
+
+        <div id="c7-decision" style="position:relative; z-index:3; text-align:center; padding-bottom:36px;">
+          <div id="c7-res" style="font-family:var(--font-display); font-size:1.35rem; font-weight:700; color:#fca5a5;">WAIT OUTSIDE</div>
+          <div id="c7-why" class="mono" style="font-size:0.7rem; color:#cbd5e1;">age &gt; 18 or vip_pass → False</div>
+        </div>
+
+        <div id="c7-door" class="club-door" style="background:linear-gradient(180deg,#1e1b4b,#0f172a);">
+          <div id="c7-rope" class="velvet-rope"></div>
+          <span style="font-size:0.65rem; letter-spacing:0.14em; color:#facc15;">CODEVILLE LIVE</span>
+          <span id="c7-stage" style="font-size:1.05rem; color:#e2e8f0;">AC/DC</span>
+          <span style="font-size:0.62rem; color:#94a3b8;">Pink Floyd @ 18</span>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr auto auto; gap:12px; align-items:center;">
+        <label class="mono" style="font-size:0.76rem;">Walk guest age: <strong id="c7-age-v" style="color:#facc15;">16</strong>
+          <input id="c7-age" type="range" class="py-slider" min="10" max="26" value="16">
+        </label>
+        <button id="c7-vip-btn" type="button" class="ui-btn">🎟 VIP Pass: False</button>
+        <span class="mono" style="font-size:0.68rem; color:#94a3b8;">Try 18! Try VIP!</span>
+      </div>
+    </div>
+
+    <div class="story-foot" data-reveal style="--stagger:2">
+      <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
+      <div class="story-caption"><strong><code>if / elif / else</code> is a bouncer.</strong> Python checks doors top-to-bottom and opens the <em>first</em> one that says <code>True</code>!</div>
+      <div class="spell-pill">if age &gt; 18 or vip: ...</div>
+    </div>
+  </div>
+</section>

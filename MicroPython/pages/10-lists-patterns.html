@@ -1,0 +1,21 @@
+<section aria-label="Lists and LED Patterns">
+  <header class="slide-header">
+    <div class="slide-eyebrow" data-reveal style="--stagger:0">0-Based Indexing &amp; Sequences</div>
+    <h2 class="slide-title" data-reveal style="--stagger:1">Lists &amp; <span class="accent-text">LED Patterns</span></h2>
+  </header>
+
+  <div class="slide-col" style="width:100%; gap:14px;" data-reveal style="--stagger:2">
+    <div id="led-strip-grid" class="led-strip"></div>
+
+    <div class="slide-split" style="align-items:center;">
+      <div class="pico-ctrl-row">
+        <button type="button" class="pico-btn is-active" data-pattern="manual">Click LEDs</button>
+        <button type="button" class="pico-btn" data-pattern="wave">Wave</button>
+        <button type="button" class="pico-btn" data-pattern="knight">Knight Rider</button>
+        <button type="button" class="pico-btn" data-pattern="binary">Binary Count</button>
+        <button type="button" class="pico-btn" data-pattern="clear">All Off</button>
+      </div>
+      <div class="code-card" id="pattern-code" style="font-size:0.78rem;">leds = [1, 0, 1, 0, 1, 0, 1, 0]</div>
+    </div>
+  </div>
+</section>

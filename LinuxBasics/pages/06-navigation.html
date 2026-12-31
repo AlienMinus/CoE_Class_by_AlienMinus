@@ -1,0 +1,43 @@
+<section aria-label="Navigation Lab: Live Terminal">
+  <header class="slide-header">
+    <div class="slide-eyebrow" data-reveal style="--stagger:0">Live Terminal 01 · Navigation</div>
+    <h2 class="slide-title" data-reveal style="--stagger:1"><span class="accent-text">pwd</span>, <span class="accent-text">ls</span> &amp; <span class="accent-text">cd</span></h2>
+  </header>
+
+  <div class="slide-split">
+    <div class="slide-col" data-reveal style="--stagger:2">
+      <div class="kpi-strip" style="grid-template-columns:1fr 1fr;">
+        <div class="kpi-tile"><div class="kpi-val mono">~</div><div class="kpi-label">Home (/home/pi)</div></div>
+        <div class="kpi-tile"><div class="kpi-val mono">..</div><div class="kpi-label">Parent Directory</div></div>
+        <div class="kpi-tile"><div class="kpi-val mono">.</div><div class="kpi-label">Current Directory</div></div>
+        <div class="kpi-tile"><div class="kpi-val mono">Tab</div><div class="kpi-label">Autocomplete Names</div></div>
+      </div>
+      <div class="chip-row">
+        <span class="chip chip--accent">Absolute: /etc/hosts</span>
+        <span class="chip chip--amber">Relative: ./app.log</span>
+        <span class="chip">Hidden files start with .</span>
+      </div>
+    </div>
+
+    <div class="term-window" data-terminal data-reveal="right" style="--stagger:3">
+      <div class="term-titlebar">
+        <div class="term-dots"><span class="term-dot term-dot--r"></span><span class="term-dot term-dot--y"></span><span class="term-dot term-dot--g"></span></div>
+        <span>pi@raspberrypi — Raspbian Bookworm</span>
+      </div>
+      <div class="term-screen"></div>
+      <div class="term-quick-bar">
+        <button type="button" class="cmd-chip" data-run-cmd="pwd">pwd</button>
+        <button type="button" class="cmd-chip" data-run-cmd="ls -la">ls -la</button>
+        <button type="button" class="cmd-chip" data-run-cmd="cd /etc">cd /etc</button>
+        <button type="button" class="cmd-chip" data-run-cmd="ls">ls</button>
+        <button type="button" class="cmd-chip" data-run-cmd="cat /etc/os-release">os-release</button>
+        <button type="button" class="cmd-chip" data-run-cmd="vcgencmd measure_temp">SoC temp</button>
+        <button type="button" class="cmd-chip" data-run-cmd="cd ~">cd ~</button>
+      </div>
+      <div class="term-input-row">
+        <span class="term-live-prompt"></span>
+        <input class="term-input" type="text" placeholder="Type a command & press Enter..." autocomplete="off" spellcheck="false" aria-label="Linux terminal input">
+      </div>
+    </div>
+  </div>
+</section>

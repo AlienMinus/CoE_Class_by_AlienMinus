@@ -1,0 +1,56 @@
+/* ==========================================================================
+   Hero Boot Sequence Slide Styles
+   ========================================================================== */
+
+.hero-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.05fr);
+  gap: clamp(20px, 3.6vw, 48px);
+  align-items: center;
+}
+
+.hero-title {
+  font-size: clamp(2.5rem, 5.2vw, 4.7rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+.hero-title .gradient-word {
+  background: linear-gradient(120deg, #ffffff 0%, var(--era-accent) 52%, var(--term-amber) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+.boot-log-card {
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(var(--era-accent-rgb), 0.38);
+  background: var(--term-bg);
+  overflow: hidden;
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.55);
+}
+
+.boot-log-body {
+  padding: 16px 18px;
+  font-family: var(--font-mono);
+  font-size: clamp(0.74rem, 1vw, 0.84rem);
+  line-height: 1.72;
+  color: var(--text-secondary);
+}
+
+.boot-ok { color: #22c55e; font-weight: 700; }
+.boot-amber { color: #f59e0b; }
+.boot-cyan { color: #38bdf8; }
+.boot-cursor {
+  display: inline-block;
+  width: 9px; height: 15px;
+  vertical-align: -2px;
+  background: var(--era-accent);
+  animation: blinkCursor 1s step-end infinite;
+}
+
+@media (max-width: 940px) {
+  .hero-layout { grid-template-columns: 1fr; }
+}

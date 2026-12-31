@@ -1,0 +1,31 @@
+<section aria-label="Sensors ADC and PWM Oscilloscope">
+  <header class="slide-header">
+    <div class="slide-eyebrow" data-reveal style="--stagger:0">Beyond ON / OFF</div>
+    <h2 class="slide-title" data-reveal style="--stagger:1">Sensors: <span class="accent-text">ADC &amp; PWM</span></h2>
+  </header>
+
+  <div class="slide-split" data-reveal style="--stagger:2">
+    <div class="slide-col" style="gap:12px;">
+      <div class="glass-card" style="padding:16px; display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:0.82rem;">
+          <span>Potentiometer Knob (ADC26)</span>
+          <strong id="pwm-pct-val" style="color:var(--era-accent);">50%</strong>
+        </div>
+        <input type="range" id="pwm-slider" class="mp-slider" min="0" max="100" value="50">
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:4px;">
+          <div><span class="mono" style="font-size:0.62rem; color:var(--text-muted);">ADC_U16</span><div id="pwm-raw" class="mono" style="font-weight:700;">32768</div></div>
+          <div><span class="mono" style="font-size:0.62rem; color:var(--text-muted);">VOLTAGE</span><div id="pwm-volts" class="mono" style="font-weight:700; color:#facc15;">1.65 V</div></div>
+          <div><span class="mono" style="font-size:0.62rem; color:var(--text-muted);">LED GLOW</span><div class="pwm-led-demo" id="pwm-led-demo"></div></div>
+        </div>
+      </div>
+
+      <div class="code-card" id="pwm-code" style="font-size:0.75rem;"></div>
+    </div>
+
+    <div class="glass-card" style="padding:14px; display:flex; flex-direction:column; gap:8px;">
+      <span class="mono" style="font-size:0.66rem; color:#14b8a6; font-weight:700;">LIVE PWM SQUARE WAVE (GP15 · 1 kHz)</span>
+      <canvas id="pwm-scope" class="scope-canvas" width="520" height="180"></canvas>
+      <span class="mono" style="font-size:0.7rem; color:var(--text-muted);">Wider HIGH pulse = higher average power = brighter LED</span>
+    </div>
+  </div>
+</section>

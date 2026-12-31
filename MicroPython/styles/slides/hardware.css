@@ -1,0 +1,171 @@
+/* Slides 2, 3, 10, 11: 3D Pico, Pinout Explorer, LED Strip & PWM Oscilloscope */
+
+.pico-3d-shell {
+  width: 100%;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(var(--era-accent-rgb), 0.36);
+  background:
+    radial-gradient(circle at 50% 42%, rgba(16, 185, 129, 0.14), transparent 62%),
+    linear-gradient(165deg, rgba(13, 22, 28, 0.96), rgba(6, 10, 14, 0.98));
+  overflow: hidden;
+  box-shadow: 0 26px 64px rgba(0, 0, 0, 0.54);
+  display: flex;
+  flex-direction: column;
+}
+
+.pico-3d-mount {
+  position: relative;
+  width: 100%;
+  height: clamp(250px, 42vh, 380px);
+  cursor: grab;
+  touch-action: none;
+}
+
+.pico-3d-mount:active { cursor: grabbing; }
+
+.pico-three-canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.pico-ctrl-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+.pico-btn {
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  transition: all var(--transition-fast);
+}
+
+.pico-btn:hover { color: #fff; border-color: var(--era-accent); }
+.pico-btn.is-active {
+  background: var(--era-accent);
+  border-color: var(--era-accent);
+  color: #05110d;
+}
+
+.pico-hint {
+  position: absolute;
+  bottom: 9px;
+  right: 11px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(6, 10, 14, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+/* Pinout mini grid on Slide 3 */
+.pin-table {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 12px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.pin-row-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  transition: all var(--transition-fast);
+}
+
+.pin-row-btn:hover,
+.pin-row-btn.is-active {
+  border-color: var(--pin-c, #22c55e);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.pin-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--pin-c, #22c55e);
+  flex-shrink: 0;
+}
+
+/* Slide 10: 8-LED Strip */
+.led-strip {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 10px;
+  padding: 18px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-strong);
+  background: var(--term-bg);
+}
+
+.strip-led-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 4px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  transition: all 180ms ease;
+}
+
+.strip-bulb {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #1e293b;
+  border: 2px solid #334155;
+  transition: all 180ms ease;
+}
+
+.strip-led-btn.is-on .strip-bulb {
+  background: var(--bulb-c, #22c55e);
+  border-color: #fff;
+  box-shadow: 0 0 22px var(--bulb-c, #22c55e), 0 0 8px #fff;
+}
+
+.strip-led-btn.is-on { color: #fff; border-color: var(--bulb-c, #22c55e); }
+
+/* Slide 11: Live Oscilloscope */
+.scope-canvas {
+  width: 100%;
+  height: 180px;
+  border-radius: 12px;
+  border: 1px solid rgba(20, 184, 166, 0.35);
+  background: #050b0d;
+  display: block;
+}
+
+.pwm-led-demo {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #1e293b;
+  border: 2px solid #475569;
+  transition: box-shadow 80ms linear, background 80ms linear;
+}

@@ -1,0 +1,31 @@
+<section aria-label="Package Managers and Networking Essentials">
+  <header class="slide-header">
+    <div class="slide-eyebrow" data-reveal style="--stagger:0">Connectivity · Install &amp; Remote Access</div>
+    <h2 class="slide-title" data-reveal style="--stagger:1"><span class="accent-text">Packages</span> &amp; Networking</h2>
+  </header>
+
+  <div class="slide-split slide-split--equal">
+    <div class="slide-col" data-reveal style="--stagger:2">
+      <div class="segmented" role="group" aria-label="Select package manager">
+        <button type="button" class="seg-btn is-active" data-pkg-mgr="apt">apt (Debian)</button>
+        <button type="button" class="seg-btn" data-pkg-mgr="dnf">dnf (Fedora)</button>
+        <button type="button" class="seg-btn" data-pkg-mgr="pacman">pacman (Arch)</button>
+      </div>
+
+      <div class="term-window" style="border-radius:12px;">
+        <div class="term-titlebar"><span>Package Manager</span></div>
+        <pre id="pkg-commands" class="boot-log-body" style="margin:0; padding:14px 16px; color:#22c55e; font-size:0.84rem;"></pre>
+      </div>
+    </div>
+
+    <div class="slide-col" data-reveal="right" style="--stagger:3">
+      <div class="selector-list">
+        <div class="selector-btn" style="cursor:default;"><span class="selector-name mono">ip a</span><span class="selector-meta">Show IP &amp; NICs</span></div>
+        <div class="selector-btn" style="cursor:default;"><span class="selector-name mono">ping -c 4 host</span><span class="selector-meta">Check reachability</span></div>
+        <div class="selector-btn" style="cursor:default;"><span class="selector-name mono">curl -I url</span><span class="selector-meta">Test HTTP / APIs</span></div>
+        <div class="selector-btn" style="cursor:default;"><span class="selector-name mono">ssh user@host</span><span class="selector-meta">Encrypted shell</span></div>
+        <div class="selector-btn" style="cursor:default;"><span class="selector-name mono">scp file host:</span><span class="selector-meta">Copy over SSH</span></div>
+      </div>
+    </div>
+  </div>
+</section>

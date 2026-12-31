@@ -1,0 +1,44 @@
+<section aria-label="Act V Episode 16 The Cloud Courier Drone">
+  <div class="story-slide">
+    <div class="story-head" data-reveal style="--stagger:0">
+      <div class="story-eyebrow">Act V · Ep 16 · Labs 21, 23–24 · HTTP &amp; REST APIs</div>
+      <h2 class="story-title">The <span class="accent-text">Cloud Courier</span> Drone</h2>
+    </div>
+
+    <div class="story-stage" style="display:flex; flex-direction:column; gap:12px;" data-reveal style="--stagger:1">
+      <div class="ui-btn-row" style="justify-content:center;">
+        <button type="button" class="ui-btn is-active" data-api="nba">🏀 Launch NBA Teams</button>
+        <button type="button" class="ui-btn" data-api="randomuser">👤 Launch RandomUser</button>
+        <button type="button" class="ui-btn" data-api="fruityvice">🍓 Launch Fruityvice</button>
+      </div>
+
+      <div class="sky-lane">
+        <div class="sky-station" style="border-color:#38bdf8;">
+          <div style="font-size:1.25rem;">💻</div>
+          <strong style="color:#7dd3fc;">YOUR APP</strong>
+          <div style="font-size:0.62rem; color:#94a3b8;">requests.get()</div>
+        </div>
+        <div id="api-drone" class="drone-actor">
+          <div id="api-drone-tag" style="background:#facc15; color:#06101c; font-family:var(--font-mono); font-size:0.6rem; font-weight:700; padding:2px 6px; border-radius:6px; margin-bottom:2px;">GET →</div>
+          <div style="font-size:1.7rem;">🚁</div>
+        </div>
+        <div id="api-status-box" class="sky-station" style="border-color:#22c55e;">
+          <div style="font-size:1.25rem;">☁️</div>
+          <strong style="color:#86efac;">API SERVER</strong>
+          <div id="api-status" style="font-size:0.62rem; color:#4ade80;">200 OK</div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <pre id="api-url" class="py-code" style="font-size:0.68rem; color:#7dd3fc;"></pre>
+        <pre id="api-json" class="py-code" style="font-size:0.66rem; color:#86efac; max-height:110px; overflow:auto;"></pre>
+      </div>
+    </div>
+
+    <div class="story-foot" data-reveal style="--stagger:2">
+      <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
+      <div class="story-caption"><strong>An API is a delivery drone.</strong> You send a polite <code>GET</code> order; the server stamps <code>200 OK</code> and flies back with a JSON parcel!</div>
+      <div class="spell-pill">r = requests.get(url).json()</div>
+    </div>
+  </div>
+</section>

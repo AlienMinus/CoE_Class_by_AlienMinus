@@ -1,0 +1,39 @@
+<section aria-label="Act III Episode 8 The Energy Conveyor">
+  <div class="story-slide">
+    <div class="story-head" data-reveal style="--stagger:0">
+      <div class="story-eyebrow">Act III · Ep 08 · Lab 10 · Loops, Comprehensions &amp; yield</div>
+      <h2 class="story-title">The <span class="accent-text">Energy Conveyor</span></h2>
+    </div>
+
+    <div class="story-stage" style="display:flex; flex-direction:column; gap:12px;" data-reveal style="--stagger:1">
+      <div class="ui-btn-row" style="justify-content:center;">
+        <button type="button" class="ui-btn is-active" data-l8-mode="for">👷 for Loop (One-by-one)</button>
+        <button type="button" class="ui-btn" data-l8-mode="comp">⚡ List Comp (All-at-once)</button>
+        <button type="button" class="ui-btn" data-l8-mode="gen">💧 Generator yield (Lazy RAM)</button>
+      </div>
+
+      <div id="l8-cells" class="conv-belt"></div>
+
+      <div style="display:grid; grid-template-columns:auto 1fr; gap:14px; align-items:center;">
+        <div class="ui-btn-row">
+          <button id="l8-play" type="button" class="btn-primary" style="padding:7px 14px; font-size:0.78rem;">Run Belt ▶</button>
+          <button id="l8-step" type="button" class="ui-btn">Step</button>
+          <button id="l8-reset" type="button" class="ui-btn">Reset</button>
+        </div>
+        <div class="ram-gauge">
+          <span style="color:#94a3b8;">RAM used:</span>
+          <div class="ram-bar"><div id="l8-ram-fill" class="ram-fill" style="width:12%; background:#22c55e;"></div></div>
+          <span id="l8-ram-lbl" style="color:#86efac;">Low</span>
+        </div>
+      </div>
+
+      <div id="l8-out" class="mono" style="font-size:0.76rem; color:#fde047; text-align:center;"></div>
+    </div>
+
+    <div class="story-foot" data-reveal style="--stagger:2">
+      <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
+      <div class="story-caption"><strong>Only even crates get squared (`x * x`).</strong> Use a <code>generator</code> when processing millions of items — it never floods RAM!</div>
+      <div id="l8-code" class="spell-pill">[x*x for x in r if x%2==0]</div>
+    </div>
+  </div>
+</section>

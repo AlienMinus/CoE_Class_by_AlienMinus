@@ -1,0 +1,29 @@
+<section aria-label="Linux Filesystem Hierarchy Standard">
+  <header class="slide-header">
+    <div class="slide-eyebrow" data-reveal style="--stagger:0">FHS Layout · No C:\ Drive Letters</div>
+    <h2 class="slide-title" data-reveal style="--stagger:1">Everything Starts at <span class="accent-text">/</span></h2>
+  </header>
+
+  <div class="slide-split">
+    <div class="fhs-grid" role="group" aria-label="Explore Linux root directories" data-reveal style="--stagger:2">
+      <button type="button" class="fhs-node" data-fhs="/">/</button>
+      <button type="button" class="fhs-node" data-fhs="/bin">/bin</button>
+      <button type="button" class="fhs-node is-active" data-fhs="/etc">/etc</button>
+      <button type="button" class="fhs-node" data-fhs="/home">/home</button>
+      <button type="button" class="fhs-node" data-fhs="/var">/var</button>
+      <button type="button" class="fhs-node" data-fhs="/tmp">/tmp</button>
+      <button type="button" class="fhs-node" data-fhs="/dev">/dev</button>
+      <button type="button" class="fhs-node" data-fhs="/proc">/proc</button>
+      <button type="button" class="fhs-node" data-fhs="/usr">/usr</button>
+    </div>
+
+    <div class="glass-card slide-col" data-reveal="right" style="--stagger:3">
+      <span class="mono accent-text" style="font-size:0.72rem; letter-spacing:0.1em;">DIRECTORY ROLE</span>
+      <h3 id="fhs-path" class="mono" style="font-size:2rem; color:var(--term-cyan);">/etc</h3>
+      <p id="fhs-desc" style="font-size:0.95rem; color:var(--text-primary);"></p>
+      <div class="term-window" style="border-radius:10px;">
+        <pre id="fhs-sample" class="boot-log-body" style="margin:0; padding:12px 14px; font-size:0.8rem; color:#22c55e;"></pre>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,30 @@
+<section aria-label="Processes and System Monitoring">
+  <header class="slide-header">
+    <div class="slide-eyebrow" data-reveal style="--stagger:0">System Admin · PIDs &amp; Resources</div>
+    <h2 class="slide-title" data-reveal style="--stagger:1">Processes &amp; <span class="accent-text">Monitoring</span></h2>
+  </header>
+
+  <div class="slide-split">
+    <div class="glass-card" style="padding:0; overflow:hidden;" data-reveal style="--stagger:2">
+      <div class="term-titlebar">
+        <span>htop (simulated)</span>
+        <button id="proc-reset-btn" type="button" class="cmd-chip" style="padding:2px 8px;">Restore</button>
+      </div>
+      <div id="proc-list"></div>
+      <div id="proc-status" class="mono" style="padding:10px 14px; font-size:0.75rem; color:var(--era-accent); background:var(--term-bg);">$ ps aux  # Click kill on a runaway process</div>
+    </div>
+
+    <div class="slide-col" data-reveal="right" style="--stagger:3">
+      <div class="selector-list">
+        <div class="selector-btn" style="cursor:default;"><span class="selector-name mono">ps aux / htop</span><span class="selector-meta">Inspect CPU &amp; RAM</span></div>
+        <div class="selector-btn" style="cursor:default;"><span class="selector-name mono">kill &lt;PID&gt;</span><span class="selector-meta">SIGTERM (-9 force)</span></div>
+        <div class="selector-btn" style="cursor:default;"><span class="selector-name mono">systemctl status</span><span class="selector-meta">Manage services</span></div>
+        <div class="selector-btn" style="cursor:default;"><span class="selector-name mono">df -h / free -h</span><span class="selector-meta">Disk &amp; Memory</span></div>
+      </div>
+      <div class="chip-row">
+        <span class="chip chip--amber">PID 1 = systemd (never kill!)</span>
+        <span class="chip chip--accent">Ctrl+C stops foreground job</span>
+      </div>
+    </div>
+  </div>
+</section>

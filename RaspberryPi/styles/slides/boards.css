@@ -1,0 +1,343 @@
+/* ==========================================================================
+   Board Evolution Slides: Blueprints, Port Diffs, Cores, Zero Scale & Wireless
+   ========================================================================== */
+
+.blueprint-card {
+  position: relative;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(var(--era-accent-rgb), 0.32);
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(160deg, rgba(16, 26, 23, 0.94), rgba(9, 15, 13, 0.96));
+  background-size: 24px 24px, 24px 24px, auto;
+  padding: clamp(16px, 2.2vw, 28px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 290px;
+  overflow: hidden;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.45);
+}
+
+.blueprint-slot {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.blueprint-slot svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.48));
+}
+
+.blueprint-caption {
+  width: 100%;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+/* Variant Comparison List */
+.variant-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.variant-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.025);
+  font-size: 0.88rem;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.variant-row.is-highlighted {
+  border-color: rgba(var(--era-accent-rgb), 0.55);
+  background: rgba(var(--era-accent-rgb), 0.1);
+}
+
+.variant-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.variant-meta {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  text-align: right;
+}
+
+/* Gen 2 Multi-Core Thread Lanes */
+.core-race {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.core-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.core-group-header {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.core-lane {
+  position: relative;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+}
+
+.core-packet {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  width: 38%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--era-accent), #fde047);
+  animation: laneSweep 2.4s linear infinite;
+}
+
+.core-packet--slow {
+  width: 28%;
+  background: linear-gradient(90deg, transparent, #64748b, #94a3b8);
+  animation-duration: 4.8s;
+}
+
+.core-packet--delay-1 { animation-delay: -0.6s; }
+.core-packet--delay-2 { animation-delay: -1.2s; }
+.core-packet--delay-3 { animation-delay: -1.8s; }
+
+/* Zero Scale Comparison */
+.scale-stage {
+  position: relative;
+  width: 100%;
+  min-height: 250px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scale-board-full {
+  width: 82%;
+  max-width: 380px;
+  transition: opacity 420ms ease, transform 520ms var(--ease-out-expo);
+}
+
+.scale-board-zero {
+  position: absolute;
+  width: 62%;
+  max-width: 288px;
+  transition: all 580ms var(--ease-spring);
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.65));
+}
+
+.scale-stage[data-scale-mode="side"] .scale-board-full {
+  transform: translateX(-18%) scale(0.76);
+  opacity: 0.72;
+}
+
+.scale-stage[data-scale-mode="side"] .scale-board-zero {
+  transform: translateX(34%) translateY(14%) scale(0.76);
+}
+
+.scale-stage[data-scale-mode="overlay"] .scale-board-full {
+  opacity: 0.38;
+  transform: scale(0.95);
+}
+
+.scale-stage[data-scale-mode="overlay"] .scale-board-zero {
+  transform: translate(0, 0) scale(0.84);
+}
+
+/* Gen 3 Wireless Wave Rings */
+.wireless-wrapper {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rf-ring {
+  position: absolute;
+  top: 22%;
+  left: 24%;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  border: 2px solid var(--era-accent);
+  opacity: 0;
+  pointer-events: none;
+  animation: pulseRing 2.8s ease-out infinite;
+}
+
+.rf-ring--2 { animation-delay: 0.9s; }
+.rf-ring--3 { animation-delay: 1.8s; }
+
+/* Gen 4 Port Upgrade Pills */
+.port-diff-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.port-diff-item {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.03);
+  transition: all var(--transition-fast);
+}
+
+.port-diff-item.is-upgraded {
+  border-color: rgba(var(--era-accent-rgb), 0.5);
+  background: rgba(var(--era-accent-rgb), 0.12);
+}
+
+.port-arrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-primary);
+  margin-top: 3px;
+}
+
+.port-old {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.port-new {
+  color: var(--era-accent);
+  font-weight: 700;
+}
+
+/* Keyboard PC X-Ray Deck */
+.kbd-timeline {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.kbd-card {
+  position: relative;
+  padding: 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  overflow: hidden;
+  transition: all var(--transition-med);
+}
+
+.kbd-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(var(--era-accent-rgb), 0.5);
+}
+
+.kbd-visual {
+  height: 112px;
+  margin: 12px 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: linear-gradient(145deg, #161d22, #0d1316);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: background 380ms ease;
+}
+
+.kbd-xray-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 10px;
+  opacity: 0;
+  transform: scale(0.95);
+  transition: all 380ms var(--ease-out-expo);
+  background: rgba(11, 20, 18, 0.92);
+}
+
+.kbd-deck.is-xray .kbd-xray-layer {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.kbd-deck.is-xray .kbd-keycaps {
+  opacity: 0.14;
+}
+
+.kbd-keycaps {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+  width: 86%;
+  transition: opacity 380ms ease;
+}
+
+.kbd-key {
+  height: 12px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.kbd-key--accent {
+  background: rgba(var(--era-accent-rgb), 0.6);
+}
+
+.chip-mini {
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--era-accent);
+  background: rgba(var(--era-accent-rgb), 0.18);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: #fff;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .kbd-timeline {
+    grid-template-columns: 1fr;
+  }
+
+  .port-diff-grid {
+    grid-template-columns: 1fr;
+  }
+}

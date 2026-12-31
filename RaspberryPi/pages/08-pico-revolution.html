@@ -1,0 +1,66 @@
+<section aria-label="In-House Silicon: Raspberry Pi Pico Series">
+  <header class="slide-header">
+    <div class="slide-eyebrow" data-reveal style="--stagger:0">2021 — 2024 · Custom Silicon</div>
+    <h2 class="slide-title" data-reveal style="--stagger:1">The <span class="accent-text">Pico</span> Microcontrollers</h2>
+  </header>
+
+  <div class="slide-split">
+    <div class="slide-col">
+      <div class="model-btn-list" data-reveal style="--stagger:2">
+        <button type="button" class="model-btn" data-model="pico" aria-pressed="false">
+          <span class="model-btn-left"><span class="model-3d-pill">3D</span><span class="model-btn-name">Pi Pico (Jan 2021)</span></span>
+          <span class="model-btn-meta">$4 · RP2040 · 264 KB</span>
+        </button>
+        <button type="button" class="model-btn" data-model="pico-w" aria-pressed="false">
+          <span class="model-btn-left"><span class="model-3d-pill">3D</span><span class="model-btn-name">Pi Pico W (Jun 2022)</span></span>
+          <span class="model-btn-meta">$6 · RP2040 + Wi-Fi/BT</span>
+        </button>
+        <button type="button" class="model-btn" data-model="pico-2" aria-pressed="false">
+          <span class="model-btn-left"><span class="model-3d-pill">3D</span><span class="model-btn-name">Pi Pico 2 (Aug 2024)</span></span>
+          <span class="model-btn-meta">$5 · RP2350 · 520 KB</span>
+        </button>
+        <button type="button" class="model-btn is-active" data-model="pico-2w" aria-pressed="true">
+          <span class="model-btn-left"><span class="model-3d-pill">3D</span><span class="model-btn-name">Pi Pico 2 W (Nov 2024)</span></span>
+          <span class="model-btn-meta">$7 · RP2350 + Wireless</span>
+        </button>
+      </div>
+
+      <div class="silicon-die" style="max-width:none; padding:14px;" data-reveal style="--stagger:3">
+        <div class="die-header" style="margin-bottom:8px;">
+          <strong id="die-chip-name">RP2350 (2024)</strong>
+          <span id="die-chip-badge" class="chip chip--accent" style="padding:2px 8px; font-size:0.62rem;">ARM + RISC-V</span>
+        </div>
+        <div id="die-cores-grid" class="die-cores"></div>
+        <div class="die-footer" style="margin-top:8px;">
+          <div class="die-mem"><strong id="die-sram">520 KB</strong><span>SRAM</span></div>
+          <div class="die-mem"><strong id="die-flash">4 MB</strong><span>Flash</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-col" data-reveal="right" style="--stagger:3">
+      <div class="viewer-3d-shell" data-v3d-shell data-v3d-default="pico-2w">
+        <div class="viewer-3d-topbar">
+          <div class="viewer-3d-title">
+            <span class="viewer-3d-dot"></span>
+            <span class="viewer-3d-name" data-v3d-name>Pi Pico 2 W</span>
+            <span class="viewer-3d-badge" data-v3d-badge>RP2350 · RF</span>
+          </div>
+          <div class="viewer-3d-controls">
+            <button type="button" class="v3d-btn" data-v3d-explode aria-pressed="false">Explode</button>
+            <button type="button" class="v3d-btn is-active" data-v3d-rotate aria-pressed="true">Spin</button>
+            <button type="button" class="v3d-btn" data-v3d-top>Top</button>
+            <button type="button" class="v3d-btn" data-v3d-reset>Reset</button>
+          </div>
+        </div>
+        <div class="viewer-3d-canvas-wrap" data-v3d-mount></div>
+        <div class="viewer-3d-specs">
+          <div class="v3d-spec"><span class="v3d-spec-k">CPU</span><span class="v3d-spec-v" data-v3d-cpu>150 MHz</span></div>
+          <div class="v3d-spec"><span class="v3d-spec-k">SRAM</span><span class="v3d-spec-v" data-v3d-ram>520 KB</span></div>
+          <div class="v3d-spec"><span class="v3d-spec-k">I/O</span><span class="v3d-spec-v" data-v3d-io>Wi-Fi · 12 PIO</span></div>
+          <div class="v3d-spec"><span class="v3d-spec-k">GPIO</span><span class="v3d-spec-v" data-v3d-gpio>26 GPIO</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

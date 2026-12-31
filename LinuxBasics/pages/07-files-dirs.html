@@ -1,0 +1,37 @@
+<section aria-label="Files and Directories: Live Terminal">
+  <header class="slide-header">
+    <div class="slide-eyebrow" data-reveal style="--stagger:0">Live Terminal 02 · File Ops (Raspbian)</div>
+    <h2 class="slide-title" data-reveal style="--stagger:1">Create, Move &amp; <span class="accent-text">Inspect</span></h2>
+  </header>
+
+  <div class="slide-split">
+    <div class="slide-col" data-reveal style="--stagger:2">
+      <div class="selector-list">
+        <div class="selector-btn" style="cursor:default;"><span class="selector-name mono">mkdir -p a/b</span><span class="selector-meta">Create folders</span></div>
+        <div class="selector-btn" style="cursor:default;"><span class="selector-name mono">touch notes.txt</span><span class="selector-meta">New empty file</span></div>
+        <div class="selector-btn" style="cursor:default;"><span class="selector-name mono">cp / mv</span><span class="selector-meta">Copy / Rename</span></div>
+        <div class="selector-btn" style="cursor:default; border-color:rgba(244,63,94,0.4);"><span class="selector-name mono" style="color:#fb7185;">rm -r folder</span><span class="selector-meta">No trash bin!</span></div>
+      </div>
+      <div class="chip-row"><span class="chip chip--accent">Filesystem persists to Slide 12!</span></div>
+    </div>
+
+    <div class="term-window" data-terminal data-reveal="right" style="--stagger:3">
+      <div class="term-titlebar">
+        <div class="term-dots"><span class="term-dot term-dot--r"></span><span class="term-dot term-dot--y"></span><span class="term-dot term-dot--g"></span></div>
+        <span>pi@raspberrypi — persistent FS</span>
+      </div>
+      <div class="term-screen"></div>
+      <div class="term-quick-bar">
+        <button type="button" class="cmd-chip" data-run-cmd="mkdir -p demo/src">mkdir -p demo/src</button>
+        <button type="button" class="cmd-chip" data-run-cmd="touch demo/app.py">touch demo/app.py</button>
+        <button type="button" class="cmd-chip" data-run-cmd="echo 'print(42)' > demo/app.py">echo &gt; app.py</button>
+        <button type="button" class="cmd-chip" data-run-cmd="cat /boot/firmware/config.txt">config.txt</button>
+        <button type="button" class="cmd-chip" data-run-cmd="pinout">pinout</button>
+      </div>
+      <div class="term-input-row">
+        <span class="term-live-prompt"></span>
+        <input class="term-input" type="text" placeholder="Try mkdir, touch, cp, mv, cat..." autocomplete="off" spellcheck="false" aria-label="Linux terminal input">
+      </div>
+    </div>
+  </div>
+</section>

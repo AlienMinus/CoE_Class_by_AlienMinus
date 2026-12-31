@@ -1,0 +1,53 @@
+<section aria-label="Linux Distribution Families">
+  <header class="slide-header" style="gap:4px;">
+    <div class="slide-eyebrow" data-reveal style="--stagger:0">Ecosystem · Click Any Family or Screen</div>
+    <h2 class="slide-title" style="font-size:clamp(1.7rem, 3vw, 2.5rem);" data-reveal style="--stagger:1">
+      Major <span class="accent-text">Distro</span> Families
+    </h2>
+  </header>
+
+  <div class="slide-split">
+    <div class="slide-col">
+      <div class="selector-list" role="group" aria-label="Select Linux distribution family" data-reveal style="--stagger:2; gap:6px;">
+        <button type="button" class="selector-btn is-active" data-distro="debian" style="padding:8px 12px;"><span class="selector-name">Debian / Ubuntu</span><span class="selector-meta">Mint · Zorin · Pop!_OS</span></button>
+        <button type="button" class="selector-btn" data-distro="security" style="padding:8px 12px;"><span class="selector-name">Security &amp; Pentest</span><span class="selector-meta">Kali · Parrot · Tails</span></button>
+        <button type="button" class="selector-btn" data-distro="fedora" style="padding:8px 12px;"><span class="selector-name">Red Hat / Fedora / SUSE</span><span class="selector-meta">RHEL · Rocky · CentOS</span></button>
+        <button type="button" class="selector-btn" data-distro="arch" style="padding:8px 12px;"><span class="selector-name">Arch Linux Family</span><span class="selector-meta">Manjaro · Garuda · Steam</span></button>
+        <button type="button" class="selector-btn" data-distro="alpine" style="padding:8px 12px;"><span class="selector-name">Alpine &amp; Minimal</span><span class="selector-meta">Docker · K8s · apk</span></button>
+        <button type="button" class="selector-btn" data-distro="pios" style="padding:8px 12px;"><span class="selector-name">Raspberry Pi OS</span><span class="selector-meta">Bookworm · Lite · Retro</span></button>
+      </div>
+
+      <div class="glass-card" style="padding:12px 14px; display:flex; flex-direction:column; gap:8px;" data-reveal style="--stagger:3">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <strong id="distro-name" style="font-family:var(--font-display); font-size:1.05rem;">Debian / Ubuntu</strong>
+          <span id="distro-pkg" class="chip chip--accent" style="padding:2px 8px; font-size:0.65rem;">DEB (apt)</span>
+        </div>
+        <div id="distro-selected-note" class="mono" style="font-size:0.72rem; color:var(--text-primary);">Click any PC screen →</div>
+        <div class="term-window" style="border-radius:8px;">
+          <div class="boot-log-body" style="padding:8px 10px; font-size:0.74rem;">
+            <span class="term-prompt">$</span> <span id="distro-cmd" style="color:#22c55e;"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-col" data-reveal="right" style="--stagger:3">
+      <div id="distro-screens" class="pc-gallery" aria-label="PC screens showcasing distros in the selected family"></div>
+    </div>
+  </div>
+
+  <!-- Full-size Desktop Screenshot Lightbox -->
+  <div id="distro-preview-modal" class="table-3d-modal" role="dialog" aria-modal="true" aria-label="Desktop screenshot preview" hidden>
+    <div class="overview-backdrop" data-close-distro-modal></div>
+    <div class="distro-modal-panel">
+      <div class="term-titlebar">
+        <span id="distro-modal-title" style="color:#fff; font-weight:700;">Desktop Preview</span>
+        <button type="button" class="cmd-chip" data-close-distro-modal aria-label="Close preview">✕ Close</button>
+      </div>
+      <div class="distro-modal-body">
+        <img id="distro-modal-img" src="" alt="">
+        <p id="distro-modal-note" class="mono" style="font-size:0.78rem; color:var(--text-secondary); margin-top:10px;"></p>
+      </div>
+    </div>
+  </div>
+</section>

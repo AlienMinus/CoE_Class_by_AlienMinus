@@ -1,0 +1,56 @@
+<section aria-label="Linux OS Architecture Stack on Interactive 3D Raspberry Pi 500 Desktop Kit">
+  <header class="slide-header" style="gap:4px;">
+    <div class="slide-eyebrow" data-reveal style="--stagger:0">System Layers · Interactive 3D Raspberry Pi 500 Desktop Kit</div>
+    <h2 class="slide-title" style="font-size:clamp(1.65rem, 2.9vw, 2.45rem);" data-reveal style="--stagger:1">
+      From <span class="accent-text">Silicon</span> to Shell
+    </h2>
+  </header>
+
+  <div class="slide-split">
+    <div class="slide-col">
+      <div class="layer-stack" data-reveal style="--stagger:2">
+        <button type="button" class="arch-layer" data-arch-layer="apps" style="--layer-color:#38bdf8;"><strong>User Applications</strong><span>FILES · EDITOR · TERMINAL</span></button>
+        <button type="button" class="arch-layer" data-arch-layer="shell" style="--layer-color:#22c55e;"><strong>Shell &amp; Pi Utilities</strong><span>BASH · RASPI-CONFIG · APT</span></button>
+        <button type="button" class="arch-layer" data-arch-layer="syscalls" style="--layer-color:#a78bfa;"><strong>System Calls &amp; glibc</strong><span>OPENAT · IOCTL · /DEV</span></button>
+        <button type="button" class="arch-layer is-active" data-arch-layer="kernel" style="--layer-color:#f59e0b;"><strong>Linux Kernel (rpi-2712)</strong><span>RING 0 · ARM64</span></button>
+        <button type="button" class="arch-layer" data-arch-layer="hw" style="--layer-color:#f43f5e;"><strong>Pi 500 Hardware</strong><span>BCM2712 · RP1 · 8 GB · GPIO</span></button>
+      </div>
+
+      <div class="glass-card" style="padding:11px 14px;" data-reveal style="--stagger:3">
+        <span id="arch-tag" class="mono" style="font-size:0.66rem; font-weight:700; letter-spacing:0.1em; color:#f59e0b;">RING 0 · ARM64 PRIVILEGED</span>
+        <p id="arch-desc" style="font-size:0.82rem; color:var(--text-primary); margin-top:4px; line-height:1.42;"></p>
+      </div>
+    </div>
+
+    <div class="kit-3d-shell" data-reveal="right" style="--stagger:3">
+      <div class="term-titlebar kit-toolbar">
+        <span style="color:#f1f5f9; font-weight:700; white-space:nowrap;">Pi 500 Desk 3D</span>
+        <div class="kit-btn-row">
+          <button type="button" class="kit-ctrl-btn" data-kit-os-mode aria-pressed="false">Use OS</button>
+          <button type="button" class="kit-ctrl-btn" data-kit-wallpaper>Wall: Aurora</button>
+          <button type="button" class="kit-ctrl-btn" data-kit-explode aria-pressed="false">Explode</button>
+          <button type="button" class="kit-ctrl-btn" data-kit-view="rear">Ports</button>
+          <button type="button" class="kit-ctrl-btn" data-kit-view="socket">Socket</button>
+          <button type="button" class="kit-ctrl-btn" data-kit-view="mug">Mug</button>
+          <button type="button" class="kit-ctrl-btn is-active" data-kit-rotate aria-pressed="true">Spin</button>
+          <button type="button" class="kit-ctrl-btn" data-kit-view="reset">Reset</button>
+        </div>
+      </div>
+
+      <div id="pi500-kit-mount" class="kit-3d-canvas-wrap"></div>
+
+      <div class="kit-app-dock" aria-label="Launch apps on 3D monitor">
+        <span class="kit-dock-label">APPS:</span>
+        <button type="button" class="kit-app-pill" data-kit-app="terminal">Terminal</button>
+        <button type="button" class="kit-app-pill" data-kit-app="files">Files</button>
+        <button type="button" class="kit-app-pill" data-kit-app="editor">Editor</button>
+        <button type="button" class="kit-app-pill" data-kit-app="thonny">Thonny</button>
+        <button type="button" class="kit-app-pill" data-kit-app="chromium">Chromium</button>
+        <button type="button" class="kit-app-pill" data-kit-app="monitor">htop</button>
+        <button type="button" class="kit-app-pill" data-kit-app="wallpapers">Walls</button>
+        <button type="button" class="kit-app-pill" data-kit-app="gpio">GPIO</button>
+        <span id="kit-os-status" class="kit-os-status" hidden>● OS Live · Esc exits</span>
+      </div>
+    </div>
+  </div>
+</section>

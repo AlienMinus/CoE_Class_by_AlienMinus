@@ -1,0 +1,37 @@
+<section aria-label="Act III Episode 9 The Magic Kitchen Machine">
+  <div class="story-slide">
+    <div class="story-head" data-reveal style="--stagger:0">
+      <div class="story-eyebrow">Act III · Ep 09 · Lab 11 · Functions, Scope &amp; *args</div>
+      <h2 class="story-title">The <span class="accent-text">Magic Kitchen</span> Machine</h2>
+    </div>
+
+    <div class="story-stage" data-reveal style="--stagger:1">
+      <div class="kitchen-scene">
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <span class="mono" style="font-size:0.64rem; color:#facc15; font-weight:700;">🥕 DROP INGREDIENTS (text argument)</span>
+          <textarea id="f9-text" class="py-input" rows="4" style="resize:none;">Mary had a little lamb little lamb little lamb</textarea>
+          <span class="mono" style="font-size:0.64rem; color:#94a3b8;">Inside the kitchen = <strong>local scope</strong> (hidden outside!)</span>
+        </div>
+
+        <div class="blender-box">
+          <div class="gear-spin" style="font-size:1.7rem;">⚙️</div>
+          <strong class="mono" style="color:#4ade80; font-size:0.82rem;">def freq(text):</strong>
+          <span class="mono" style="font-size:0.62rem; color:#a7f3d0;">lowercase → split → count</span>
+          <span class="mono" style="font-size:0.62rem; color:#fde047;">return jars</span>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <span class="mono" style="font-size:0.64rem; color:#4ade80; font-weight:700;">🍯 LABELED OUTPUT JARS</span>
+          <div id="f9-jars" class="jar-shelf"></div>
+          <div id="f9-out" class="mono" style="font-size:0.68rem; color:#94a3b8; text-align:right;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="story-foot" data-reveal style="--stagger:2">
+      <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
+      <div class="story-caption"><strong>A function is a reusable recipe machine.</strong> Pass any ingredients in, get clean jars back — no rewriting the kitchen every time!</div>
+      <div class="spell-pill">def freq(*words): return counts</div>
+    </div>
+  </div>
+</section>

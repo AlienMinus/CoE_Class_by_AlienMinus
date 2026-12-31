@@ -1,0 +1,49 @@
+<section aria-label="Act II Episode 6 Campfires and Bank Locker Wall">
+  <div class="story-slide">
+    <div class="story-head" data-reveal style="--stagger:0">
+      <div class="story-eyebrow">Act II · Ep 06 · Labs 7–8 · Dictionaries &amp; Sets</div>
+      <h2 class="story-title">Two <span class="accent-text">Campfires</span> &amp; The Locker Wall</h2>
+    </div>
+
+    <div class="story-stage" style="display:grid; grid-template-columns:1fr 1fr; gap:14px;" data-reveal style="--stagger:1">
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <span class="mono" style="font-size:0.64rem; color:#06b6d4; font-weight:700;">🔥 SET CAMPFIRES (No Duplicates Allowed!)</span>
+        <div class="ui-btn-row">
+          <button type="button" class="ui-btn is-active" data-venn="union">A | B</button>
+          <button type="button" class="ui-btn" data-venn="inter">A &amp; B</button>
+          <button type="button" class="ui-btn" data-venn="diff">A − B</button>
+          <button type="button" class="ui-btn" data-venn="sym">A ^ B</button>
+        </div>
+        <div class="venn-wrap" style="padding:4px;">
+          <svg viewBox="0 0 320 155" width="100%" height="148" aria-label="Set Venn campfires">
+            <circle id="vn-a" cx="122" cy="78" r="58" fill="rgba(6,182,212,0.34)" stroke="#06b6d4" stroke-width="2.5"/>
+            <circle id="vn-b" cx="198" cy="78" r="58" fill="rgba(34,197,94,0.3)" stroke="#22c55e" stroke-width="2.5"/>
+            <text id="vn-l" x="88" y="83" fill="#fff" font-family="monospace" font-size="14" font-weight="700">1, 2</text>
+            <text id="vn-m" x="155" y="83" fill="#facc15" font-family="monospace" font-size="15" font-weight="700">3</text>
+            <text id="vn-r" x="216" y="83" fill="#fff" font-family="monospace" font-size="14" font-weight="700">4, 5</text>
+            <text x="86" y="34" fill="#67e8f9" font-family="monospace" font-size="11" font-weight="700">CAMP A</text>
+            <text x="192" y="34" fill="#86efac" font-family="monospace" font-size="11" font-weight="700">CAMP B</text>
+          </svg>
+        </div>
+        <div id="vn-out" class="mono" style="font-size:0.74rem; color:#86efac; text-align:center;"></div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <span class="mono" style="font-size:0.64rem; color:#facc15; font-weight:700;">🔐 DICTIONARY LOCKER WALL (Key → Value)</span>
+        <div style="display:flex; gap:6px;">
+          <input id="dk-key" type="text" class="py-input" value="Thriller">
+          <button id="dk-find-btn" type="button" class="ui-btn is-active">Open</button>
+          <button type="button" class="ui-btn" data-dk-pre="Ghost">Missing</button>
+        </div>
+        <div id="dk-lockers" class="locker-grid"></div>
+        <div id="dk-out" class="mono" style="font-size:0.72rem; color:#fde047;"></div>
+      </div>
+    </div>
+
+    <div class="story-foot" data-reveal style="--stagger:2">
+      <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
+      <div class="story-caption"><strong>Sets</strong> keep only unique campers. <strong>Dictionaries</strong> give instant locker access — use <code>.get()</code> so missing keys never set off the alarm!</div>
+      <div class="spell-pill">albums.get("Ghost", "None")</div>
+    </div>
+  </div>
+</section>
