@@ -95,17 +95,17 @@ INDEX_HTML = """<!DOCTYPE html>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CoE Class by AlienMinus</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070d14' stroke='%2322c55e' stroke-width='2.5'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='monospace' font-size='26' font-weight='700' fill='%2322c55e'%3EMC%3C/text%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='56' height='56' rx='14' fill='%2318181b'/%3E%3Crect x='2' y='2' width='56' height='56' rx='14' fill='%23fde047' stroke='%2318181b' stroke-width='4'/%3E%3Ctext x='30' y='38' text-anchor='middle' font-family='monospace' font-size='22' font-weight='900' fill='%2318181b'%3ECoE%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #050a10;
-      --surface: rgba(11, 18, 28, 0.86);
-      --border: rgba(255, 255, 255, 0.1);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
+      --bg: #fffdf4;
+      --surface: #ffffff;
+      --ink: #18181b;
+      --text: #18181b;
+      --muted: #475569;
       --mono: 'JetBrains Mono', ui-monospace, monospace;
       --display: 'Space Grotesk', system-ui, sans-serif;
       --body: 'Inter', system-ui, sans-serif;
@@ -122,9 +122,10 @@ INDEX_HTML = """<!DOCTYPE html>
       font-family: var(--body);
       color: var(--text);
       background:
-        radial-gradient(circle at 15% 16%, rgba(225, 29, 72, 0.15), transparent 40%),
-        radial-gradient(circle at 86% 18%, rgba(59, 130, 246, 0.16), transparent 42%),
-        radial-gradient(circle at 52% 90%, rgba(34, 197, 94, 0.12), transparent 44%),
+        radial-gradient(circle at 10% 12%, rgba(251, 113, 133, 0.24), transparent 36%),
+        radial-gradient(circle at 90% 14%, rgba(56, 189, 248, 0.26), transparent 38%),
+        radial-gradient(circle at 16% 88%, rgba(250, 204, 21, 0.24), transparent 38%),
+        radial-gradient(circle at 86% 86%, rgba(74, 222, 128, 0.22), transparent 38%),
         var(--bg);
       display: flex;
       flex-direction: column;
@@ -137,10 +138,8 @@ INDEX_HTML = """<!DOCTYPE html>
     .grid-bg {
       position: fixed;
       inset: 0;
-      background-image:
-        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-      background-size: 48px 48px;
+      background-image: radial-gradient(rgba(24, 24, 27, 0.14) 1.3px, transparent 1.3px);
+      background-size: 24px 24px;
       pointer-events: none;
       z-index: 0;
     }
@@ -165,28 +164,20 @@ INDEX_HTML = """<!DOCTYPE html>
       gap: 6px;
     }
 
-    .eyebrow {
-      padding: 4px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.04);
-      font-family: var(--mono);
-      font-size: 0.66rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: #a7f3d0;
-    }
-
     h1 {
       font-family: var(--display);
-      font-size: clamp(1.65rem, 3.2vw, 2.55rem);
-      letter-spacing: -0.03em;
-      line-height: 1.06;
+      font-size: clamp(1.75rem, 3.3vw, 2.65rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.08;
+      color: var(--ink);
+      text-shadow: 2px 2px 0 #fde047, 4px 4px 0 rgba(24, 24, 27, 0.14);
     }
 
     .lead {
       max-width: 68ch;
       color: var(--muted);
+      font-weight: 500;
       font-size: clamp(0.82rem, 1.05vw, 0.94rem);
       line-height: 1.4;
     }
@@ -197,37 +188,37 @@ INDEX_HTML = """<!DOCTYPE html>
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       grid-template-rows: repeat(2, minmax(0, 1fr));
-      gap: clamp(10px, 1.25vw, 16px);
+      gap: clamp(12px, 1.4vw, 18px);
     }
 
     .card {
       position: relative;
       min-height: 0;
-      border-radius: 17px;
-      border: 1px solid var(--border);
+      border-radius: 18px;
+      border: 2.5px solid var(--ink);
       background: var(--surface);
-      backdrop-filter: blur(12px);
-      padding: clamp(12px, 1.5vh, 16px) clamp(13px, 1.3vw, 18px);
+      padding: clamp(19px, 2.2vh, 23px) clamp(14px, 1.35vw, 18px) clamp(14px, 1.6vh, 17px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 9px;
+      gap: 10px;
       overflow: hidden;
-      transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), border-color 220ms ease, box-shadow 220ms ease;
+      box-shadow: 5px 5px 0 var(--ink);
+      transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .card::before {
       content: "";
       position: absolute;
       inset: 0 0 auto 0;
-      height: 3px;
+      height: 7px;
       background: var(--accent);
+      border-bottom: 2px solid var(--ink);
     }
 
     .card:hover {
-      transform: translateY(-3px);
-      border-color: var(--accent);
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.52), 0 0 26px color-mix(in srgb, var(--accent) 26%, transparent);
+      transform: translate(-2px, -3px);
+      box-shadow: 7px 8px 0 var(--ink);
     }
 
     .card-body {
@@ -237,6 +228,7 @@ INDEX_HTML = """<!DOCTYPE html>
       grid-template-columns: 1.08fr 0.92fr;
       gap: 11px;
       align-items: center;
+      margin-top: 2px;
     }
 
     .card-info {
@@ -253,17 +245,22 @@ INDEX_HTML = """<!DOCTYPE html>
     }
 
     .icon-badge {
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       border-radius: 12px;
-      border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
-      background: color-mix(in srgb, var(--accent) 16%, transparent);
-      color: var(--accent);
+      border: 2px solid var(--ink);
+      background: color-mix(in srgb, var(--accent) 22%, #ffffff);
+      color: var(--ink);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 22%, transparent);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+    .icon-badge svg {
+      width: 26px;
+      height: 26px;
+      display: block;
     }
 
     .meta-col {
@@ -275,10 +272,10 @@ INDEX_HTML = """<!DOCTYPE html>
 
     .badge {
       font-family: var(--mono);
-      font-size: 0.6rem;
+      font-size: 0.59rem;
       font-weight: 700;
-      letter-spacing: 0.08em;
-      color: var(--accent);
+      letter-spacing: 0.06em;
+      color: color-mix(in srgb, var(--accent) 82%, #000000);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -287,23 +284,26 @@ INDEX_HTML = """<!DOCTYPE html>
     .slides-pill {
       align-self: flex-start;
       font-family: var(--mono);
-      font-size: 0.6rem;
-      color: #cbd5e1;
-      padding: 1px 7px;
+      font-size: 0.58rem;
+      font-weight: 700;
+      color: var(--ink);
+      padding: 1px 8px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(255, 255, 255, 0.04);
+      border: 1.5px solid var(--ink);
+      background: #fef9c3;
     }
 
     .card h2 {
       font-family: var(--display);
-      font-size: clamp(1.12rem, 1.55vw, 1.38rem);
+      font-size: clamp(1.12rem, 1.5vw, 1.36rem);
+      font-weight: 700;
       letter-spacing: -0.02em;
-      line-height: 1.15;
+      line-height: 1.14;
+      color: var(--ink);
     }
 
     .card p {
-      font-size: clamp(0.76rem, 0.92vw, 0.84rem);
+      font-size: clamp(0.75rem, 0.9vw, 0.83rem);
       color: var(--muted);
       line-height: 1.44;
       display: -webkit-box;
@@ -321,26 +321,29 @@ INDEX_HTML = """<!DOCTYPE html>
     .tag {
       padding: 2px 8px;
       border-radius: 6px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: #f1f5f9;
+      border: 1.5px solid var(--ink);
       font-family: var(--mono);
-      font-size: 0.61rem;
-      color: #e2e8f0;
+      font-size: 0.59rem;
+      font-weight: 700;
+      color: var(--ink);
     }
 
+    /* Dark mini CRT arcade viewport so 3D hardware pops crisply on light cards */
     .card-3d-wrap {
       position: relative;
       width: 100%;
       height: 100%;
       min-height: 120px;
       max-height: 190px;
-      border-radius: 14px;
-      border: 1px solid color-mix(in srgb, var(--accent) 28%, rgba(255, 255, 255, 0.08));
-      background: radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--accent) 22%, #0a1422), rgba(5, 10, 18, 0.92));
+      border-radius: 13px;
+      border: 2.5px solid var(--ink);
+      background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--accent) 32%, #0f172a), #070d18);
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.45), 3px 3px 0 color-mix(in srgb, var(--accent) 35%, transparent);
     }
 
     .card-3d {
@@ -357,11 +360,11 @@ INDEX_HTML = """<!DOCTYPE html>
       font-size: 0.52rem;
       font-weight: 700;
       letter-spacing: 0.08em;
-      padding: 1px 6px;
+      padding: 2px 7px;
       border-radius: 999px;
-      background: rgba(2, 6, 23, 0.72);
-      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-      color: #e2e8f0;
+      background: #fde047;
+      border: 1.5px solid var(--ink);
+      color: var(--ink);
       pointer-events: none;
     }
 
@@ -372,31 +375,41 @@ INDEX_HTML = """<!DOCTYPE html>
       justify-content: center;
       gap: 8px;
       width: 100%;
-      padding: clamp(9px, 1.25vh, 11px) 16px;
+      padding: clamp(9px, 1.2vh, 11px) 16px;
       border-radius: 11px;
-      border: 1px solid var(--accent);
+      border: 2.5px solid var(--ink);
       background: var(--accent);
-      color: #061018;
+      color: #ffffff;
+      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
       font-family: var(--display);
       font-weight: 700;
       font-size: 0.88rem;
       text-decoration: none;
-      transition: filter 180ms ease, transform 180ms ease;
+      box-shadow: 0 4px 0 var(--ink);
+      transition: transform 110ms ease, box-shadow 110ms ease, filter 120ms ease;
     }
 
-    .open-btn:hover { filter: brightness(1.1); transform: scale(1.01); }
-    .open-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .open-btn:hover {
+      filter: brightness(1.06);
+      transform: translateY(1px);
+      box-shadow: 0 3px 0 var(--ink);
+    }
+    .open-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 0 0 var(--ink);
+    }
+    .open-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
     .ref-btn {
       position: absolute;
       top: 0;
       left: 0;
-      height: 34px;
-      padding: 0 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(56, 189, 248, 0.32);
-      background: rgba(15, 23, 42, 0.8);
-      color: #e2e8f0;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 11px;
+      border: 2px solid var(--ink);
+      background: #fef08a;
+      color: var(--ink);
       font-family: var(--mono);
       font-size: 0.68rem;
       font-weight: 700;
@@ -406,18 +419,17 @@ INDEX_HTML = """<!DOCTYPE html>
       align-items: center;
       gap: 7px;
       z-index: 3;
-      transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+      box-shadow: 3px 3px 0 var(--ink);
+      transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
     }
 
     .ref-btn:hover {
-      transform: translateY(-2px);
-      color: #38bdf8;
-      border-color: #38bdf8;
-      background: rgba(56, 189, 248, 0.14);
-      box-shadow: 0 0 16px rgba(56, 189, 248, 0.32);
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--ink);
+      background: #fde047;
     }
-
-    .ref-btn:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+    .ref-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .ref-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
     .socials {
       position: absolute;
@@ -430,28 +442,28 @@ INDEX_HTML = """<!DOCTYPE html>
     }
 
     .soc-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(15, 23, 42, 0.78);
-      color: #cbd5e1;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      border: 2px solid var(--ink);
+      background: #ffffff;
+      color: var(--ink);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       text-decoration: none;
-      transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+      box-shadow: 3px 3px 0 var(--ink);
+      transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease, color 120ms ease;
     }
 
     .soc-btn:hover {
-      transform: translateY(-2px) scale(1.06);
-      color: var(--sc, #fff);
-      border-color: var(--sc, #fff);
-      background: color-mix(in srgb, var(--sc, #fff) 16%, rgba(15, 23, 42, 0.92));
-      box-shadow: 0 0 16px color-mix(in srgb, var(--sc, #fff) 35%, transparent);
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--ink);
+      color: #ffffff;
+      background: color-mix(in srgb, var(--sc, #18181b) 88%, #000000);
     }
-
-    .soc-btn:focus-visible { outline: 2px solid var(--sc, #fff); outline-offset: 2px; }
+    .soc-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .soc-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
     @media (max-width: 1160px) {
       .shell { height: auto; }
@@ -634,27 +646,28 @@ INDEX_HTML = """<!DOCTYPE html>
             s.lineTo(0.76, 0.68);
             s.quadraticCurveTo(0.76, 1.02, -0.08, 1.02);
             const geo = new THREE.ExtrudeGeometry(s, {
-              depth: 0.34, bevelEnabled: true, bevelThickness: 0.085,
-              bevelSize: 0.065, bevelSegments: 5, curveSegments: 18,
+              depth: 0.28, bevelEnabled: true, bevelThickness: 0.055,
+              bevelSize: 0.05, bevelSegments: 4, curveSegments: 20,
             });
-            geo.translate(0, 0, -0.17);
+            geo.translate(0, 0, -0.14);
             const mat = new THREE.MeshPhysicalMaterial({
               color: hex, roughness: 0.2, metalness: 0.22, clearcoat: 0.9, clearcoatRoughness: 0.12,
             });
             const mesh = new THREE.Mesh(geo, mat);
             const eyeMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
-            const eyeF = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 16), eyeMat);
-            eyeF.position.set(-0.28, 0.72, 0.245);
-            const eyeB = eyeF.clone(); eyeB.position.z = -0.245;
+            const eyeF = new THREE.Mesh(new THREE.SphereGeometry(0.072, 16, 16), eyeMat);
+            eyeF.position.set(-0.28, 0.72, 0.195);
+            const eyeB = eyeF.clone(); eyeB.position.z = -0.195;
             const sg = new THREE.Group();
             sg.add(mesh, eyeF, eyeB);
             if (flip) sg.rotation.z = Math.PI;
             return sg;
           };
+          // Distinct Z/Y stagger eliminates all coplanar z-fighting shimmer!
           const pyBlue = buildSnake(0x3776ab, false);
-          pyBlue.position.set(0.06, 0.09, 0);
+          pyBlue.position.set(0.08, 0.15, 0.045);
           const pyYellow = buildSnake(0xffd43b, true);
-          pyYellow.position.set(-0.06, -0.09, 0);
+          pyYellow.position.set(-0.08, -0.15, -0.045);
           g.add(pyBlue, pyYellow);
           return fitGroup(g, 2.25);
         };
@@ -841,24 +854,30 @@ INDEX_HTML = """<!DOCTYPE html>
           card.addEventListener('pointerenter', () => { hovered = true; });
           card.addEventListener('pointerleave', () => { hovered = false; });
 
-          return { ctx: canvas.getContext('2d'), w: canvas.width, h: canvas.height, scene, camera, model, isHovered: () => hovered, phase: slug === 'linux-basics' ? -0.35 : (slug === 'python' ? 0 : 0.55) };
+          const startAngle = slug === 'linux-basics' ? -0.35 : (slug === 'python' ? 0.22 : 0.55);
+          return { ctx: canvas.getContext('2d'), w: canvas.width, h: canvas.height, scene, camera, model, isHovered: () => hovered, angle: startAngle, phase: startAngle, hornAngle: 0, speed: 0.48 };
         });
 
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const clock = new THREE.Clock();
+        let elapsed = 0;
 
         const renderAll = () => {
-          const t = clock.getElapsedTime();
+          const dt = Math.min(clock.getDelta(), 0.05);
+          elapsed += dt;
           items.forEach((it) => {
-            const boost = it.isHovered() ? 1.8 : 1.0;
-            it.model.rotation.y = reduced ? it.phase : t * 0.48 * boost + it.phase;
-            it.model.position.y = reduced ? 0 : Math.sin(t * 1.3 + it.phase) * 0.05;
+            const targetSpeed = it.isHovered() ? 0.95 : 0.48;
+            it.speed += (targetSpeed - it.speed) * 0.1;
+            if (!reduced) it.angle += dt * it.speed;
+            it.model.rotation.y = reduced ? it.phase : it.angle;
+            it.model.position.y = reduced ? 0 : Math.sin(elapsed * 1.3 + it.phase) * 0.05;
             if (it.model.userData.horn && !reduced) {
-              it.model.userData.horn.rotation.y = Math.sin(t * 1.6 * boost) * 0.95;
+              it.hornAngle += dt * (it.isHovered() ? 2.6 : 1.5);
+              it.model.userData.horn.rotation.y = Math.sin(it.hornAngle) * 0.95;
             }
             if (it.model.userData.waves && !reduced) {
               it.model.userData.waves.forEach((rg) => {
-                const p = (t * 0.75 + rg.userData.phase) % 1;
+                const p = (elapsed * 0.75 + rg.userData.phase) % 1;
                 rg.position.z = 0.78 + p * 0.85;
                 rg.scale.setScalar(0.85 + p * 0.85);
                 rg.userData.mat.opacity = (1 - p) * 0.65;
@@ -991,6 +1010,7 @@ NOT_FOUND_HTML = """<!DOCTYPE html>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>404 — Page Not Found | CoE Class by AlienMinus</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='56' height='56' rx='14' fill='%2318181b'/%3E%3Crect x='2' y='2' width='56' height='56' rx='14' fill='%23fb7185' stroke='%2318181b' stroke-width='4'/%3E%3Ctext x='30' y='38' text-anchor='middle' font-family='monospace' font-size='20' font-weight='900' fill='%2318181b'%3E404%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
