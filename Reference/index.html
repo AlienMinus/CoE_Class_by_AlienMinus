@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Learning Order — Reference | CoE Class by AlienMinus</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070d14' stroke='%2338bdf8' stroke-width='2.5'/%3E%3Cpath d='M16 18h12a6 6 0 0 1 6 6v24a4 4 0 0 0-4-4H16zM48 18H36a6 6 0 0 0-6 6v24a4 4 0 0 1 4-4h14z' fill='none' stroke='%2338bdf8' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050a10;
+      --surface: rgba(11, 18, 28, 0.88);
+      --border: rgba(255, 255, 255, 0.11);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --sw: #38bdf8;
+      --hw: #f59e0b;
+      --ok: #4ade80;
+      --mono: 'JetBrains Mono', ui-monospace, monospace;
+      --display: 'Space Grotesk', system-ui, sans-serif;
+      --body: 'Inter', system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+
+    body {
+      min-height: 100dvh;
+      font-family: var(--body);
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.14), transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(245, 158, 11, 0.13), transparent 40%),
+        var(--bg);
+      padding: 12px clamp(12px, 2vw, 24px);
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .shell {
+      width: min(1440px, 100%);
+      height: calc(100dvh - 24px);
+      min-height: 580px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(8, 14, 24, 0.88);
+      backdrop-filter: blur(12px);
+    }
+
+    .top-left { display: flex; align-items: center; gap: 12px; }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      background: rgba(250, 204, 21, 0.08);
+      color: #fde047;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .back-btn:hover { background: rgba(250, 204, 21, 0.16); }
+
+    .brand h1 {
+      font-family: var(--display);
+      font-size: clamp(0.98rem, 1.5vw, 1.2rem);
+      letter-spacing: -0.02em;
+    }
+    .brand small {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.56rem;
+      color: #7dd3fc;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .tabs { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+    .tab {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(15, 23, 42, 0.82);
+      color: #cbd5e1;
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+    .tab:hover { border-color: rgba(255, 255, 255, 0.35); color: #fff; }
+    .tab.is-active[data-mode="sw"] { background: var(--sw); border-color: var(--sw); color: #061018; }
+    .tab.is-active[data-mode="hw"] { background: var(--hw); border-color: var(--hw); color: #061018; }
+    .tab.is-active[data-mode="both"] { background: #f1f5f9; border-color: #f1f5f9; color: #061018; }
+    .tab.is-active[data-mode="pdf"] { background: #22c55e; border-color: #22c55e; color: #052e16; }
+
+    /* Full-width PDF Viewer Mode */
+    .workspace.is-pdf { grid-template-columns: 1fr; }
+    .workspace.is-pdf .panel { display: none; }
+    .pdf-pane {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      background: #0b1220;
+      z-index: 5;
+    }
+    .pdf-pane.is-open { display: flex; }
+    .pdf-bar {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: rgba(8, 14, 24, 0.96);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .pdf-title {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #86efac;
+    }
+    .pdf-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pdf-act {
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      background: rgba(15, 23, 42, 0.9);
+      color: #e2e8f0;
+      font-family: var(--mono);
+      font-size: 0.64rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .pdf-act:hover { border-color: #38bdf8; color: #fff; }
+    .pdf-act.is-active { background: #38bdf8; border-color: #38bdf8; color: #061018; }
+    .pdf-frame {
+      flex: 1;
+      width: 100%;
+      border: 0;
+      background: #1e293b;
+    }
+
+    .play-btn {
+      padding: 6px 13px;
+      border-radius: 9px;
+      border: 1px solid rgba(74, 222, 128, 0.5);
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .play-btn:hover { background: rgba(34, 197, 94, 0.3); }
+    .play-btn.is-playing { background: #ef4444; border-color: #f87171; color: #fff; }
+
+    /* Main Split Workspace: Left Inspector + Right 3D Canvas */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(300px, 0.33fr) 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .panel {
+      min-height: 0;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      overflow-y: auto;
+    }
+
+    .inspector-card {
+      border-radius: 13px;
+      border: 1.5px solid var(--accent, var(--sw));
+      background: linear-gradient(160deg, color-mix(in srgb, var(--accent, var(--sw)) 14%, #0b1422), #050a12);
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .ins-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ins-badge {
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: var(--accent, var(--sw));
+      border: 1px solid color-mix(in srgb, var(--accent, var(--sw)) 55%, transparent);
+      background: color-mix(in srgb, var(--accent, var(--sw)) 14%, transparent);
+    }
+    .ins-title {
+      font-family: var(--display);
+      font-size: 1.18rem;
+      line-height: 1.15;
+    }
+    .ins-topics {
+      font-size: 0.78rem;
+      color: #e2e8f0;
+      line-height: 1.45;
+    }
+    .ins-row {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--muted);
+      padding-top: 5px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .ins-row strong { color: #fde047; }
+    .done-btn {
+      margin-top: 4px;
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      background: rgba(15, 23, 42, 0.85);
+      color: #86efac;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .done-btn.is-done {
+      background: #16a34a;
+      border-color: #4ade80;
+      color: #052e16;
+    }
+
+    .step-list-lbl {
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .step-pill {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(15, 23, 42, 0.68);
+      color: #cbd5e1;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 130ms ease, background 130ms ease, transform 130ms ease;
+    }
+    .step-pill:hover { border-color: var(--accent, var(--sw)); color: #fff; transform: translateX(2px); }
+    .step-pill.is-sel {
+      border-color: var(--accent, var(--sw));
+      background: color-mix(in srgb, var(--accent, var(--sw)) 20%, rgba(15, 23, 42, 0.92));
+      color: #fff;
+      font-weight: 800;
+    }
+    .step-pill.is-done .sp-num { background: #16a34a; color: #052e16; border-color: #4ade80; }
+    .sp-num {
+      flex: 0 0 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: grid;
+      place-items: center;
+      font-size: 0.62rem;
+      font-weight: 800;
+    }
+    .sp-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* 3D Canvas Stage */
+    .stage-wrap {
+      position: relative;
+      min-height: 0;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at 50% 42%, #0d1a2c, #040810 85%);
+      overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 16px 36px rgba(0, 0, 0, 0.45);
+    }
+    #ref-3d-host { width: 100%; height: 100%; display: block; }
+    #ref-3d-host canvas { display: block; width: 100% !important; height: 100% !important; outline: none; }
+
+    .stage-hud {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .hud-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      font-weight: 800;
+      background: rgba(2, 6, 23, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #e2e8f0;
+      backdrop-filter: blur(6px);
+    }
+    .stage-hint {
+      position: absolute;
+      right: 12px;
+      bottom: 10px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 0.58rem;
+      color: #94a3b8;
+      background: rgba(2, 6, 23, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      pointer-events: none;
+    }
+
+    @media (max-width: 960px) {
+      .shell { height: auto; }
+      .workspace { grid-template-columns: 1fr; }
+      .stage-wrap { height: 420px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="top-left">
+        <a class="back-btn" href="/">← Hub</a>
+        <div class="brand">
+          <small>Reference · Interactive 3D Block Stacks</small>
+          <h1>Engineering Learning Order</h1>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Track view">
+        <button type="button" class="tab is-active" data-mode="sw">Section 1 · Software</button>
+        <button type="button" class="tab" data-mode="hw">Section 2 · Hardware</button>
+        <button type="button" class="tab" data-mode="both">Both Stacks</button>
+        <button type="button" class="tab" data-mode="pdf">Python Notes PDF</button>
+      </div>
+
+      <button type="button" id="play-btn" class="play-btn">▶ Animate Order</button>
+    </header>
+
+    <main class="workspace">
+      <aside class="panel" aria-label="Selected block details">
+        <div id="inspector" class="inspector-card" style="--accent: var(--sw);">
+          <div class="ins-top">
+            <span id="ins-badge" class="ins-badge">SOFTWARE · BLOCK 1 / 10</span>
+            <span id="ins-prog" style="font-family:var(--mono); font-size:0.6rem; color:#94a3b8;">0 / 10 Done</span>
+          </div>
+          <h2 id="ins-title" class="ins-title">Math &amp; Logic</h2>
+          <p id="ins-topics" class="ins-topics"></p>
+          <div class="ins-row"><strong>Unlocks:</strong> <span id="ins-unlocks"></span></div>
+          <div class="ins-row"><strong>Mini-project:</strong> <span id="ins-proj"></span></div>
+          <button type="button" id="done-btn" class="done-btn">○ Mark Block Complete</button>
+        </div>
+
+        <div class="step-list-lbl">
+          <span id="list-lbl">FOUNDATION → MASTERY (CLICK ANY BLOCK)</span>
+          <button type="button" id="reset-done" style="background:none;border:0;color:#64748b;font-family:var(--mono);font-size:0.58rem;cursor:pointer;">Reset</button>
+        </div>
+        <div id="step-list" class="step-list"></div>
+      </aside>
+
+      <section class="stage-wrap" aria-label="Interactive 3D subject block staircase">
+        <div id="ref-3d-host"></div>
+        <div class="stage-hud">
+          <span id="hud-track" class="hud-chip" style="border-color:rgba(56,189,248,0.5); color:#7dd3fc;">SECTION 1 · SOFTWARE ENGINEERING</span>
+          <span id="hud-step" class="hud-chip">Step 1 → 10</span>
+        </div>
+        <div class="stage-hint">Click any 3D block · Drag to orbit 360° · Scroll to zoom</div>
+
+        <!-- Full-Width Embedded Python Notes PDF Viewer -->
+        <div id="pdf-pane" class="pdf-pane" aria-label="Embedded Python Notes PDF">
+          <div class="pdf-bar">
+            <span id="pdf-title" class="pdf-title">python_programming_notes.pdf</span>
+            <div class="pdf-actions">
+              <button type="button" class="pdf-act is-active" data-pdf-src="/python/notes/python_programming_notes.pdf" data-pdf-name="python_programming_notes.pdf">Notes PDF</button>
+              <button type="button" class="pdf-act" data-pdf-src="/python/cheatsheet/python_cheatsheet.pdf" data-pdf-name="python_cheatsheet.pdf">Cheat Sheet PDF</button>
+              <a id="pdf-open" class="pdf-act" href="/python/notes/python_programming_notes.pdf" target="_blank" rel="noopener noreferrer">Open Tab ↗</a>
+              <a id="pdf-dl" class="pdf-act" href="/python/notes/python_programming_notes.pdf" download>Download ↓</a>
+            </div>
+          </div>
+          <iframe id="pdf-frame" class="pdf-frame" title="Python Programming Notes PDF" loading="lazy"></iframe>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="importmap">
+    { "imports": { "three": "/python/scripts/vendor/three.module.min.js" } }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from '/python/scripts/vendor/OrbitControls.js';
+
+    const SW_BLOCKS = [
+      { id: 'sw-1', name: 'Math & Logic',       short: 'Math & Logic',    topics: 'Algebra, Calculus, Discrete Math, Binary & Boolean Logic.', unlocks: 'Every algorithm, graphics & ML concept.', proj: 'Truth-table & base-converter script.' },
+      { id: 'sw-2', name: 'Programming Basics', short: 'C / Python',      topics: 'Variables, conditions, loops, functions, pointers & debugging.', unlocks: 'Data structures & modular codebases.', proj: 'CLI calculator & quiz game.' },
+      { id: 'sw-3', name: 'OOP & DSA',          short: 'OOP & DSA',       topics: 'Classes, inheritance, arrays, linked lists, stacks, trees, graphs & Big-O.', unlocks: 'Fast, maintainable software & interviews.', proj: 'Task scheduler using heaps & maps.' },
+      { id: 'sw-4', name: 'Arch, OS & Linux',   short: 'OS & Linux',      topics: 'CPU, memory, processes, threads, scheduling, filesystems & shell CLI.', unlocks: 'Debugging real performance & servers.', proj: 'Shell automation & multi-thread demo.' },
+      { id: 'sw-5', name: 'Databases (SQL)',    short: 'DBMS & SQL',      topics: 'ER design, normalization, SQL joins, transactions, indexing & NoSQL.', unlocks: 'Reliable persistent application data.', proj: 'Library or inventory SQL schema.' },
+      { id: 'sw-6', name: 'Networks & Web',     short: 'Net & Web',       topics: 'TCP/IP, DNS, HTTP, Git, HTML, CSS, JavaScript & DOM.', unlocks: 'Browser apps & client-server communication.', proj: 'Interactive web dashboard with Git.' },
+      { id: 'sw-7', name: 'Backend & APIs',     short: 'REST APIs',       topics: 'Flask/FastAPI/Node, auth, design patterns, SOLID & testing.', unlocks: 'Production multi-user services.', proj: 'Auth-protected REST API.' },
+      { id: 'sw-8', name: 'Cloud & DevOps',     short: 'Cloud / Docker',  topics: 'Docker, CI/CD, Linux deployment, Kubernetes & observability.', unlocks: 'Scalable, repeatable production releases.', proj: 'Dockerized app with auto-deploy.' },
+      { id: 'sw-9', name: 'AI & Security',      short: 'ML & Security',   topics: 'NumPy, Pandas, ML/DL, GenAI/RAG, TLS, hashing & OWASP.', unlocks: 'Intelligent & hardened applications.', proj: 'RAG assistant or fraud classifier.' },
+      { id: 'sw-10', name: 'System Design',     short: 'Capstone',        topics: 'Distributed systems, caching, queues, profiling & capstone thesis.', unlocks: 'End-to-end engineering ownership.', proj: 'Deployed full-stack capstone.' },
+    ];
+
+    const HW_BLOCKS = [
+      { id: 'hw-1', name: 'Physics & Math',       short: 'Physics & Math',  topics: 'Calculus, vectors, electromagnetism & semiconductor basics.', unlocks: 'Understanding voltage, current & fields.', proj: 'Circuit simulation worksheet.' },
+      { id: 'hw-2', name: 'Basic Circuits',       short: 'Circuits',        topics: "Ohm's Law, KVL/KCL, AC/DC, RLC transients & Thevenin/Norton.", unlocks: 'Analyzing every real electronic board.', proj: 'Voltage divider & LED breadboard.' },
+      { id: 'hw-3', name: 'Electronic Devices',   short: 'Diodes & BJT',    topics: 'Diodes, rectifiers, BJTs, MOSFET switches & voltage regulators.', unlocks: 'Power switching & amplifier blocks.', proj: '5V regulated DC supply build.' },
+      { id: 'hw-4', name: 'Digital Logic',        short: 'Digital Logic',   topics: 'Logic gates, K-maps, mux, adders, flip-flops, registers & counters.', unlocks: 'CPUs, FPGAs & microcontroller internals.', proj: '4-bit counter on breadboard.' },
+      { id: 'hw-5', name: 'Analog & Op-Amps',     short: 'Op-Amps',         topics: 'Amplifiers, active filters, comparators, oscillators & noise.', unlocks: 'Conditioning real-world sensor signals.', proj: 'Low-pass filter & light trigger.' },
+      { id: 'hw-6', name: 'Microcontrollers',     short: 'MCU Firmware',    topics: 'ARM/RP2040/AVR, C/MicroPython, GPIO, timers, ADC, PWM & interrupts.', unlocks: 'Smart programmable hardware.', proj: 'PWM dimmer & button interrupt lab.' },
+      { id: 'hw-7', name: 'Sensors & Actuators',  short: 'Sensors & IO',    topics: 'Ultrasonic, IMU, DHT, UART, SPI, I2C, CAN, servos, motors & relays.', unlocks: 'Sensing & controlling physical systems.', proj: 'Auto-gate with HC-SR04 + servo.' },
+      { id: 'hw-8', name: 'PCB & Soldering',      short: 'PCB / KiCad',     topics: 'Schematics, footprints, 2/4-layer routing, decoupling & SMD soldering.', unlocks: 'Moving from breadboards to real boards.', proj: 'Custom fabbed sensor breakout PCB.' },
+      { id: 'hw-9', name: 'Control, DSP & VLSI',  short: 'Control / VLSI',  topics: 'PID loops, FFT/filters, Verilog/VHDL, FPGA synthesis & timing.', unlocks: 'High-speed chips & precision motion.', proj: 'PID motor loop or RTL stopwatch.' },
+      { id: 'hw-10', name: 'RTOS, IoT & Robotics',short: 'IoT & Robotics',  topics: 'FreeRTOS, BLE/Wi-Fi/LoRa, ROS2, EMI/EMC, DFM & safety testing.', unlocks: 'Production enclosed hardware systems.', proj: 'Autonomous robot / wireless node.' },
+    ];
+
+    const STORE_KEY = 'coe_ref_3d_done_v1';
+    let done = {};
+    try { done = JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch { done = {}; }
+    const saveDone = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(done)); } catch {} };
+
+    let mode = 'sw'; // 'sw' | 'hw' | 'both'
+    let selTrack = 'sw';
+    let selIdx = 0;
+    let playTimer = null;
+
+    /* ==================== THREE.JS SCENE ==================== */
+    const host = document.getElementById('ref-3d-host');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    renderer.setSize(host.clientWidth || 800, host.clientHeight || 500);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.22;
+    host.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x060d18);
+    scene.fog = new THREE.FogExp2(0x060d18, 0.022);
+
+    const camera = new THREE.PerspectiveCamera(38, (host.clientWidth || 800) / (host.clientHeight || 500), 0.1, 100);
+    camera.position.set(0, 8.2, 16.5);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.minDistance = 6;
+    controls.maxDistance = 30;
+    controls.target.set(0, 3.2, 0);
+    controls.update();
+
+    scene.add(new THREE.HemisphereLight(0xdcebff, 0x0f172a, 0.95));
+    const key = new THREE.DirectionalLight(0xfff7ed, 2.0);
+    key.position.set(10, 18, 12);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    scene.add(key);
+    const rimC = new THREE.DirectionalLight(0x38bdf8, 1.15);
+    rimC.position.set(-12, 9, -8); scene.add(rimC);
+    const rimA = new THREE.DirectionalLight(0xf59e0b, 1.0);
+    rimA.position.set(12, 6, -10); scene.add(rimA);
+
+    // Subtle dark architectural floor grid
+    const gridHelper = new THREE.GridHelper(34, 24, 0x1e3a5f, 0x0f1e33);
+    gridHelper.position.y = -0.02;
+    scene.add(gridHelper);
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(40, 40),
+      new THREE.MeshStandardMaterial({ color: 0x07101c, roughness: 0.65, metalness: 0.25 })
+    );
+    floor.rotation.x = -Math.PI / 2; floor.position.y = -0.04; floor.receiveShadow = true;
+    scene.add(floor);
+
+    function makeBlockTex(num, title, accentHex, bgHex) {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 176;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bgHex;
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = accentHex;
+      ctx.lineWidth = 8;
+      ctx.strokeRect(6, 6, c.width - 12, c.height - 12);
+      // Number badge on left
+      ctx.fillStyle = accentHex;
+      ctx.fillRect(20, 26, 86, 124);
+      ctx.fillStyle = '#061018';
+      ctx.font = '900 58px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(num), 63, 92);
+      // Title auto-fit
+      ctx.fillStyle = '#f8fafc';
+      ctx.textAlign = 'left';
+      let fs = 52;
+      const maxW = 360;
+      do {
+        ctx.font = `800 ${fs}px "Space Grotesk", sans-serif`;
+        fs -= 2;
+      } while (fs > 22 && ctx.measureText(title).width > maxW);
+      ctx.fillText(title, 126, 92, maxW);
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 4;
+      return t;
+    }
+
+    function makeTopLabel(text, accent) {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 100;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = 'rgba(4, 10, 20, 0.9)';
+      ctx.fillRect(4, 4, 504, 92);
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 6;
+      ctx.strokeRect(4, 4, 504, 92);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '800 36px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 256, 52);
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true }));
+      sp.scale.set(4.6, 0.9, 1);
+      return sp;
+    }
+
+    const clickMeshes = [];
+    function buildStack(kind, data, accentHex, baseColor, darkBg) {
+      const group = new THREE.Group();
+      const blocks = [];
+      const conns = [];
+      const accentColor = new THREE.Color(accentHex);
+
+      // Gentle ascending 3D curved spiral-staircase stack!
+      data.forEach((item, idx) => {
+        const bg = new THREE.Group();
+        const t = idx / (data.length - 1);
+        const angle = (idx - 4.5) * 0.24;
+        const radius = 5.6;
+        const tx = Math.sin(angle) * radius * (kind === 'sw' ? 1 : -1) * 0.65 + (idx - 4.5) * 0.68;
+        const tz = (Math.cos(angle) - 0.85) * 3.8;
+        const ty = 0.52 + idx * 0.78;
+
+        const w = 3.1 - t * 0.25;
+        const h = 0.66;
+        const d = 1.48;
+
+        const bodyMat = new THREE.MeshPhysicalMaterial({
+          color: baseColor,
+          roughness: 0.28,
+          metalness: 0.35,
+          clearcoat: 0.55,
+          emissive: accentColor,
+          emissiveIntensity: 0.08,
+        });
+        const frontTex = makeBlockTex(idx + 1, item.short, accentHex, darkBg);
+        const frontMat = new THREE.MeshBasicMaterial({ map: frontTex });
+
+        // Cube with painted crisp front face (+Z) and back face (-Z)
+        const mesh = new THREE.Mesh(
+          new THREE.BoxGeometry(w, h, d),
+          [bodyMat, bodyMat, bodyMat, bodyMat, frontMat, frontMat]
+        );
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        mesh.userData = { kind, idx };
+        bg.add(mesh);
+
+        // Glowing accent trim ring on bottom of each block
+        const trim = new THREE.Mesh(
+          new THREE.BoxGeometry(w + 0.05, 0.07, d + 0.05),
+          new THREE.MeshBasicMaterial({ color: accentColor })
+        );
+        trim.position.y = -h / 2 + 0.02;
+        bg.add(trim);
+
+        bg.position.set(tx, ty + 8 + idx * 0.65, tz); // Starts elevated for drop-in animation!
+        bg.userData = {
+          kind, idx, baseY: ty, baseX: tx, baseZ: tz,
+          bodyMat, trim, accentColor, baseColor: new THREE.Color(baseColor),
+          dropDelay: idx * 0.08
+        };
+        group.add(bg);
+        blocks.push(bg);
+        clickMeshes.push(mesh);
+
+        // Glowing step connector rod linking block idx-1 → idx
+        if (idx > 0) {
+          const prev = blocks[idx - 1].userData;
+          const p1 = new THREE.Vector3(prev.baseX, prev.baseY, prev.baseZ);
+          const p2 = new THREE.Vector3(tx, ty, tz);
+          const curve = new THREE.QuadraticBezierCurve3(
+            p1,
+            new THREE.Vector3((p1.x + p2.x) * 0.5, p2.y - 0.1, (p1.z + p2.z) * 0.5 + 0.35),
+            p2
+          );
+          const connMat = new THREE.MeshBasicMaterial({ color: accentColor, transparent: true, opacity: 0.45 });
+          const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 14, 0.055, 8, false), connMat);
+          group.add(tube);
+          conns.push({ mat: connMat, toIdx: idx });
+        }
+      });
+
+      const titleSprite = makeTopLabel(kind === 'sw' ? 'SEC 1 · SOFTWARE' : 'SEC 2 · HARDWARE', accentHex);
+      titleSprite.position.set(0, 9.2, 0);
+      group.add(titleSprite);
+
+      return { group, blocks, conns };
+    }
+
+    const swStack = buildStack('sw', SW_BLOCKS, '#38bdf8', 0x102840, '#071629');
+    const hwStack = buildStack('hw', HW_BLOCKS, '#f59e0b', 0x3b2410, '#1e1207');
+    scene.add(swStack.group, hwStack.group);
+
+    let camGoal = new THREE.Vector3(0, 7.6, 17.5);
+    let tgtGoal = new THREE.Vector3(0, 3.8, 0);
+    let gliding = true;
+    let buildStart = performance.now();
+    controls.addEventListener('start', () => { gliding = false; });
+
+    const workspaceEl = document.querySelector('.workspace');
+    const pdfPane = document.getElementById('pdf-pane');
+    const pdfFrame = document.getElementById('pdf-frame');
+    const pdfTitle = document.getElementById('pdf-title');
+    const pdfOpen = document.getElementById('pdf-open');
+    const pdfDl = document.getElementById('pdf-dl');
+    const playBtn = document.getElementById('play-btn');
+
+    function loadPdf(src, name) {
+      if (pdfFrame.dataset.loaded !== src) {
+        pdfFrame.src = `${src}#view=FitH`;
+        pdfFrame.dataset.loaded = src;
+      }
+      pdfTitle.textContent = name;
+      pdfOpen.href = src;
+      pdfDl.href = src;
+      document.querySelectorAll('[data-pdf-src]').forEach((b) => b.classList.toggle('is-active', b.dataset.pdfSrc === src));
+    }
+    document.querySelectorAll('[data-pdf-src]').forEach((b) => b.addEventListener('click', () => loadPdf(b.dataset.pdfSrc, b.dataset.pdfName)));
+
+    function applyMode(nextMode) {
+      mode = nextMode;
+      document.querySelectorAll('[data-mode]').forEach((b) => b.classList.toggle('is-active', b.dataset.mode === mode));
+      const isPdf = mode === 'pdf';
+      workspaceEl.classList.toggle('is-pdf', isPdf);
+      pdfPane.classList.toggle('is-open', isPdf);
+      playBtn.style.display = isPdf ? 'none' : '';
+      if (isPdf) {
+        loadPdf(pdfFrame.dataset.loaded || '/python/notes/python_programming_notes.pdf', pdfTitle.textContent || 'python_programming_notes.pdf');
+        return;
+      }
+      if (mode === 'sw') {
+        swStack.group.visible = true; swStack.group.position.set(0, 0, 0);
+        hwStack.group.visible = false;
+        selTrack = 'sw';
+        camGoal.set(1.2, 7.4, 17.2); tgtGoal.set(0, 4.0, 0);
+      } else if (mode === 'hw') {
+        swStack.group.visible = false;
+        hwStack.group.visible = true; hwStack.group.position.set(0, 0, 0);
+        selTrack = 'hw';
+        camGoal.set(-1.2, 7.4, 17.2); tgtGoal.set(0, 4.0, 0);
+      } else {
+        swStack.group.visible = true; swStack.group.position.set(-5.8, 0, 0);
+        hwStack.group.visible = true; hwStack.group.position.set(5.8, 0, 0);
+        camGoal.set(0, 9.6, 23.5); tgtGoal.set(0, 4.0, 0);
+      }
+      gliding = true;
+      buildStart = performance.now();
+      [swStack, hwStack].forEach((st) => st.blocks.forEach((b, i) => { b.position.y = b.userData.baseY + 7 + i * 0.5; }));
+      renderUI();
+    }
+
+    function renderUI() {
+      const data = selTrack === 'sw' ? SW_BLOCKS : HW_BLOCKS;
+      const item = data[selIdx] || data[0];
+      const accent = selTrack === 'sw' ? 'var(--sw)' : 'var(--hw)';
+      const doneCount = data.filter((x) => done[x.id]).length;
+      const isDone = Boolean(done[item.id]);
+
+      document.getElementById('inspector').style.setProperty('--accent', accent);
+      document.getElementById('step-list').style.setProperty('--accent', accent);
+      document.getElementById('ins-badge').textContent = `${selTrack === 'sw' ? 'SOFTWARE' : 'HARDWARE'} · BLOCK ${selIdx + 1} / ${data.length}`;
+      document.getElementById('ins-prog').textContent = `${doneCount} / ${data.length} Done`;
+      document.getElementById('ins-title').textContent = item.name;
+      document.getElementById('ins-topics').textContent = item.topics;
+      document.getElementById('ins-unlocks').textContent = item.unlocks;
+      document.getElementById('ins-proj').textContent = item.proj;
+
+      const dBtn = document.getElementById('done-btn');
+      dBtn.classList.toggle('is-done', isDone);
+      dBtn.textContent = isDone ? '✓ Completed!' : '○ Mark Block Complete';
+
+      const hudTrack = document.getElementById('hud-track');
+      hudTrack.textContent = mode === 'both' ? 'SIDE-BY-SIDE · SOFTWARE & HARDWARE' : (selTrack === 'sw' ? 'SECTION 1 · SOFTWARE ENGINEERING' : 'SECTION 2 · HARDWARE ENGINEERING');
+      hudTrack.style.color = mode === 'both' ? '#f8fafc' : (selTrack === 'sw' ? '#7dd3fc' : '#fde68a');
+      document.getElementById('hud-step').textContent = `Step ${selIdx + 1} / ${data.length}`;
+
+      const listEl = document.getElementById('step-list');
+      listEl.innerHTML = data.map((b, i) => `
+        <button type="button" class="step-pill ${i === selIdx ? 'is-sel' : ''} ${done[b.id] ? 'is-done' : ''}" data-pick="${i}">
+          <span class="sp-num">${done[b.id] ? '✓' : i + 1}</span>
+          <span class="sp-name">${b.name}</span>
+        </button>
+      `).join('');
+      listEl.querySelectorAll('[data-pick]').forEach((btn) => btn.addEventListener('click', () => {
+        stopPlay();
+        selIdx = parseInt(btn.dataset.pick, 10);
+        renderUI();
+      }));
+    }
+
+    function stopPlay() {
+      if (playTimer) { clearInterval(playTimer); playTimer = null; }
+      const pb = document.getElementById('play-btn');
+      pb.classList.remove('is-playing');
+      pb.textContent = '▶ Animate Order';
+    }
+
+    document.getElementById('play-btn').addEventListener('click', () => {
+      if (playTimer) { stopPlay(); return; }
+      selIdx = 0; renderUI();
+      const pb = document.getElementById('play-btn');
+      pb.classList.add('is-playing');
+      pb.textContent = '■ Stop';
+      playTimer = setInterval(() => {
+        selIdx = (selIdx + 1) % 10;
+        renderUI();
+      }, 1150);
+    });
+
+    document.getElementById('done-btn').addEventListener('click', () => {
+      const data = selTrack === 'sw' ? SW_BLOCKS : HW_BLOCKS;
+      const id = data[selIdx].id;
+      if (done[id]) delete done[id]; else done[id] = true;
+      saveDone();
+      renderUI();
+    });
+
+    document.getElementById('reset-done').addEventListener('click', () => {
+      const data = selTrack === 'sw' ? SW_BLOCKS : HW_BLOCKS;
+      data.forEach((x) => delete done[x.id]);
+      saveDone();
+      renderUI();
+    });
+
+    document.querySelectorAll('[data-mode]').forEach((btn) => btn.addEventListener('click', () => {
+      stopPlay();
+      applyMode(btn.dataset.mode);
+    }));
+
+    // Raycast click & hover on 3D blocks
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downX = 0, downY = 0;
+    const setPtr = (e) => {
+      const r = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+    };
+    renderer.domElement.addEventListener('pointerdown', (e) => { downX = e.clientX; downY = e.clientY; });
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      setPtr(e);
+      const vis = clickMeshes.filter((m) => (m.userData.kind === 'sw' ? swStack.group.visible : hwStack.group.visible));
+      renderer.domElement.style.cursor = raycaster.intersectObjects(vis, false).length ? 'pointer' : 'grab';
+    });
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
+      setPtr(e);
+      const vis = clickMeshes.filter((m) => (m.userData.kind === 'sw' ? swStack.group.visible : hwStack.group.visible));
+      const hits = raycaster.intersectObjects(vis, false);
+      if (hits.length) {
+        stopPlay();
+        selTrack = hits[0].object.userData.kind;
+        selIdx = hits[0].object.userData.idx;
+        renderUI();
+      }
+    });
+
+    const onResize = () => {
+      const w = Math.max(host.clientWidth || 320, 200);
+      const h = Math.max(host.clientHeight || 260, 200);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    };
+    new ResizeObserver(onResize).observe(host);
+
+    const greenCol = new THREE.Color(0x22c55e);
+    const greenTrim = new THREE.Color(0x4ade80);
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      const elapsed = (performance.now() - buildStart) / 1000;
+
+      if (gliding) {
+        camera.position.lerp(camGoal, 0.06);
+        controls.target.lerp(tgtGoal, 0.07);
+        if (camera.position.distanceTo(camGoal) < 0.05) gliding = false;
+      }
+
+      [['sw', swStack, SW_BLOCKS], ['hw', hwStack, HW_BLOCKS]].forEach(([kind, st, data]) => {
+        if (!st.group.visible) return;
+        st.blocks.forEach((bg, idx) => {
+          const u = bg.userData;
+          const isSel = selTrack === kind && selIdx === idx;
+          const isDone = Boolean(done[data[idx].id]);
+          const inPath = selTrack === kind && idx <= selIdx;
+
+          if (elapsed > u.dropDelay) {
+            const floatY = Math.sin(t * 1.8 + idx * 0.65) * 0.04 + (isSel ? 0.22 : 0);
+            bg.position.y = THREE.MathUtils.lerp(bg.position.y, u.baseY + floatY, 0.12);
+          }
+          bg.position.z = THREE.MathUtils.lerp(bg.position.z, u.baseZ + (isSel ? 0.52 : 0), 0.12);
+          u.bodyMat.color.lerp(isDone ? greenCol : u.baseColor, 0.1);
+          u.bodyMat.emissiveIntensity = isSel ? 0.52 : (inPath ? 0.22 : 0.05);
+          u.trim.material.color.copy(isDone ? greenTrim : u.accentColor);
+        });
+        st.conns.forEach((c) => {
+          const active = selTrack === kind && c.toIdx <= selIdx;
+          c.mat.opacity = active ? 0.92 : 0.22;
+        });
+      });
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    applyMode('sw');
+    animate();
+  </script>
+</body>
+</html>
