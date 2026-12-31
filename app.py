@@ -32,9 +32,21 @@ MODULES = [
         "svg": '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="3"/><polyline points="7 9.5 10.5 12.5 7 15.5"/><line x1="12.5" y1="15.5" x2="17" y2="15.5"/></svg>',
     },
     {
+        "slug": "python",
+        "folder": "MyPython",
+        "badge": "MODULE 03 · PYTHON BASICS",
+        "title": "Codeville: Python Story",
+        "subtitle": "22-episode animated visual storytelling deck following Py the robot through Labs 1–26, data factories, drones & coding arcade.",
+        "accent": "#3b82f6",
+        "slides": "22 Episodes",
+        "tags": ["Visual Story", "26 Labs", "Live Arcade"],
+        "icon": "py3",
+        "svg": '<svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path fill="#3b82f6" d="M11.9 2C8.3 2 8.6 3.55 8.6 3.55V5.7h3.4v.65H7.25S4.9 6.08 4.9 9.7c0 3.6 2.05 3.47 2.05 3.47h1.22v-1.7s-.07-2.05 2.02-2.05h3.47s1.95.03 1.95-1.88V4.06S15.9 2 11.9 2zm-1.92 1.2a.68.68 0 1 1 0 1.36.68.68 0 0 1 0-1.36z"/><path fill="#facc15" d="M12.1 22c3.6 0 3.3-1.55 3.3-1.55V18.3H12v-.65h4.75s2.35.27 2.35-3.35c0-3.6-2.05-3.47-2.05-3.47h-1.22v1.7s.07 2.05-2.02 2.05h-3.47s-1.95-.03-1.95 1.88v3.48S8.1 22 12.1 22zm1.92-1.2a.68.68 0 1 1 0-1.36.68.68 0 0 1 0 1.36z"/></svg>',
+    },
+    {
         "slug": "micropython",
         "folder": "MicroPython",
-        "badge": "MODULE 03 · EMBEDDED LOGIC",
+        "badge": "MODULE 04 · EMBEDDED LOGIC",
         "title": "MicroPython & Logic",
         "subtitle": "Beginner logic building with 3D Raspberry Pi Pico models, flowcharts, PWM oscilloscope, and offline MicroPython lab.",
         "accent": "#06b6d4",
@@ -44,16 +56,28 @@ MODULES = [
         "svg": '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M4 7h3M4 11h3M4 15h3M4 19h3M17 7h3M17 11h3M17 15h3M17 19h3"/><circle cx="12" cy="8.5" r="1.4" fill="currentColor"/><rect x="10" y="13" width="4" height="4" rx="0.6"/></svg>',
     },
     {
-        "slug": "python",
-        "folder": "MyPython",
-        "badge": "MODULE 04 · VISUAL STORY",
-        "title": "Codeville: Python Story",
-        "subtitle": "22-episode animated visual storytelling deck following Py the robot through Labs 1–26, data factories, drones & coding arcade.",
-        "accent": "#3b82f6",
-        "slides": "22 Episodes",
-        "tags": ["Visual Story", "26 Labs", "Live Arcade"],
-        "icon": "py3",
-        "svg": '<svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path fill="#3b82f6" d="M11.9 2C8.3 2 8.6 3.55 8.6 3.55V5.7h3.4v.65H7.25S4.9 6.08 4.9 9.7c0 3.6 2.05 3.47 2.05 3.47h1.22v-1.7s-.07-2.05 2.02-2.05h3.47s1.95.03 1.95-1.88V4.06S15.9 2 11.9 2zm-1.92 1.2a.68.68 0 1 1 0 1.36.68.68 0 0 1 0-1.36z"/><path fill="#facc15" d="M12.1 22c3.6 0 3.3-1.55 3.3-1.55V18.3H12v-.65h4.75s2.35.27 2.35-3.35c0-3.6-2.05-3.47-2.05-3.47h-1.22v1.7s.07 2.05-2.02 2.05h-3.47s-1.95-.03-1.95 1.88v3.48S8.1 22 12.1 22zm1.92-1.2a.68.68 0 1 1 0-1.36.68.68 0 0 1 0 1.36z"/></svg>',
+        "slug": "sensors",
+        "folder": "Sensors",
+        "badge": "MODULE 05 · INPUTS",
+        "title": "Sensors",
+        "subtitle": "How microcontrollers perceive the physical world — ultrasonic, IR, DHT, LDR, gas, IMU & analog/digital reading.",
+        "accent": "#f59e0b",
+        "slides": "Coming Soon",
+        "tags": ["HC-SR04", "ADC / I2C", "Signals"],
+        "icon": "S",
+        "svg": '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="2"/><circle cx="8" cy="12" r="2.6"/><circle cx="16" cy="12" r="2.6"/><path d="M8 4.2a6.5 6.5 0 0 1 8 0"/></svg>',
+    },
+    {
+        "slug": "actuators",
+        "folder": "Actuators",
+        "badge": "MODULE 06 · OUTPUTS",
+        "title": "Actuators",
+        "subtitle": "Turning code into motion & power — servos, DC/stepper motors, relays, buzzers, PWM drivers & LED arrays.",
+        "accent": "#a855f7",
+        "slides": "Coming Soon",
+        "tags": ["SG90 Servo", "Motors", "PWM Drive"],
+        "icon": "A",
+        "svg": '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/><circle cx="12" cy="12" r="7.2" stroke-dasharray="2.5 2.5"/></svg>',
     },
 ]
 
@@ -70,7 +94,7 @@ INDEX_HTML = """<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MyClass — Interactive Learning Hub</title>
+  <title>CoE Class by AlienMinus</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070d14' stroke='%2322c55e' stroke-width='2.5'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='monospace' font-size='26' font-weight='700' fill='%2322c55e'%3EMC%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -124,14 +148,15 @@ INDEX_HTML = """<!DOCTYPE html>
     .shell {
       position: relative;
       z-index: 1;
-      width: min(1240px, 100%);
-      height: min(calc(100dvh - 24px), 840px);
+      width: min(1380px, 100%);
+      height: min(calc(100dvh - 24px), 860px);
       display: flex;
       flex-direction: column;
-      gap: clamp(12px, 1.8vh, 20px);
+      gap: clamp(10px, 1.5vh, 18px);
     }
 
     header {
+      position: relative;
       flex: 0 0 auto;
       text-align: center;
       display: flex;
@@ -170,23 +195,23 @@ INDEX_HTML = """<!DOCTYPE html>
       flex: 1;
       min-height: 0;
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       grid-template-rows: repeat(2, minmax(0, 1fr));
-      gap: clamp(12px, 1.6vw, 18px);
+      gap: clamp(10px, 1.25vw, 16px);
     }
 
     .card {
       position: relative;
       min-height: 0;
-      border-radius: 18px;
+      border-radius: 17px;
       border: 1px solid var(--border);
       background: var(--surface);
       backdrop-filter: blur(12px);
-      padding: clamp(14px, 1.8vh, 20px) clamp(16px, 1.8vw, 22px);
+      padding: clamp(12px, 1.5vh, 16px) clamp(13px, 1.3vw, 18px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 9px;
       overflow: hidden;
       transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), border-color 220ms ease, box-shadow 220ms ease;
     }
@@ -209,8 +234,8 @@ INDEX_HTML = """<!DOCTYPE html>
       flex: 1;
       min-height: 0;
       display: grid;
-      grid-template-columns: 1.18fr 0.82fr;
-      gap: 14px;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 11px;
       align-items: center;
     }
 
@@ -362,19 +387,53 @@ INDEX_HTML = """<!DOCTYPE html>
     .open-btn:hover { filter: brightness(1.1); transform: scale(1.01); }
     .open-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
-    footer {
-      flex: 0 0 auto;
-      text-align: center;
-      color: var(--muted);
-      font-family: var(--mono);
-      font-size: 0.66rem;
+    .socials {
+      position: absolute;
+      top: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      z-index: 3;
+    }
+
+    .soc-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(15, 23, 42, 0.78);
+      color: #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    .soc-btn:hover {
+      transform: translateY(-2px) scale(1.06);
+      color: var(--sc, #fff);
+      border-color: var(--sc, #fff);
+      background: color-mix(in srgb, var(--sc, #fff) 16%, rgba(15, 23, 42, 0.92));
+      box-shadow: 0 0 16px color-mix(in srgb, var(--sc, #fff) 35%, transparent);
+    }
+
+    .soc-btn:focus-visible { outline: 2px solid var(--sc, #fff); outline-offset: 2px; }
+
+    @media (max-width: 1160px) {
+      .shell { height: auto; }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; }
     }
 
     @media (max-width: 900px) {
-      .shell { height: auto; }
-      .cards { grid-template-columns: 1fr; grid-template-rows: auto; }
+      .socials { position: static; justify-content: center; margin-bottom: 6px; }
       .card-body { grid-template-columns: 1fr; }
-      .card-3d-wrap { height: 150px; }
+      .card-3d-wrap { height: 145px; }
+    }
+
+    @media (max-width: 680px) {
+      .cards { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -382,8 +441,28 @@ INDEX_HTML = """<!DOCTYPE html>
   <div class="grid-bg" aria-hidden="true"></div>
   <main class="shell">
     <header>
-      <span class="eyebrow">Flask Module Router · 4 Interactive 3D Decks</span>
-      <h1>MyClass Presentation Hub</h1>
+      <nav class="socials" aria-label="Social links for AlienMinus">
+        <a class="soc-btn" style="--sc:#f8fafc;" href="https://github.com/AlienMinus" target="_blank" rel="noopener noreferrer" title="GitHub — AlienMinus" aria-label="GitHub AlienMinus">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.13-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        </a>
+        <a class="soc-btn" style="--sc:#0a66c2;" href="https://www.linkedin.com/in/manas-r-das/" target="_blank" rel="noopener noreferrer" title="LinkedIn — in/manas-r-das" aria-label="LinkedIn manas-r-das">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.26 2.37 4.26 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/></svg>
+        </a>
+        <a class="soc-btn" style="--sc:#e1306c;" href="https://www.instagram.com/the_minus_infinity/" target="_blank" rel="noopener noreferrer" title="Instagram — @the_minus_infinity" aria-label="Instagram the_minus_infinity">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r="1" fill="currentColor" stroke="none"/></svg>
+        </a>
+        <a class="soc-btn" style="--sc:#a6ce39;" href="https://orcid.org/0009-0003-3379-1320" target="_blank" rel="noopener noreferrer" title="ORCID — 0009-0003-3379-1320" aria-label="ORCID 0009-0003-3379-1320">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12s5.37 12 12 12 12-5.37 12-12S18.63 0 12 0zM7.37 18.08H5.84V8.03h1.53v10.05zM6.6 6.82a.97.97 0 1 1 0-1.94.97.97 0 0 1 0 1.94zm11.98 6.23c0 2.98-1.95 5.03-5.22 5.03H9.52V8.03h3.95c3.52 0 5.11 2.27 5.11 5.02zm-1.58 0c0-2.16-1.2-3.64-3.64-3.64h-2.31v7.29h2.21c2.51 0 3.74-1.45 3.74-3.65z"/></svg>
+        </a>
+        <a class="soc-btn" style="--sc:#38bdf8;" href="https://manas-ranjan-das.vercel.app/" target="_blank" rel="noopener noreferrer" title="Portfolio — manas-ranjan-das.vercel.app" aria-label="Portfolio website">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </a>
+        <a class="soc-btn" style="--sc:#facc15;" href="mailto:dasmanasranjan2005@gmail.com" title="Email — dasmanasranjan2005@gmail.com" aria-label="Email dasmanasranjan2005@gmail.com">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><polyline points="3 6.5 12 13 21 6.5"/></svg>
+        </a>
+      </nav>
+      <span class="eyebrow">Flask Module Router · 6 Interactive 3D Decks</span>
+      <h1>CoE Class by AlienMinus</h1>
       <p class="lead">Select a module below to launch its animated presentation, 3D hardware viewer, and offline interactive lab.</p>
     </header>
 
@@ -420,10 +499,6 @@ INDEX_HTML = """<!DOCTYPE html>
       </article>
       {% endfor %}
     </section>
-
-    <footer>
-      API index: <code>/api/modules</code> · Routes: <code>/raspberry-pi/</code> · <code>/linux-basics/</code> · <code>/micropython/</code> · <code>/python/</code>
-    </footer>
   </main>
 
   <script type="importmap">
@@ -548,6 +623,108 @@ INDEX_HTML = """<!DOCTYPE html>
           return fitGroup(g, 2.25);
         };
 
+        const buildSensorHC = () => {
+          // Iconic HC-SR04 Ultrasonic Distance Sensor
+          const g = new THREE.Group();
+          const pcbMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.36, metalness: 0.18 });
+          const silverMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.2, metalness: 0.92 });
+          const meshDark = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.65 });
+          const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.22, metalness: 0.92 });
+
+          const pcb = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.15, 0.12), pcbMat);
+          g.add(pcb);
+
+          [-0.74, 0.74].forEach((tx) => {
+            const can = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.68, 28), silverMat);
+            can.rotation.x = Math.PI / 2;
+            can.position.set(tx, 0.04, 0.4);
+            g.add(can);
+            const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.04, 24), meshDark);
+            inner.rotation.x = Math.PI / 2;
+            inner.position.set(tx, 0.04, 0.74);
+            g.add(inner);
+          });
+
+          const xtal = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.18, 0.22), silverMat);
+          xtal.position.set(0, -0.32, 0.16);
+          g.add(xtal);
+          const ic = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.22, 0.08), meshDark);
+          ic.position.set(0, 0.16, 0.1);
+          g.add(ic);
+
+          [-0.24, -0.08, 0.08, 0.24].forEach((px) => {
+            const pin = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.38, 0.05), goldMat);
+            pin.position.set(px, -0.74, -0.02);
+            g.add(pin);
+          });
+
+          const waves = [0.95, 1.25].map((wz, i) => {
+            const wMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.55 - i * 0.2, side: THREE.DoubleSide });
+            const ring = new THREE.Mesh(new THREE.RingGeometry(0.26 + i * 0.12, 0.31 + i * 0.12, 28), wMat);
+            ring.position.set(0.74, 0.04, wz);
+            ring.userData = { baseZ: wz, mat: wMat, phase: i * 0.5 };
+            g.add(ring);
+            return ring;
+          });
+
+          const wrap = fitGroup(g, 2.75);
+          wrap.rotation.x = 0.08;
+          wrap.userData.waves = waves;
+          return wrap;
+        };
+
+        const buildServoSG90 = () => {
+          // Iconic SG90 Translucent Blue Micro Servo with sweeping white horn arm
+          const g = new THREE.Group();
+          const blueMat = new THREE.MeshPhysicalMaterial({
+            color: 0x2563eb, transparent: true, opacity: 0.88, roughness: 0.18, clearcoat: 0.85, metalness: 0.05
+          });
+          const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.32 });
+          const brassMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.25, metalness: 0.88 });
+
+          const body = new THREE.Mesh(new THREE.BoxGeometry(1.56, 1.52, 0.82), blueMat);
+          g.add(body);
+          const ears = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.18, 0.82), blueMat);
+          ears.position.set(0, 0.38, 0);
+          g.add(ears);
+          const turret = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.4, 0.38, 24), blueMat);
+          turret.position.set(0.36, 0.9, 0);
+          g.add(turret);
+          const subTur = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.32, 20), blueMat);
+          subTur.position.set(-0.04, 0.86, 0);
+          g.add(subTur);
+          const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.26, 18), brassMat);
+          shaft.position.set(0.36, 1.14, 0);
+          g.add(shaft);
+
+          const horn = new THREE.Group();
+          horn.position.set(0.36, 1.24, 0);
+          const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.12, 20), whiteMat);
+          horn.add(hub);
+          const arm = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.1, 0.2), whiteMat);
+          arm.position.set(0.5, 0, 0);
+          horn.add(arm);
+          const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.1, 14), whiteMat);
+          tip.position.set(1.08, 0, 0);
+          horn.add(tip);
+          g.add(horn);
+
+          [[0x78350f, -0.09], [0xdc2626, 0], [0xf97316, 0.09]].forEach(([col, wz]) => {
+            const wire = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.036, 0.036, 0.72, 10),
+              new THREE.MeshStandardMaterial({ color: col, roughness: 0.5 })
+            );
+            wire.rotation.z = Math.PI / 2;
+            wire.position.set(-1.12, -0.45, wz);
+            g.add(wire);
+          });
+
+          const wrap = fitGroup(g, 2.55);
+          wrap.rotation.x = 0.26;
+          wrap.userData.horn = horn;
+          return wrap;
+        };
+
         const buildModel = (slug) => {
           if (slug === 'raspberry-pi') {
             // REAL Raspberry Pi 5 3D model from /raspberry-pi/
@@ -599,6 +776,8 @@ INDEX_HTML = """<!DOCTYPE html>
             wrap.rotation.x = 0.2;
             return wrap;
           }
+          if (slug === 'sensors') return buildSensorHC();
+          if (slug === 'actuators') return buildServoSG90();
           return buildPythonLogo();
         };
 
@@ -638,6 +817,17 @@ INDEX_HTML = """<!DOCTYPE html>
             const boost = it.isHovered() ? 1.8 : 1.0;
             it.model.rotation.y = reduced ? it.phase : t * 0.48 * boost + it.phase;
             it.model.position.y = reduced ? 0 : Math.sin(t * 1.3 + it.phase) * 0.05;
+            if (it.model.userData.horn && !reduced) {
+              it.model.userData.horn.rotation.y = Math.sin(t * 1.6 * boost) * 0.95;
+            }
+            if (it.model.userData.waves && !reduced) {
+              it.model.userData.waves.forEach((rg) => {
+                const p = (t * 0.75 + rg.userData.phase) % 1;
+                rg.position.z = 0.78 + p * 0.85;
+                rg.scale.setScalar(0.85 + p * 0.85);
+                rg.userData.mat.opacity = (1 - p) * 0.65;
+              });
+            }
             renderer.render(it.scene, it.camera);
             it.ctx.clearRect(0, 0, it.w, it.h);
             it.ctx.drawImage(renderer.domElement, 0, 0, it.w, it.h);
