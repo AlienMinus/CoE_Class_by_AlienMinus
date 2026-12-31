@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from flask import Flask, abort, jsonify, redirect, render_template_string, send_from_directory, url_for
+from flask import Flask, abort, jsonify, redirect, render_template_string, request, send_from_directory, url_for
 
 ROOT_DIR = Path(__file__).resolve().parent
 
@@ -498,7 +498,6 @@ INDEX_HTML = """<!DOCTYPE html>
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><polyline points="3 6.5 12 13 21 6.5"/></svg>
         </a>
       </nav>
-      <span class="eyebrow">Flask Module Router · 6 Interactive 3D Decks</span>
       <h1>CoE Class by AlienMinus</h1>
       <p class="lead">Select a module below to launch its animated presentation, 3D hardware viewer, and offline interactive lab.</p>
     </header>
@@ -984,6 +983,130 @@ def serve_module_asset(slug: str, filename: str):
     if not target.is_file():
         abort(404)
     return send_from_directory(module_dir, filename)
+
+
+NOT_FOUND_HTML = """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 — Page Not Found | CoE Class by AlienMinus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 20% 18%, rgba(225, 29, 72, 0.16), transparent 42%),
+        radial-gradient(circle at 80% 82%, rgba(56, 189, 248, 0.15), transparent 44%),
+        #050a10;
+    }
+    .card {
+      width: min(560px, 100%);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(11, 18, 28, 0.9);
+      padding: 34px 28px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(3.2rem, 8vw, 4.6rem);
+      font-weight: 700;
+      line-height: 1;
+      color: #fb7185;
+      text-shadow: 0 0 28px rgba(251, 113, 133, 0.35);
+    }
+    h1 { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; letter-spacing: -0.02em; }
+    p { color: #94a3b8; font-size: 0.9rem; line-height: 1.5; }
+    .path {
+      padding: 5px 12px;
+      border-radius: 8px;
+      border: 1px dashed rgba(148, 163, 184, 0.35);
+      background: #020617;
+      color: #fde047;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
+    .btn {
+      padding: 10px 18px;
+      border-radius: 11px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-decoration: none;
+      transition: transform 150ms ease, filter 150ms ease;
+    }
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .btn-primary { background: #38bdf8; color: #061018; border: 1px solid #38bdf8; }
+    .btn-ghost { background: rgba(15, 23, 42, 0.9); color: #e2e8f0; border: 1px solid rgba(255, 255, 255, 0.16); }
+    .quick {
+      margin-top: 8px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+    }
+    .qlink {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: #cbd5e1;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.66rem;
+      text-decoration: none;
+    }
+    .qlink:hover { border-color: #38bdf8; color: #fff; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="code">404</div>
+    <h1>Route Not Found</h1>
+    <p>That page or asset does not exist in <strong>CoE Class by AlienMinus</strong>.</p>
+    <div class="path">{{ path }}</div>
+    <div class="actions">
+      <a class="btn btn-primary" href="/">← Back to Hub</a>
+      <a class="btn btn-ghost" href="/reference/">Open Reference</a>
+    </div>
+    <div class="quick">
+      {% for m in modules %}
+      <a class="qlink" href="{{ url_for('serve_module', slug=m.slug) }}">{{ m.title }}</a>
+      {% endfor %}
+    </div>
+  </main>
+</body>
+</html>
+"""
+
+
+@app.errorhandler(404)
+def page_not_found(_err):
+    """Return JSON for /api/* misses, or a themed 404 HTML page with hub & module links."""
+    if request.path.startswith("/api/"):
+        return jsonify({"error": "not_found", "path": request.path}), 404
+    return render_template_string(NOT_FOUND_HTML, path=request.path, modules=MODULES), 404
 
 
 if __name__ == "__main__":
