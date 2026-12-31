@@ -1,25 +1,55 @@
-<section aria-label="Inside Coach PC: 3D Chai Machine, *args/**kwargs and Scope" class="ep4-slide ep9-slide">
+<section aria-label="Inside Coach PC: 3D Chai Machine, Built-in Functions, 4 UDF Types, *args/**kwargs and Scope" class="ep4-slide ep9-slide">
   <!-- Integrated Coach Header -->
   <div class="ep3-topbar">
     <button type="button" class="ui-btn" data-goto="1" style="color:#fde047; border-color:rgba(250,204,21,0.4);">← Platform</button>
     <div class="ep3-title-group">
-      <span class="mono" style="font-size:0.62rem; color:#34d399; font-weight:700; letter-spacing:0.1em;">PC · PANTRY CAR · LAB 11 · THREE.JS 3D STUDIO</span>
-      <h2 class="ep3-title">Pantry <span class="accent-text">Chai Machine</span> · 3D Functions</h2>
+      <span class="mono" style="font-size:0.62rem; color:#34d399; font-weight:700; letter-spacing:0.1em;">PC · PANTRY CAR · LAB 11 · INTERACTIVE 3D PANTRY</span>
+      <h2 class="ep3-title">Pantry <span class="accent-text">Chai Machine</span> · Functions</h2>
     </div>
     <div class="ep3-tabs" role="tablist" aria-label="Function chapters">
-      <button type="button" class="ep3-tab is-active" role="tab" data-ep9-step="0">1 · Call &amp; Return</button>
-      <button type="button" class="ep3-tab" role="tab" data-ep9-step="1">2 · *args / **kwargs</button>
-      <button type="button" class="ep3-tab" role="tab" data-ep9-step="2">3 · Local vs Global</button>
+      <button type="button" class="ep3-tab is-active" role="tab" data-ep9-step="0">1 · Brewer</button>
+      <button type="button" class="ep3-tab" role="tab" data-ep9-step="1">2 · Built-ins (71)</button>
+      <button type="button" class="ep3-tab" role="tab" data-ep9-step="2">3 · 4 User Types</button>
+      <button type="button" class="ep3-tab" role="tab" data-ep9-step="3">4 · *args/**kwargs</button>
+      <button type="button" class="ep3-tab" role="tab" data-ep9-step="4">5 · Scope</button>
     </div>
   </div>
 
-  <!-- Unified Full-Height Three.js 3D Stage -->
+  <!-- Unified Workspace: LEFT Live Code Panel + RIGHT Hyper-Realistic 3D Studio -->
   <div class="ep3-stage">
     <div class="ep9-3d-stage">
-      <div class="ep9-3d-wrap">
-        <div id="ep9-3d-host" class="ep9-3d-host" aria-label="Interactive 3D function machine"></div>
-        <div id="ep9-3d-live" class="ep9-3d-live mono">cup = make_drink("Chai")</div>
-        <div class="ep9-3d-hint mono">Drag 360° · Scroll to zoom</div>
+      <div class="ep9-workspace">
+        <!-- LEFT: Actual Live Python Code Panel -->
+        <aside class="ep9-code-panel" aria-label="Live Python code panel">
+          <div class="ep9-cp-head">
+            <span class="ep9-cp-dots"><i></i><i></i><i></i></span>
+            <span id="ep9-cp-file" class="mono ep9-cp-file">pantry_machine.py</span>
+            <span id="ep9-cp-mode" class="mono ep9-cp-badge">def · return</span>
+          </div>
+          <pre id="ep9-cp-body" class="ep9-cp-body mono"></pre>
+          <div class="ep9-cp-out">
+            <span class="mono ep9-cp-olbl">OUTPUT / VARIABLE</span>
+            <div id="ep9-cp-res" class="ep9-cp-res mono">cup = "Medium Chai (1 sugar)"</div>
+          </div>
+        </aside>
+
+        <!-- RIGHT: Hyper-Realistic 3D Pantry Chai Machine -->
+        <div class="ep9-3d-wrap">
+          <div id="ep9-3d-host" class="ep9-3d-host" aria-label="Interactive 3D pantry chai machine"></div>
+          <div id="ep9-3d-live" class="ep9-3d-live mono">Cup under tap: Medium</div>
+          <div class="ep9-3d-hint mono">Drag cup → tap · Click jars, sugar &amp; S/M/L · Drag space to orbit</div>
+
+          <!-- Overlay for Tab 2: ALL 71 Python 3.12 Built-in Functions -->
+          <div id="ep9-bi-overlay" class="ep9-bi-overlay" aria-label="All 71 Python built-in functions">
+            <div class="ep9-bi-bar">
+              <input type="search" id="ep9-bi-search" class="ep9-bi-search mono" placeholder="Search 71 built-ins (len, map, zip, round...)" aria-label="Search built-in functions" />
+              <div id="ep9-bi-cats" class="ep9-bi-cats"></div>
+              <span id="ep9-bi-count" class="ep9-bi-count mono">71 / 71</span>
+            </div>
+            <div id="ep9-bi-grid" class="ep9-bi-grid"></div>
+            <div id="ep9-bi-detail" class="ep9-bi-detail mono"></div>
+          </div>
+        </div>
       </div>
 
       <!-- Compact Control Strip synced to Active Tab -->
@@ -27,7 +57,7 @@
         <!-- Pane 0: Call & Return -->
         <div class="ep9-ctrl-pane is-active" data-ep9-pane="0">
           <div class="ep9-ctrl-grp">
-            <span class="mono ep9-clbl">drink</span>
+            <span class="mono ep9-clbl">jar</span>
             <button type="button" class="ui-btn is-active" data-f9-drink="Chai">Chai</button>
             <button type="button" class="ui-btn" data-f9-drink="Coffee">Coffee</button>
             <button type="button" class="ui-btn" data-f9-drink="Matcha">Matcha</button>
@@ -52,8 +82,40 @@
           <button type="button" id="ep9-brew-btn" class="ep5s-big-btn ep5s-green">Brew ▶</button>
         </div>
 
-        <!-- Pane 1: *args & **kwargs -->
+        <!-- Pane 1: Built-in Functions Hint -->
         <div class="ep9-ctrl-pane" data-ep9-pane="1">
+          <span class="ep9-bi-note mono">Official Python 3.12 <strong>71 Built-in Functions</strong> · Always ready without <code>import</code>! Click any card to inspect syntax, example &amp; output.</span>
+          <span class="ep9-bi-note mono" style="color:#94a3b8;">(REPL helpers: <code>copyright</code>, <code>credits</code>, <code>exit</code>, <code>help</code>, <code>license</code>, <code>quit</code>)</span>
+        </div>
+
+        <!-- Pane 2: 4 User-Defined Function Types (synced to 3D Machine!) -->
+        <div class="ep9-ctrl-pane" data-ep9-pane="2">
+          <div class="ep9-udf-strip">
+            <button type="button" class="ep9-udf-btn is-active" data-f9-udf="0">
+              <span class="mono ep9-udf-tag">NO ARGS · NO RETURN</span>
+              <strong>1. ring_bell()</strong>
+              <small class="mono">def ring_bell(): print("Ready!")</small>
+            </button>
+            <button type="button" class="ep9-udf-btn" data-f9-udf="1">
+              <span class="mono ep9-udf-tag">ARGS · NO RETURN</span>
+              <strong>2. greet(name)</strong>
+              <small class="mono">def greet(n): print("Hi", n)</small>
+            </button>
+            <button type="button" class="ep9-udf-btn" data-f9-udf="2">
+              <span class="mono ep9-udf-tag">NO ARGS · RETURN</span>
+              <strong>3. daily_special()</strong>
+              <small class="mono">def daily_special(): return "Chai"</small>
+            </button>
+            <button type="button" class="ep9-udf-btn" data-f9-udf="3">
+              <span class="mono ep9-udf-tag">ARGS · RETURN</span>
+              <strong>4. make_bill(c, p)</strong>
+              <small class="mono">def make_bill(c,p): return c*p</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- Pane 3: *args & **kwargs -->
+        <div class="ep9-ctrl-pane" data-ep9-pane="3">
           <div class="ep9-ctrl-grp">
             <span class="mono ep9-clbl" style="color:#38bdf8;">*args (tuple)</span>
             <button type="button" class="ui-btn is-active" data-f9-arg="Ginger">Ginger</button>
@@ -70,8 +132,8 @@
           <div id="ep9-ak-pill" class="ep9-status-pill mono">("Ginger", "Mint") · {"milk": "Oat", "temp": "Hot"}</div>
         </div>
 
-        <!-- Pane 2: Local vs Global Scope -->
-        <div class="ep9-ctrl-pane" data-ep9-pane="2">
+        <!-- Pane 4: Local vs Global Scope -->
+        <div class="ep9-ctrl-pane" data-ep9-pane="4">
           <button type="button" id="ep9-sc-ok" class="ep5s-big-btn ep5s-green">Read train_name inside kitchen</button>
           <button type="button" id="ep9-sc-bad" class="ep5s-big-btn ep5s-rose">Read secret_spice in dining room</button>
           <div id="ep9-sc-status" class="ep9-status-pill mono">Test the 3D glass wall!</div>
@@ -83,7 +145,7 @@
   <!-- Cohesive Dynamic Py Footer -->
   <div class="story-foot" style="padding:8px 14px;">
     <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
-    <div id="ep9-story-msg" class="story-caption"><strong>Spin the 3D Chai Machine!</strong> Drop inputs on the left pad, watch the function brew inside, and catch your returned cup on the right.</div>
+    <div id="ep9-story-msg" class="story-caption"><strong>Drag a ceramic cup under the tap!</strong> Click the jars &amp; sugar bowl above the machine or press S / M / L on the fascia to watch the live Python code update.</div>
     <div id="ep9-spell" class="spell-pill">def make_drink(drink, size="Medium"):</div>
   </div>
 </section>

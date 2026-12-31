@@ -10,6 +10,7 @@ import {
   LAB_PRESETS
 } from '../data/samples.data.js';
 import { MYPYTHON_CHEATSHEET } from '../data/cheatsheet.data.js';
+import { PYTHON_BUILTINS, BUILTIN_CATS } from '../data/builtins.data.js';
 import { runPy, sliceSeq } from './py-runner.js';
 import { COACHES } from '../three/coaches.data.js';
 import { mountTrainViewer } from '../three/train-viewer.js';
@@ -2684,44 +2685,238 @@ function initLoops(el, router) {
   goStep(0);
 }
 
-/* ==================== EP 09: 3D PANTRY CHAI MACHINE — FUNCTIONS & SCOPE ==================== */
+/* ==================== EP 09: 3D PANTRY CHAI MACHINE — FUNCTIONS, BUILT-INS & 4 UDF TYPES ==================== */
 function initFunctions(el, router) {
   const tabs = [...el.querySelectorAll('[data-ep9-step]')];
   const panes = [...el.querySelectorAll('[data-ep9-pane]')];
   const host = el.querySelector('#ep9-3d-host');
+  const biOverlay = el.querySelector('#ep9-bi-overlay');
   const live = el.querySelector('#ep9-3d-live');
+  const cpFile = el.querySelector('#ep9-cp-file');
+  const cpMode = el.querySelector('#ep9-cp-mode');
+  const cpBody = el.querySelector('#ep9-cp-body');
+  const cpRes = el.querySelector('#ep9-cp-res');
   const msg = el.querySelector('#ep9-story-msg');
   const spell = el.querySelector('#ep9-spell');
   if (!tabs.length || !host) return;
 
   el.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => router?.goTo(parseInt(b.dataset.goto, 10))));
 
-  let studio3d = null;
-  try {
-    studio3d = mountFunctionStudio3D(host);
-    addCleanup(() => studio3d?.dispose());
-  } catch (err) {
-    host.innerHTML = `<div class="ep9-3d-fallback mono">WebGL unavailable (${esc(err?.message || 'error')}). Use controls below to inspect Python code!</div>`;
-  }
-
   let drink = 'Chai', size = 'Medium', sugar = 1, retMode = 'return';
+  let udfIdx = 0;
+  let biCat = 'All';
+  let biSel = 'len';
   const chosenArgs = new Set(['Ginger', 'Mint']);
   const chosenKw = new Map([['milk', 'Oat'], ['temp', 'Hot']]);
 
-  function syncBrew(trigger = false) {
+  const setBtnGrp = (sel, val) => {
+    el.querySelectorAll(sel).forEach((b) => {
+      const k = Object.keys(b.dataset)[0];
+      b.classList.toggle('is-active', String(b.dataset[k]) === String(val));
+    });
+  };
+
+  function setCodePanel(file, badge, lines, resTxt, resKind = 'ok') {
+    setText(cpFile, file);
+    setText(cpMode, badge);
+    if (cpBody) {
+      cpBody.innerHTML = lines.map((ln, idx) =>
+        `<div class="ep9-cp-ln ${ln.hi ? 'is-hi' : ''}"><i>${idx + 1}</i><span>${ln.html}</span></div>`
+      ).join('');
+    }
+    if (cpRes) {
+      cpRes.textContent = resTxt;
+      cpRes.className = `ep9-cp-res mono is-${resKind}`;
+    }
+  }
+
+  let studio3d = null;
+  try {
+    studio3d = mountFunctionStudio3D(host, {
+      onSelectDrink: (d) => { drink = d; setBtnGrp('[data-f9-drink]', d); syncBrew(false, 'jar'); },
+      onSelectSize:  (s) => { size = s;  setBtnGrp('[data-f9-size]', s);  syncBrew(false, 'btn'); },
+      onSelectSugar: (n) => { sugar = n; setBtnGrp('[data-f9-sug]', n);   syncBrew(false, 'sugar'); },
+      onCupPlaced:   (s) => { size = s;  setBtnGrp('[data-f9-size]', s);  syncBrew(false, 'cup'); },
+      onBrew:        ()  => { syncBrew(false, 'brew'); },
+    });
+    addCleanup(() => studio3d?.dispose());
+  } catch (err) {
+    console.error('[Ep09 3D mount failed]', err);
+    const frame = String(err?.stack || '').split('\n').slice(1, 3).map((s) => s.trim()).join(' | ');
+    host.innerHTML = `<div class="ep9-3d-fallback mono">WebGL unavailable (${esc(err?.message || 'error')})${frame ? `<br><small style="color:#94a3b8;">${esc(frame)}</small>` : ''}</div>`;
+  }
+
+  const UDF_EXAMPLES = [
+    {
+      live: 'Type 1: () → None (ring_bell)',
+      spell: 'Type 1: () -> None',
+      tip: '<strong>Type 1 · No Args, No Return:</strong> Needs no jars or cup — simply runs an action (like ringing a bell) and returns <code>None</code>.',
+      lines: [
+        { html: '<kw>def</kw> <fn>ring_bell</fn>():' },
+        { html: '    <fn>print</fn>(<str>"Chai is ready!"</str>)', hi: true },
+        { html: '' },
+        { html: '<cm># Call (no inputs passed)</cm>' },
+        { html: 'ans = <fn>ring_bell</fn>()', hi: true },
+      ],
+      res: 'ans = None   # printed, nothing returned',
+      kind: 'none'
+    },
+    {
+      live: 'Type 2: (arg) → None (greet)',
+      spell: 'Type 2: (arg) -> None',
+      tip: '<strong>Type 2 · With Args, No Return:</strong> Takes an ingredient/name in, displays it, and returns red <code>None</code>.',
+      lines: [
+        { html: '<kw>def</kw> <fn>greet</fn>(name):' },
+        { html: '    <fn>print</fn>(<str>f"Hi, {name}!"</str>)', hi: true },
+        { html: '' },
+        { html: '<cm># Call with 1 argument</cm>' },
+        { html: 'ans = <fn>greet</fn>(<str>"Ada"</str>)', hi: true },
+      ],
+      res: 'ans = None   # printed "Hi, Ada!"',
+      kind: 'none'
+    },
+    {
+      live: 'Type 3: () → value (daily_special)',
+      spell: 'Type 3: () -> value',
+      tip: '<strong>Type 3 · No Args, With Return:</strong> Needs zero inputs yet serves a steaming <code>"Masala Chai"</code> cup straight back!',
+      lines: [
+        { html: '<kw>def</kw> <fn>daily_special</fn>():' },
+        { html: '    <kw>return</kw> <str>"Masala Chai"</str>', hi: true },
+        { html: '' },
+        { html: '<cm># Call with () — catches return!</cm>' },
+        { html: 'cup = <fn>daily_special</fn>()', hi: true },
+      ],
+      res: 'cup = "Masala Chai"   # saved!',
+      kind: 'ok'
+    },
+    {
+      live: 'Type 4: (args) → value (make_bill)',
+      spell: 'Type 4: (args) -> value',
+      tip: '<strong>Type 4 · With Args, With Return:</strong> Most practical pattern — takes <code>(3, 30)</code> in and hands <code>90</code> back!',
+      lines: [
+        { html: '<kw>def</kw> <fn>make_bill</fn>(cups, price):' },
+        { html: '    total = cups * price' },
+        { html: '    <kw>return</kw> total', hi: true },
+        { html: '' },
+        { html: 'bill = <fn>make_bill</fn>(<num>3</num>, <num>30</num>)', hi: true },
+      ],
+      res: 'bill = 90   # reusable value!',
+      kind: 'ok'
+    }
+  ];
+
+  /* --- Tab 2: Built-ins (ALL 71 official Python 3.12 functions) --- */
+  const biSearch = el.querySelector('#ep9-bi-search');
+  const biCatsEl = el.querySelector('#ep9-bi-cats');
+  const biGrid = el.querySelector('#ep9-bi-grid');
+  const biCount = el.querySelector('#ep9-bi-count');
+  const biDetail = el.querySelector('#ep9-bi-detail');
+
+  function renderBiDetail(fnName) {
+    const item = PYTHON_BUILTINS.find((x) => x.n === fnName) || PYTHON_BUILTINS[0];
+    if (!biDetail || !item) return;
+    biDetail.innerHTML = `
+      <span class="ep9-bi-dsyn">${esc(item.syn)}</span>
+      <span class="ep9-bi-darr">→</span>
+      <code class="ep9-bi-dex">${esc(item.ex)}</code>
+      <span class="ep9-bi-darr">⇒</span>
+      <strong class="ep9-bi-dout">${esc(item.out)}</strong>
+      <span class="ep9-bi-ddesc">${esc(item.desc)}</span>
+    `;
+    setCodePanel(
+      `builtins/${item.n}.py`,
+      `Built-in · ${item.cat}`,
+      [
+        { html: `<cm># ${esc(item.desc)}</cm>` },
+        { html: `<cm># Syntax: ${esc(item.syn)}</cm>` },
+        { html: '' },
+        { html: `result = ${esc(item.ex)}`, hi: true },
+        { html: `<fn>print</fn>(result)` },
+      ],
+      `>>> ${item.out}`,
+      'ok'
+    );
+    setText(spell, `${item.n}()`);
+    if (msg) msg.innerHTML = `<strong>Built-in <code>${esc(item.n)}()</code> [${esc(item.cat)}]:</strong> ${esc(item.desc)} Example: <code>${esc(item.ex)}</code> → <code>${esc(item.out)}</code>`;
+  }
+
+  function renderBuiltins() {
+    if (!biCatsEl || !biGrid) return;
+    if (!biCatsEl.children.length) {
+      biCatsEl.innerHTML = BUILTIN_CATS.map((c) => `<button type="button" class="ep9-bi-cat ${c === biCat ? 'is-active' : ''}" data-bicat="${esc(c)}">${esc(c)}</button>`).join('');
+      biCatsEl.querySelectorAll('[data-bicat]').forEach((btn) => btn.addEventListener('click', () => {
+        biCat = btn.dataset.bicat;
+        biCatsEl.querySelectorAll('[data-bicat]').forEach((x) => x.classList.toggle('is-active', x.dataset.bicat === biCat));
+        renderBuiltins();
+      }));
+    }
+    const q = (biSearch?.value || '').trim().toLowerCase();
+    const list = PYTHON_BUILTINS.filter((x) =>
+      (biCat === 'All' || x.cat === biCat) &&
+      (!q || x.n.toLowerCase().includes(q) || x.desc.toLowerCase().includes(q) || x.ex.toLowerCase().includes(q) || x.cat.toLowerCase().includes(q))
+    );
+    setText(biCount, `${list.length} / ${PYTHON_BUILTINS.length}`);
+    biGrid.innerHTML = list.map((x) => `
+      <button type="button" class="ep9-bi-card ${x.n === biSel ? 'is-sel' : ''}" data-bin="${esc(x.n)}">
+        <div class="ep9-bi-ctop"><strong class="mono">${esc(x.n)}()</strong><span class="mono">${esc(x.cat)}</span></div>
+        <small>${esc(x.ex)}</small>
+      </button>
+    `).join('') || '<div class="ep9-bi-empty mono">No matching built-in function.</div>';
+    biGrid.querySelectorAll('[data-bin]').forEach((btn) => btn.addEventListener('click', () => {
+      biSel = btn.dataset.bin;
+      biGrid.querySelectorAll('[data-bin]').forEach((x) => x.classList.toggle('is-sel', x.dataset.bin === biSel));
+      renderBiDetail(biSel);
+    }));
+    renderBiDetail(list.some((x) => x.n === biSel) ? biSel : (list[0]?.n || 'len'));
+  }
+  biSearch?.addEventListener('input', renderBuiltins);
+
+  function syncBrew(push3D = true, src = '') {
     const args = [`"${drink}"`];
     if (size !== 'Medium') args.push(`size="${size}"`);
     if (sugar !== 1) args.push(`sugar=${sugar}`);
     const callTxt = `cup = make_drink(${args.join(', ')})`;
-    setText(live, callTxt);
-    setText(spell, retMode === 'return' ? callTxt : `${callTxt}  # → None`);
+    const isRet = retMode === 'return';
+
+    setText(live, `Cup under tap: ${size} · ${drink} jar · ${sugar} sugar`);
+    setText(spell, isRet ? callTxt : `${callTxt}  # → None`);
+
+    setCodePanel(
+      'pantry_machine.py',
+      isRet ? 'return cup' : 'print() only',
+      [
+        { html: '<kw>def</kw> <fn>make_drink</fn>(drink, size=<str>"Medium"</str>, sugar=<num>1</num>):', hi: src === 'jar' || src === 'btn' || src === 'cup' || src === 'sugar' },
+        { html: `    jar = <fn>scoop</fn>(drink)      <cm># ${esc(drink)} jar</cm>`, hi: src === 'jar' || src === 'brew' },
+        { html: `    <fn>add_sugar</fn>(sugar)      <cm># ${sugar} cube(s)</cm>`, hi: src === 'sugar' || src === 'brew' },
+        { html: `    brew = <fn>pour_tap</fn>(jar, size) <cm># ${esc(size)} cup</cm>`, hi: src === 'cup' || src === 'brew' },
+        { html: isRet ? '    <kw>return</kw> brew          <cm># real cup served!</cm>' : '    <fn>print</fn>(brew)           <cm># NO return!</cm>', hi: src === 'brew' || src === '' },
+        { html: '' },
+        { html: `cup = <fn>make_drink</fn>(${esc(args.join(', '))})`, hi: true },
+      ],
+      isRet ? `cup = "${size} ${drink} (${sugar} sugar)"` : 'cup = None   # trap: print() returns None!',
+      isRet ? 'ok' : 'none'
+    );
+
     if (msg) {
-      msg.innerHTML = retMode === 'return'
-        ? `<strong><code>return</code> hands back a real 3D cup!</strong> Drag to inspect <code>${size} ${drink}</code> with <strong>${sugar}</strong> sugar cube${sugar === 1 ? '' : 's'}.`
-        : '<strong><code>print()</code> trap!</strong> No <code>return</code> statement means the right pad gets a red <strong><code>None</code></strong> block instead of your cup!';
+      msg.innerHTML = isRet
+        ? `<strong>${src === 'cup' ? `${size} cup placed under the tap!` : 'Fresh cup poured!'}</strong> Click jars or the sugar bowl above the machine, press <strong>S / M / L</strong> on the fascia, or drag another cup from the tray.`
+        : '<strong><code>print()</code> trap!</strong> No <code>return</code> means the variable receives <strong><code>None</code></strong> — even though text was printed!';
     }
-    studio3d?.setBrewState({ drink, size, sugar, retMode });
-    if (trigger) studio3d?.triggerBrew();
+    if (push3D) {
+      studio3d?.setBrewState({ drink, size, sugar, retMode });
+      studio3d?.triggerBrew();
+    }
+  }
+
+  function syncUdf(i) {
+    udfIdx = i;
+    el.querySelectorAll('[data-f9-udf]').forEach((b) => b.classList.toggle('is-active', parseInt(b.dataset.f9Udf, 10) === i));
+    const u = UDF_EXAMPLES[i] || UDF_EXAMPLES[0];
+    setText(live, u.live);
+    setText(spell, u.spell);
+    setCodePanel('user_defined_types.py', `Type ${i + 1} / 4`, u.lines, u.res, u.kind);
+    if (msg) msg.innerHTML = u.tip;
+    studio3d?.setUdfType(i);
   }
 
   function syncPack() {
@@ -2733,34 +2928,70 @@ function initFunctions(el, router) {
     setText(el.querySelector('#ep9-ak-pill'), `${tupleTxt} · ${dictTxt}`);
     setText(live, `make_order(${callParts.join(', ')})`);
     setText(spell, 'def make_order(*args, **kwargs):');
+    setCodePanel(
+      'custom_order.py',
+      '*args / **kwargs',
+      [
+        { html: '<kw>def</kw> <fn>make_order</fn>(*extras, **opts):' },
+        { html: `    <cm># extras tuple: ${esc(tupleTxt)}</cm>`, hi: true },
+        { html: `    <cm># opts dict:    ${esc(dictTxt)}</cm>`, hi: true },
+        { html: '    <kw>return</kw> (extras, opts)' },
+        { html: '' },
+        { html: `<fn>make_order</fn>(${esc(callParts.join(', '))})` },
+      ],
+      `${tupleTxt} · ${dictTxt}`,
+      'ok'
+    );
     if (msg) msg.innerHTML = '<strong>Toggle toppings &amp; options!</strong> Blue <strong><code>*args</code></strong> crate packs extras into a <em>tuple</em>; golden <strong><code>**kwargs</code></strong> case packs key=value pairs into a <em>dict</em>.';
     studio3d?.setPackState(chosenArgs, [...chosenKw.keys()]);
   }
 
-  function syncScopeHint() {
+  function syncScopeHint(state = '') {
     setText(live, 'def brew(): secret_spice = "Cardamom"');
     setText(spell, 'local vs global scope');
-    if (msg) msg.innerHTML = '<strong>3D Glass Wall!</strong> Click either button to fire a laser test between the Dining Room (<em>global</em>) and Kitchen (<em>local</em>).';
+    setCodePanel(
+      'scope_rooms.py',
+      'Local vs Global',
+      [
+        { html: 'train_name = <str>"Codeville Express"</str>  <cm># GLOBAL</cm>', hi: state === 'ok' },
+        { html: '' },
+        { html: '<kw>def</kw> <fn>brew</fn>():' },
+        { html: '    secret_spice = <str>"Cardamom"</str>   <cm># LOCAL</cm>', hi: state === 'bad' },
+        { html: '    <fn>print</fn>(train_name)             <cm># OK ✓</cm>', hi: state === 'ok' },
+        { html: '' },
+        { html: '<fn>print</fn>(secret_spice)  <cm># NameError!</cm>', hi: state === 'bad' },
+      ],
+      state === 'ok' ? '>>> "Codeville Express"  (glass wall OK!)' : (state === 'bad' ? 'NameError: name "secret_spice" is not defined' : 'Click a laser button below!'),
+      state === 'bad' ? 'none' : 'ok'
+    );
+    if (state === '' && msg) msg.innerHTML = '<strong>3D Glass Wall!</strong> Click either button to fire a laser test between the Dining Room (<em>global</em>) and Kitchen (<em>local</em>).';
   }
 
   function goStep(idx) {
     tabs.forEach((t, i) => t.classList.toggle('is-active', i === idx));
     panes.forEach((p, i) => p.classList.toggle('is-active', i === idx));
-    if (idx === 0) { studio3d?.setMode('brew'); syncBrew(false); }
-    else if (idx === 1) { studio3d?.setMode('pack'); syncPack(); }
-    else { studio3d?.setMode('scope'); syncScopeHint(); }
+    const isBuiltins = idx === 1;
+    biOverlay?.classList.toggle('is-open', isBuiltins);
+    if (live) live.style.display = isBuiltins ? 'none' : '';
+    if (idx === 0) { studio3d?.setMode('brew'); syncBrew(true, ''); }
+    else if (idx === 1) { renderBuiltins(); }
+    else if (idx === 2) { studio3d?.setMode('udf'); syncUdf(udfIdx); }
+    else if (idx === 3) { studio3d?.setMode('pack'); syncPack(); }
+    else { studio3d?.setMode('scope'); syncScopeHint(''); }
   }
   tabs.forEach((t) => t.addEventListener('click', () => goStep(parseInt(t.dataset.ep9Step, 10))));
 
-  const grp = (sel, cb) => {
+  el.querySelectorAll('[data-f9-udf]').forEach((b) => b.addEventListener('click', () => syncUdf(parseInt(b.dataset.f9Udf, 10))));
+
+  const grp = (sel, cb, src) => {
     const btns = [...el.querySelectorAll(sel)];
-    btns.forEach((b) => b.addEventListener('click', () => { setActive(btns, b); cb(b); syncBrew(true); }));
+    btns.forEach((b) => b.addEventListener('click', () => { setActive(btns, b); cb(b); syncBrew(true, src); }));
   };
-  grp('[data-f9-drink]', (b) => { drink = b.dataset.f9Drink; });
-  grp('[data-f9-size]', (b) => { size = b.dataset.f9Size; });
-  grp('[data-f9-sug]', (b) => { sugar = parseInt(b.dataset.f9Sug, 10); });
-  grp('[data-f9-ret]', (b) => { retMode = b.dataset.f9Ret; });
-  el.querySelector('#ep9-brew-btn')?.addEventListener('click', () => syncBrew(true));
+  grp('[data-f9-drink]', (b) => { drink = b.dataset.f9Drink; }, 'jar');
+  grp('[data-f9-size]', (b) => { size = b.dataset.f9Size; }, 'btn');
+  grp('[data-f9-sug]', (b) => { sugar = parseInt(b.dataset.f9Sug, 10); }, 'sugar');
+  grp('[data-f9-ret]', (b) => { retMode = b.dataset.f9Ret; }, '');
+  el.querySelector('#ep9-brew-btn')?.addEventListener('click', () => syncBrew(true, 'brew'));
 
   el.querySelectorAll('[data-f9-arg]').forEach((b) => b.addEventListener('click', () => {
     const a = b.dataset.f9Arg;
@@ -2779,15 +3010,15 @@ function initFunctions(el, router) {
   el.querySelector('#ep9-sc-ok')?.addEventListener('click', () => {
     studio3d?.fireScope('ok');
     if (scStatus) { scStatus.textContent = 'GREEN LASER ✓  train_name = "Codeville Express"'; scStatus.style.color = '#86efac'; scStatus.style.borderColor = '#4ade80'; }
+    syncScopeHint('ok');
     setText(live, 'print(train_name)  # → "Codeville Express" (OK!)');
-    setText(spell, 'train_name  # readable inside');
     if (msg) msg.innerHTML = '<strong>Green beam passed right through!</strong> Inside <code>brew()</code>, Python can look out through the glass wall and read global <code>train_name</code>.';
   });
   el.querySelector('#ep9-sc-bad')?.addEventListener('click', () => {
     studio3d?.fireScope('bad');
     if (scStatus) { scStatus.textContent = 'BLOCKED! NameError: secret_spice not defined'; scStatus.style.color = '#fecdd3'; scStatus.style.borderColor = '#fb7185'; }
+    syncScopeHint('bad');
     setText(live, 'print(secret_spice)  # NameError!');
-    setText(spell, 'secret_spice  # NameError!');
     if (msg) msg.innerHTML = '<strong>Red laser blocked by glass wall!</strong> <code>secret_spice</code> lives ONLY inside <code>brew()</code> — use <code>return</code> to send it out!';
   });
 

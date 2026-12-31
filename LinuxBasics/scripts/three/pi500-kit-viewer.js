@@ -175,7 +175,7 @@ function buildConnectorPlug(type = 'usbc') {
    Build Official Raspberry Pi Monitor (15.6" White Bezel + Crimson Rear Shell)
    ========================================================================== */
 
-function buildPiMonitor(screenTexture) {
+export function buildPiMonitor(screenTexture) {
   const group = new THREE.Group();
   const mw = 9.4;
   const mh = 5.95;
@@ -335,7 +335,7 @@ function buildPiMonitor(screenTexture) {
    Build Official White & Red Raspberry Pi Mouse
    ========================================================================== */
 
-function buildPiMouse() {
+export function buildPiMouse() {
   const g = new THREE.Group();
   const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf4f6f8, metalness: 0.05, roughness: 0.25 });
   const redMat = new THREE.MeshStandardMaterial({ color: 0xc51a4a, metalness: 0.08, roughness: 0.32 });
@@ -788,7 +788,7 @@ function makeCeramicMugTexture() {
   return tex;
 }
 
-function buildRpiCoffeeMug() {
+export function buildRpiCoffeeMug() {
   const g = new THREE.Group();
 
   // Matte charcoal circular coaster grounded on desk
