@@ -998,276 +998,1689 @@ function initStringsRegex(el, router) {
   goStep(0);
 }
 
-/* ==================== EP 05: SHOPPING TRAIN & TWIN LEASH ==================== */
-function initListsTuples(el) {
-  const train = el.querySelector('#sl-train');
-  const itemIn = el.querySelector('#sl-item-in');
-  const addBtn = el.querySelector('#sl-add-btn');
-  const popBtn = el.querySelector('#sl-pop-btn');
-  const tupleBtn = el.querySelector('#tuple-lock-btn');
-  const leashSvg = el.querySelector('#leash-svg');
-  const aliasBtn = el.querySelector('#cp-alias-btn');
-  const cloneBtn = el.querySelector('#cp-clone-btn');
-  const mutBtn = el.querySelector('#cp-mut-btn');
-  const cpOut = el.querySelector('#cp-out');
+/* ==================== EP 05: PY'S PACKING DAY — SIMPLE VISUAL STORY ==================== */
+function initListsTuples(el, router) {
+  const tabs = [...el.querySelectorAll('[data-ep5-step]')];
+  const panels = [...el.querySelectorAll('[data-ep5-panel]')];
+  const msg = el.querySelector('#ep5-story-msg');
+  const spell = el.querySelector('#ep5-spell');
+  if (!tabs.length || !panels.length) return;
 
-  const items = ['Watch', 'Laptop', 'Shoes', 'Pen'];
+  el.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => router?.goTo(parseInt(b.dataset.goto, 10))));
 
-  function renderTrain() {
-    if (!train) return;
-    train.innerHTML = `
-      <div class="train-engine">LIST<br>[${items.length}]</div>
-      ${items.map((it, i) => `<div class="train-car"><span style="font-size:0.55rem; color:#94a3b8;">[${i}]</span><span>${esc(it)}</span></div>`).join('')}
+  function goStep(idx) {
+    tabs.forEach((t, i) => t.classList.toggle('is-active', i === idx));
+    panels.forEach((p, i) => p.classList.toggle('is-active', i === idx));
+    if (idx === 0) renderCart();
+    else if (idx === 1) renderBoxes();
+    else renderPizza();
+  }
+  tabs.forEach((t) => t.addEventListener('click', () => goStep(parseInt(t.dataset.ep5Step, 10))));
+
+  /* --- Crisp Inline SVG Grocery Illustrations (zero emojis!) --- */
+  function itemSvg(name) {
+    const k = name.toLowerCase();
+    if (k.includes('apple')) {
+      return '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 18c0-6 5-9 10-9-1 5-4 8-10 9z" fill="#4ade80"/><path d="M32 20c-8-4-19 2-19 16 0 13 9 22 19 19 10 3 19-6 19-19 0-14-11-20-19-16z" fill="#ef4444"/><ellipse cx="24" cy="30" rx="3" ry="6" fill="rgba(255,255,255,0.3)" transform="rotate(-18 24 30)"/></svg>';
+    }
+    if (k.includes('milk')) {
+      return '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M22 14h20l4 10H18z" fill="#93c5fd"/><rect x="18" y="24" width="28" height="31" rx="4" fill="#f8fafc" stroke="#60a5fa" stroke-width="2"/><rect x="18" y="34" width="28" height="12" fill="#3b82f6"/><circle cx="32" cy="40" r="3" fill="#fff"/></svg>';
+    }
+    if (k.includes('bread')) {
+      return '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 30c0-10 9-16 20-16s20 6 20 16v18a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6V30z" fill="#d97706" stroke="#fbbf24" stroke-width="2"/><path d="M22 24l-2 14M32 22v16M42 24l2 14" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/></svg>';
+    }
+    if (k.includes('cake')) {
+      return '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="32" width="36" height="20" rx="5" fill="#f472b6"/><path d="M14 36c5 4 9-4 14 0s9-4 14 0 5-2 8 0v-4H14z" fill="#fef9c3"/><rect x="30" y="17" width="4" height="15" rx="1" fill="#60a5fa"/><ellipse cx="32" cy="13" rx="3.5" ry="5" fill="#facc15"/></svg>';
+    }
+    if (k.includes('cheese')) {
+      return '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 42L46 18l8 10v20H10z" fill="#facc15" stroke="#ca8a04" stroke-width="2"/><circle cx="28" cy="40" r="4" fill="#ca8a04"/><circle cx="44" cy="36" r="3" fill="#ca8a04"/><circle cx="38" cy="29" r="2.5" fill="#ca8a04"/></svg>';
+    }
+    if (k.includes('juice')) {
+      return '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M36 22l8-10" stroke="#4ade80" stroke-width="3" stroke-linecap="round"/><rect x="20" y="22" width="24" height="32" rx="5" fill="#fb923c" stroke="#fed7aa" stroke-width="2"/><circle cx="32" cy="38" r="7" fill="#fef08a"/></svg>';
+    }
+    if (k.includes('honey')) {
+      return '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="12" width="20" height="8" rx="2" fill="#92400e"/><rect x="16" y="20" width="32" height="34" rx="10" fill="#f59e0b" stroke="#fde047" stroke-width="2"/><rect x="20" y="32" width="24" height="11" rx="3" fill="#fef9c3"/></svg>';
+    }
+    return '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="18" width="36" height="32" rx="8" fill="#38bdf8" stroke="#bae6fd" stroke-width="2"/><path d="M22 34h20M32 24v20" stroke="#082f49" stroke-width="3" stroke-linecap="round"/></svg>';
+  }
+
+  /* --- Scene 1: Open Grocery Cart (List) --- */
+  const cartEl = el.querySelector('#ep5s-cart-items');
+  const cartCode = el.querySelector('#ep5s-cart-code');
+  const inQ = el.querySelector('#ep5s-in-q');
+  const inBtn = el.querySelector('#ep5s-in-btn');
+  let cart = ['Apple', 'Milk', 'Bread', 'Cake'];
+  let foundIdx = -1;
+  const extras = ['Cheese', 'Juice', 'Honey'];
+  let extraI = 0;
+
+  function renderCart(codeText, tipHtml, pillText) {
+    if (!cartEl) return;
+    cartEl.innerHTML = cart.length
+      ? cart.map((item, i) => `
+          <div class="ep5s-cubby ${i === foundIdx ? 'is-found' : ''}">
+            <span class="ep5s-idx mono">${i}</span>
+            <div class="ep5s-pic">${itemSvg(item)}</div>
+            <span class="ep5s-lbl">${esc(item)}</span>
+          </div>`).join('')
+      : '<div class="ep5s-empty mono">Cart is empty! Click + Add Item.</div>';
+    setText(cartCode, codeText || `cart = [${cart.map((x) => `"${x}"`).join(', ')}]`);
+    if (msg) msg.innerHTML = tipHtml || '<strong>Open shopping cart = Python list!</strong> Try adding, taking, swapping, sorting, or checking <code>in</code>!';
+    setText(spell, pillText || `cart = [${cart.map((x) => `"${x}"`).join(', ')}]`);
+  }
+
+  function checkIn() {
+    const q = inQ?.value.trim() || '';
+    if (!q) return;
+    foundIdx = cart.findIndex((x) => x.toLowerCase() === q.toLowerCase());
+    if (foundIdx >= 0) {
+      const hitName = cart[foundIdx];
+      renderCart(
+        `"${q}" in cart  →  True  (found at slot ${foundIdx}!)`,
+        `<strong>Found it!</strong> <code>"${esc(hitName)}" in cart</code> returned <code>True</code> and highlighted slot <code>${foundIdx}</code>!`,
+        `"${q}" in cart  # True`,
+      );
+    } else {
+      renderCart(
+        `"${q}" in cart  →  False  (not in cart)`,
+        `<strong>Not found!</strong> <code>"${esc(q)}" in cart</code> checked every slot and returned <code>False</code>.`,
+        `"${q}" in cart  # False`,
+      );
+    }
+  }
+
+  inBtn?.addEventListener('click', checkIn);
+  inQ?.addEventListener('keydown', (e) => { if (e.key === 'Enter') checkIn(); });
+  el.querySelectorAll('[data-c5-inq]').forEach((b) => b.addEventListener('click', () => {
+    if (inQ) inQ.value = b.dataset.c5Inq;
+    checkIn();
+  }));
+
+  el.querySelectorAll('[data-c5-op]').forEach((btn) => btn.addEventListener('click', () => {
+    const op = btn.dataset.c5Op;
+    foundIdx = -1;
+    if (op === 'add') {
+      if (cart.length >= 6) {
+        renderCart(`# Cart full (${cart.length} items) — try Take Last!`, '<strong>Cart is full!</strong> Real Python lists grow much bigger — we show 6 slots to keep it clear.');
+        return;
+      }
+      const next = extras[extraI++ % extras.length];
+      cart.push(next);
+      renderCart(`cart.append("${next}")  →  [${cart.map((x) => `"${x}"`).join(', ')}]`, `<strong>Added "${next}" to the back!</strong> That is what <code>.append()</code> does.`, `cart.append("${next}")`);
+    } else if (op === 'pop') {
+      if (!cart.length) {
+        renderCart('cart is empty — nothing left to take!', '<strong>Empty cart!</strong> Calling <code>.pop()</code> on an empty list raises an error.');
+        return;
+      }
+      const gone = cart.pop();
+      renderCart(`cart.pop()  →  took "${gone}" out!`, `<strong>Took "${gone}" from the back!</strong> <code>.pop()</code> removes and hands you the last item.`, `x = cart.pop()  # "${gone}"`);
+    } else if (op === 'swap') {
+      if (cart.length < 2) {
+        renderCart('# Need at least 2 items to swap slot 1!', '<strong>Add one more item</strong> so slot <code>1</code> exists!');
+        return;
+      }
+      const swapTo = cart[1] === 'Honey' ? 'Milk' : 'Honey';
+      cart[1] = swapTo;
+      renderCart(`cart[1] = "${swapTo}"  →  [${cart.map((x) => `"${x}"`).join(', ')}]`, `<strong>Swapped right inside the cart!</strong> Lists let you change any slot anytime.`, `cart[1] = "${swapTo}"`);
+    } else if (op === 'sort') {
+      cart.sort((a, b) => a.localeCompare(b));
+      renderCart(`cart.sort()  →  [${cart.map((x) => `"${x}"`).join(', ')}]`, '<strong>Sorted A → Z!</strong> Everyone slides neatly into alphabetical order.', 'cart.sort()');
+    } else {
+      cart = ['Apple', 'Milk', 'Bread', 'Cake'];
+      renderCart(`cart = [${cart.map((x) => `"${x}"`).join(', ')}]`, '<strong>Fresh cart!</strong> Try adding, taking, swapping, or sorting.', 'cart = [...]');
+    }
+  }));
+
+  /* --- Scene 2: The Polaroid Moment (Tuples) --- */
+  const polaroid = el.querySelector('#ep5s-polaroid');
+  const flashEl = el.querySelector('#ep5s-flash');
+  const photoArt = el.querySelector('#ep5s-photo-art');
+  const photoCap = el.querySelector('#ep5s-photo-cap');
+  const photoTypes = el.querySelector('#ep5s-photo-types');
+  const editInnerBtn = el.querySelector('#ep5s-edit-inner');
+  const stampX = el.querySelector('#ep5s-stamp-x');
+  const copyNote = el.querySelector('#ep5s-polaroid-copy');
+  const unpackOut = el.querySelector('#ep5s-unpack-out');
+  const commaVis = el.querySelector('#ep5s-comma-vis');
+  let stampTimer = null;
+  let innerBag = ['Pen', 'Cap'];
+  const bagExtras = ['Map', 'Key', 'Tea'];
+  let bagI = 0;
+  addCleanup(() => clearTimeout(stampTimer));
+
+  const moments = [
+    {
+      vals: () => ['"Goa"', '2026', '"2A"'],
+      types: ['str', 'int', 'str'],
+      labels: ['place', 'year', 'seat'],
+      tip: '<strong>Printed Polaroid = Tuple!</strong> Strings &amp; ints frozen inside one frame.',
+      art: `<svg viewBox="0 0 240 120" aria-hidden="true">
+        <defs><linearGradient id="goaSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f97316"/><stop offset="65%" stop-color="#fde047"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs>
+        <rect width="240" height="120" fill="url(#goaSky)"/>
+        <circle cx="120" cy="64" r="24" fill="#fff7ed"/>
+        <rect y="78" width="240" height="42" fill="#0284c7"/>
+        <path d="M0 90 Q60 82 120 90 T240 90 V120 H0Z" fill="#0369a1"/>
+        <path d="M44 102 Q48 64 38 40" stroke="#451a03" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M38 40 Q20 34 14 48 M38 40 Q26 24 44 20 M38 40 Q56 26 62 42 M38 40 Q54 42 52 56" stroke="#15803d" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </svg>`,
+    },
+    {
+      vals: () => ['"Chai"', '20', 'True', 'None'],
+      types: ['str', 'int', 'bool', 'NoneType'],
+      labels: ['drink', 'price', 'hot', 'sugar'],
+      tip: '<strong>Any type fits!</strong> Tuples happily hold <code>bool</code> (<code>True</code>) and <code>None</code> alongside text &amp; numbers.',
+      art: `<svg viewBox="0 0 240 120" aria-hidden="true">
+        <rect width="240" height="120" fill="#7c2d12"/>
+        <rect y="84" width="240" height="36" fill="#451a03"/>
+        <path d="M88 46 Q94 34 88 22 M118 42 Q126 30 118 18 M148 46 Q154 34 148 22" stroke="#fef3c7" stroke-width="3.5" fill="none" stroke-linecap="round" opacity="0.75"/>
+        <path d="M78 52 H162 L150 96 H90 Z" fill="#fef3c7" stroke="#f59e0b" stroke-width="3"/>
+        <ellipse cx="120" cy="52" rx="42" ry="8" fill="#b45309"/>
+      </svg>`,
+    },
+    {
+      vals: () => ['"GPS"', '28.6', '77.2'],
+      types: ['str', 'float', 'float'],
+      labels: ['tag', 'lat', 'lon'],
+      tip: '<strong>Real-world tuple!</strong> Coordinates are <code>float</code> values — lock them so no bug shifts the pin.',
+      art: `<svg viewBox="0 0 240 120" aria-hidden="true">
+        <rect width="240" height="120" fill="#0f172a"/>
+        <path d="M0 30 H240 M0 60 H240 M0 90 H240 M48 0 V120 M96 0 V120 M144 0 V120 M192 0 V120" stroke="#1e3a5f" stroke-width="1.5"/>
+        <path d="M120 26 C100 26 88 40 88 56 C88 76 120 100 120 100 C120 100 152 76 152 56 C152 40 140 26 120 26 Z" fill="#ef4444" stroke="#fecaca" stroke-width="2.5"/>
+        <circle cx="120" cy="55" r="10" fill="#fef2f2"/>
+      </svg>`,
+    },
+    {
+      vals: () => ['"Trip"', '(2026, "Goa")'],
+      types: ['str', 'tuple (nested!)'],
+      labels: ['title', 'inner'],
+      tip: '<strong>Tuple inside a Tuple!</strong> A mini Polaroid taped inside the big Polaroid — <em>double locked</em>! Read with <code>photo[1][1]</code>.',
+      art: `<svg viewBox="0 0 240 120" aria-hidden="true">
+        <rect width="240" height="120" fill="#1e293b"/>
+        <rect x="20" y="14" width="200" height="92" rx="6" fill="#0f172a" stroke="#facc15" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="34" y="34" font-family="monospace" font-size="11" font-weight="800" fill="#fde047">"Trip"</text>
+        <g transform="translate(106,16) rotate(4)">
+          <rect width="98" height="82" rx="3" fill="#f8fafc"/>
+          <rect x="7" y="7" width="84" height="50" fill="#0284c7"/>
+          <circle cx="49" cy="30" r="13" fill="#fde047"/>
+          <text x="49" y="72" text-anchor="middle" font-family="monospace" font-size="9" font-weight="800" fill="#0f172a">(2026, "Goa")</text>
+        </g>
+        <rect x="136" y="8" width="34" height="11" rx="2" fill="#fde047" opacity="0.72" transform="rotate(-8 153 13)"/>
+      </svg>`,
+    },
+    {
+      vals: () => ['"Bag"', `[${innerBag.map((x) => `"${x}"`).join(', ')}]`],
+      types: ['str', 'list (mutable!)'],
+      labels: ['name', 'items'],
+      hasInnerList: true,
+      tip: '<strong>Plot twist — List inside a Tuple!</strong> You still cannot replace the photo, <em>but</em> click <strong>+ Add to Inner [ ]</strong> to grow the sticky-note list!',
+      art: `<svg viewBox="0 0 240 120" aria-hidden="true">
+        <rect width="240" height="120" fill="#0f2537"/>
+        <path d="M52 44v-8a16 16 0 0 1 32 0v8" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+        <rect x="36" y="42" width="64" height="56" rx="10" fill="#0284c7" stroke="#bae6fd" stroke-width="2.5"/>
+        <rect x="52" y="60" width="32" height="22" rx="4" fill="#0c4a6e"/>
+        <g transform="translate(120,16) rotate(3)">
+          <rect width="98" height="86" rx="4" fill="#fef08a" stroke="#eab308" stroke-width="2"/>
+          <rect x="26" y="-5" width="44" height="11" rx="2" fill="#f43f5e" opacity="0.75"/>
+          <text x="49" y="25" text-anchor="middle" font-family="monospace" font-size="9" font-weight="900" fill="#713f12">OPEN LIST [ ]</text>
+          <text x="49" y="46" text-anchor="middle" font-family="monospace" font-size="10" font-weight="800" fill="#0f172a">Can still</text>
+          <text x="49" y="61" text-anchor="middle" font-family="monospace" font-size="10" font-weight="800" fill="#0f172a">add items!</text>
+        </g>
+      </svg>`,
+    },
+    {
+      vals: () => ['42', '9.5', 'True', '{"k":1}'],
+      types: ['int', 'float', 'bool', 'dict'],
+      labels: ['id', 'gpa', 'ok', 'meta'],
+      tip: '<strong>Mix EVERYTHING!</strong> Even a <code>dict</code> can live inside a tuple — great for grouping related info.',
+      art: `<svg viewBox="0 0 240 120" aria-hidden="true">
+        <rect width="240" height="120" fill="#172033"/>
+        <rect x="20" y="18" width="90" height="36" rx="8" fill="#1d4ed8"/><text x="65" y="41" text-anchor="middle" font-family="monospace" font-size="13" font-weight="800" fill="#fff">42 (int)</text>
+        <rect x="130" y="18" width="90" height="36" rx="8" fill="#0e7490"/><text x="175" y="41" text-anchor="middle" font-family="monospace" font-size="12" font-weight="800" fill="#fff">9.5 (flt)</text>
+        <rect x="20" y="66" width="90" height="36" rx="8" fill="#15803d"/><text x="65" y="89" text-anchor="middle" font-family="monospace" font-size="12" font-weight="800" fill="#fff">True</text>
+        <rect x="130" y="66" width="90" height="36" rx="8" fill="#7e22ce"/><text x="175" y="89" text-anchor="middle" font-family="monospace" font-size="12" font-weight="800" fill="#fff">{"k":1}</text>
+      </svg>`,
+    },
+  ];
+  let mIdx = 0;
+  let unpacked = false;
+
+  const carDots = el.querySelector('#ep5s-car-dots');
+  const camHint = el.querySelector('#ep5s-cam-hint');
+
+  function showPhoto(nextIdx, { withFlash = false, dir = 1 } = {}) {
+    mIdx = (nextIdx + moments.length) % moments.length;
+    unpacked = false;
+    renderBoxes();
+    if (withFlash && flashEl) {
+      flashEl.classList.remove('is-pop'); void flashEl.offsetWidth; flashEl.classList.add('is-pop');
+    }
+    if (polaroid) {
+      polaroid.classList.remove('is-eject', 'is-slide-l', 'is-slide-r');
+      void polaroid.offsetWidth;
+      polaroid.classList.add(withFlash ? 'is-eject' : (dir < 0 ? 'is-slide-l' : 'is-slide-r'));
+    }
+  }
+
+  function renderBoxes() {
+    const m = moments[mIdx];
+    const vs = m.vals();
+    if (photoArt) photoArt.innerHTML = m.art;
+    setText(photoCap, `(${vs.join(', ')})`);
+    if (photoTypes) {
+      photoTypes.innerHTML = m.types.map((t) => `<span class="ep5s-tbadge">${esc(t)}</span>`).join('');
+    }
+    if (editInnerBtn) editInnerBtn.hidden = !m.hasInnerList;
+    if (carDots) {
+      carDots.innerHTML = moments.map((_, i) => `
+        <button type="button" class="ep5s-car-dot ${i === mIdx ? 'is-active' : ''}" data-pdot="${i}" role="tab" aria-selected="${i === mIdx}" aria-label="Photo ${i + 1}"></button>
+      `).join('');
+      carDots.querySelectorAll('[data-pdot]').forEach((d) => {
+        d.addEventListener('click', () => {
+          const target = parseInt(d.dataset.pdot, 10);
+          if (target !== mIdx) showPhoto(target, { dir: target > mIdx ? 1 : -1 });
+        });
+      });
+    }
+    if (unpackOut) setText(unpackOut, unpacked ? m.labels.map((l, i) => `${l}=${vs[i]}`).join(' · ') : `${m.labels.join(', ')} = photo`);
+    if (camHint) setText(camHint, `${moments.length} photos · mixed & nested types`);
+    if (copyNote) copyNote.hidden = true;
+    setText(spell, `photo = (${vs.join(', ')})`);
+    if (msg) msg.innerHTML = m.tip;
+  }
+
+  el.querySelector('#ep5s-snap-btn')?.addEventListener('click', () => showPhoto(mIdx + 1, { withFlash: true }));
+  el.querySelector('#ep5s-prev-photo')?.addEventListener('click', () => showPhoto(mIdx - 1, { dir: -1 }));
+  el.querySelector('#ep5s-next-photo')?.addEventListener('click', () => showPhoto(mIdx + 1, { dir: 1 }));
+
+  editInnerBtn?.addEventListener('click', () => {
+    if (innerBag.length >= 4) {
+      innerBag = ['Pen', 'Cap'];
+    } else {
+      innerBag.push(bagExtras[bagI++ % bagExtras.length]);
+    }
+    renderBoxes();
+    setText(spell, `photo[1].append("${innerBag[innerBag.length - 1]}")  # OK!`);
+    if (msg) msg.innerHTML = `<strong>That worked!</strong> The tuple frame stayed locked, but its inner <code>list</code> grew to <code>[${innerBag.map((x) => `"${x}"`).join(', ')}]</code>!`;
+  });
+
+  el.querySelector('#ep5s-try-erase')?.addEventListener('click', () => {
+    if (polaroid) { polaroid.classList.remove('is-shake'); void polaroid.offsetWidth; polaroid.classList.add('is-shake'); }
+    if (stampX) {
+      stampX.hidden = false;
+      clearTimeout(stampTimer);
+      stampTimer = setTimeout(() => { stampX.hidden = true; }, 1600);
+    }
+    setText(spell, 'photo[0] = "New"  # TypeError!');
+    if (msg) msg.innerHTML = '<strong>Cannot erase a printed Polaroid!</strong> Python blocks edits to keep tuples safe forever.';
+  });
+
+  el.querySelector('#ep5s-new-copy')?.addEventListener('click', () => {
+    if (moments.length >= 12) {
+      if (copyNote) {
+        copyNote.hidden = false;
+        copyNote.textContent = 'Album full (12 photos max) — use ‹ › to browse your copies!';
+      }
+      return;
+    }
+    const m = moments[mIdx];
+    const origNum = mIdx + 1;
+    const newVals = [...m.vals(), '"Sunny"'];
+    const sunSticker = `
+      <g transform="translate(194,8)">
+        <circle cx="18" cy="18" r="11" fill="#facc15" stroke="#fef9c3" stroke-width="2"/>
+        <circle cx="18" cy="18" r="15" fill="none" stroke="#fde047" stroke-width="2" stroke-dasharray="3 4"/>
+      </g>
+      <rect x="8" y="8" width="46" height="18" rx="9" fill="#22c55e" stroke="#dcfce7" stroke-width="1.5"/>
+      <text x="31" y="20" text-anchor="middle" font-family="monospace" font-size="9" font-weight="900" fill="#052e16">COPY</text>
+    `;
+    const newArt = m.art.replace('</svg>', `${sunSticker}</svg>`);
+    const newIdx = moments.length;
+    moments.push({
+      vals: () => newVals,
+      types: [...m.types, 'str'],
+      labels: [...m.labels, 'mood'],
+      tip: `<strong>Added to your album as photo #${newIdx + 1}!</strong> Click <code>‹</code> / <code>›</code> to compare with original photo #${origNum}.`,
+      art: newArt,
+    });
+    showPhoto(newIdx, { withFlash: true });
+    if (copyNote) {
+      copyNote.hidden = false;
+      copyNote.textContent = `Saved copy as photo #${newIdx + 1}! Original photo #${origNum} is untouched.`;
+    }
+    setText(spell, 'new_p = photo + ("Sunny",)');
+  });
+
+  el.querySelector('#ep5s-unpack-btn')?.addEventListener('click', () => {
+    unpacked = !unpacked;
+    const m = moments[mIdx];
+    const vs = m.vals();
+    if (unpackOut) setText(unpackOut, unpacked ? m.labels.map((l, i) => `${l}=${vs[i]}`).join(' · ') : `${m.labels.join(', ')} = photo`);
+    setText(spell, `${m.labels.join(', ')} = photo`);
+    if (msg) msg.innerHTML = '<strong>Unpacking!</strong> Pull every item out of the photo into its own clean label in one line.';
+  });
+
+  const commaBtns = [...el.querySelectorAll('[data-s5-comma]')];
+  commaBtns.forEach((b) => b.addEventListener('click', () => {
+    setActive(commaBtns, b);
+    const isTup = b.dataset.s5Comma === 'yes';
+    if (commaVis) {
+      commaVis.classList.toggle('is-frame', isTup);
+      commaVis.textContent = isTup ? '[ 5 ] mini Polaroid (tuple!)' : '5  (loose int!)';
+    }
+    setText(spell, isTup ? 'type((5,))  # tuple!' : 'type((5))   # int!');
+  }));
+
+  /* --- Scene 3: LEFT 1st-Edition Twin Leash | RIGHT Ada & Py Pizza Table (Alias, Shallow & Deep!) --- */
+  const pizzaSvg = el.querySelector('#ep5s-pizza-svg');
+  const leashSvg = el.querySelector('#ep5s-leash-svg');
+  const pizzaMsg = el.querySelector('#ep5s-pizza-msg');
+  const anPanel = el.querySelector('#ep5s-analogy-panel');
+  const anTag = el.querySelector('#ep5s-an-tag');
+  const anVerdict = el.querySelector('#ep5s-an-verdict');
+  const tableStage = el.querySelector('#ep5s-table-stage');
+  const modeBtns = [...el.querySelectorAll('[data-p5-mode]')];
+  let pMode = 'share';
+  let hasBanana = false;
+  let hasInnerBanana = false;
+  let lastAction = 'mode'; // 'mode' | 'drop' | 'inner'
+
+  function pulseSync(node, cls = 'is-pulse') {
+    if (!node) return;
+    node.classList.remove(cls);
+    void node.offsetWidth;
+    node.classList.add(cls);
+  }
+
+  function drawPizza(cx, cy, isSpicy, animCls = '') {
+    const topping = isSpicy
+      ? `<circle cx="${cx - 19}" cy="${cy - 11}" r="6.5" fill="#dc2626" stroke="#fecaca" stroke-width="1.5"/>
+         <circle cx="${cx + 17}" cy="${cy - 7}" r="6.5" fill="#dc2626" stroke="#fecaca" stroke-width="1.5"/>
+         <circle cx="${cx - 4}" cy="${cy + 19}" r="6.5" fill="#dc2626" stroke="#fecaca" stroke-width="1.5"/>
+         <text x="${cx}" y="${cy + 66}" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="800" fill="#fb7185">SPICY!</text>`
+      : `<circle cx="${cx - 18}" cy="${cy - 10}" r="5" fill="#4ade80"/>
+         <circle cx="${cx + 18}" cy="${cy + 8}" r="5" fill="#4ade80"/>
+         <text x="${cx}" y="${cy + 66}" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="#86efac">MILD</text>`;
+    return `
+      <g class="ep5s-svg-item ${animCls}" style="transform-box:fill-box;transform-origin:center;">
+        <circle cx="${cx}" cy="${cy}" r="50" fill="#e2e8f0" stroke="${isSpicy ? '#fb7185' : '#94a3b8'}" stroke-width="3"/>
+        <circle cx="${cx}" cy="${cy}" r="42" fill="#d97706"/>
+        <circle cx="${cx}" cy="${cy}" r="35" fill="#fde047"/>
+        <line x1="${cx - 35}" y1="${cy}" x2="${cx + 35}" y2="${cy}" stroke="#ca8a04" stroke-width="2"/>
+        <line x1="${cx}" y1="${cy - 35}" x2="${cx}" y2="${cy + 35}" stroke="#ca8a04" stroke-width="2"/>
+        ${topping}
+      </g>
     `;
   }
 
-  addBtn?.addEventListener('click', () => {
-    const v = itemIn?.value.trim() || ['Football', 'Hat', 'Camera', 'Book'][items.length % 4];
-    if (items.length < 8) items.push(v);
-    if (itemIn) itemIn.value = '';
-    renderTrain();
-  });
-  itemIn?.addEventListener('keydown', (e) => { if (e.key === 'Enter') addBtn?.click(); });
-  popBtn?.addEventListener('click', () => { items.pop(); renderTrain(); });
-
-  tupleBtn?.addEventListener('click', () => {
-    tupleBtn.classList.remove('is-shake');
-    void tupleBtn.offsetWidth;
-    tupleBtn.classList.add('is-shake');
-    tupleBtn.textContent = '🚫 TypeError: Tuples are locked!';
-    setTimeout(() => { tupleBtn.textContent = '🔒 Tuple Crate: (2026, "Codeville")'; }, 1600);
-  });
-
-  let A = ['Rock', 'Jazz'];
-  let B = A;
-  let isAlias = true;
-
-  function renderLeash() {
-    if (!leashSvg) return;
-    if (isAlias) {
-      leashSvg.innerHTML = `
-        <line x1="95" y1="30" x2="210" y2="82" stroke="#f43f5e" stroke-width="3.5"/>
-        <line x1="325" y1="30" x2="210" y2="82" stroke="#facc15" stroke-width="3.5"/>
-        <rect x="42" y="10" width="106" height="32" rx="16" fill="#be123c"/><text x="95" y="30" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#fff">TAG A</text>
-        <rect x="272" y="10" width="106" height="32" rx="16" fill="#ca8a04"/><text x="325" y="30" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#06101c">TAG B</text>
-        <rect x="118" y="68" width="184" height="40" rx="12" fill="#0f2544" stroke="#38bdf8" stroke-width="2.5"/>
-        <text x="210" y="92" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#e0f2fe">["${esc(A[0])}", "${esc(A[1])}"]</text>
-      `;
-    } else {
-      leashSvg.innerHTML = `
-        <line x1="100" y1="34" x2="100" y2="70" stroke="#f43f5e" stroke-width="3.5"/>
-        <line x1="320" y1="34" x2="320" y2="70" stroke="#22c55e" stroke-width="3.5"/>
-        <rect x="47" y="10" width="106" height="32" rx="16" fill="#be123c"/><text x="100" y="30" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#fff">TAG A</text>
-        <rect x="267" y="10" width="106" height="32" rx="16" fill="#15803d"/><text x="320" y="30" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#fff">TAG B</text>
-        <rect x="18" y="68" width="164" height="40" rx="12" fill="#0f2544" stroke="#f43f5e" stroke-width="2.5"/>
-        <text x="100" y="92" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#fecdd3">["${esc(A[0])}", "${esc(A[1])}"]</text>
-        <rect x="238" y="68" width="164" height="40" rx="12" fill="#092919" stroke="#22c55e" stroke-width="2.5"/>
-        <text x="320" y="92" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#bbf7d0">["${esc(B[0])}", "${esc(B[1])}"]</text>
-      `;
-    }
-    setText(cpOut, isAlias ? `A is B → True! (Both changed: "${B[0]}")` : `A is B → False! (B stayed "${B[0]}")`);
+  function drawDipBowl(cx, cy, hot, label, animCls = '') {
+    return `
+      <g class="ep5s-svg-item ${animCls}" style="transform-box:fill-box;transform-origin:center;">
+        <ellipse cx="${cx}" cy="${cy}" rx="28" ry="11" fill="${hot ? '#dc2626' : '#f8fafc'}" stroke="${hot ? '#fecaca' : '#64748b'}" stroke-width="2.4"/>
+        <path d="M${cx - 26} ${cy} Q${cx} ${cy + 26} ${cx + 26} ${cy}" fill="${hot ? '#991b1b' : '#cbd5e1'}"/>
+        <text x="${cx}" y="${cy + 29}" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="${hot ? '#fca5a5' : '#94a3b8'}">${label}</text>
+      </g>
+    `;
   }
 
-  aliasBtn?.addEventListener('click', () => {
-    A = ['Rock', 'Jazz']; B = A; isAlias = true;
-    aliasBtn.classList.add('is-active'); cloneBtn?.classList.remove('is-active'); renderLeash();
-  });
-  cloneBtn?.addEventListener('click', () => {
-    A = ['Rock', 'Jazz']; B = A.slice(); isAlias = false;
-    cloneBtn.classList.add('is-active'); aliasBtn?.classList.remove('is-active'); renderLeash();
-  });
-  mutBtn?.addEventListener('click', () => {
-    A[0] = A[0] === '🍌' ? 'Rock' : '🍌';
-    renderLeash();
-  });
+  function renderPizza() {
+    if (!pizzaSvg) return;
+    const outerShared = pMode === 'share';
+    const innerShared = pMode !== 'deep';
+    const bHasBanana = outerShared ? hasBanana : false;
+    const bInnerBanana = innerShared ? hasInnerBanana : false;
+    const aWord = hasBanana ? '🍌' : 'Rock';
+    const bWord = bHasBanana ? '🍌' : 'Rock';
+    const inA = hasInnerBanana ? '🍌' : 'Jazz';
+    const inB = bInnerBanana ? '🍌' : 'Jazz';
+    const popCls = lastAction === 'drop' ? 'is-svg-pop' : '';
+    const innerPop = lastAction === 'inner' ? 'is-svg-pop' : '';
+    const pyHit = (lastAction === 'drop' && bHasBanana) || (lastAction === 'inner' && bInnerBanana);
+    const pyAnim = pyHit ? 'is-svg-shake' : (lastAction === 'mode' ? 'is-svg-pop' : '');
 
-  renderTrain();
-  renderLeash();
-}
+    // 1. Sync LEFT 1st-Edition Twin Leash SVG
+    if (anTag) {
+      if (pMode === 'share') { anTag.textContent = 'ALIAS · B = A'; anTag.className = 'ep5s-an-tag mono is-bad'; }
+      else if (pMode === 'copy') { anTag.textContent = 'SHALLOW · B = A[:]'; anTag.className = 'ep5s-an-tag mono is-warn'; }
+      else { anTag.textContent = 'DEEP COPY'; anTag.className = 'ep5s-an-tag mono is-ok'; }
+    }
+    if (leashSvg) {
+      if (pMode === 'share') {
+        leashSvg.innerHTML = `
+          <line x1="95" y1="36" x2="210" y2="78" stroke="#f43f5e" stroke-width="3.5" stroke-dasharray="6 4" class="ep5s-flow-line"/>
+          <line x1="325" y1="36" x2="210" y2="78" stroke="#facc15" stroke-width="3.5" stroke-dasharray="6 4" class="ep5s-flow-line"/>
+          <rect x="42" y="10" width="106" height="32" rx="16" fill="#be123c"/><text x="95" y="30" text-anchor="middle" font-family="monospace" font-size="13" font-weight="800" fill="#fff">TAG A</text>
+          <rect x="272" y="10" width="106" height="32" rx="16" fill="#ca8a04"/><text x="325" y="30" text-anchor="middle" font-family="monospace" font-size="13" font-weight="800" fill="#06101c">TAG B</text>
+          <g class="ep5s-svg-item ${popCls}" style="transform-box:fill-box;transform-origin:center;">
+            <rect x="98" y="72" width="224" height="44" rx="12" fill="${hasBanana ? '#422006' : '#0f2544'}" stroke="${hasBanana ? '#facc15' : '#38bdf8'}" stroke-width="2.5"/>
+            <text x="210" y="99" text-anchor="middle" font-family="monospace" font-size="13" font-weight="800" fill="${hasBanana ? '#fef08a' : '#e0f2fe'}">["${aWord}", ["${inA}"]]</text>
+          </g>
+          <g class="ep5s-svg-item ${innerPop}" style="transform-box:fill-box;transform-origin:center;">
+            <line x1="210" y1="116" x2="210" y2="138" stroke="#facc15" stroke-width="2.5" stroke-dasharray="4 3" class="ep5s-flow-line"/>
+            <rect x="130" y="138" width="160" height="34" rx="10" fill="${hasInnerBanana ? '#422006' : '#1e293b'}" stroke="${hasInnerBanana ? '#facc15' : '#94a3b8'}" stroke-width="2"/>
+            <text x="210" y="159" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="800" fill="${hasInnerBanana ? '#fef08a' : '#e2e8f0'}">Inner [1]: ["${inA}"]</text>
+          </g>
+        `;
+      } else if (pMode === 'copy') {
+        leashSvg.innerHTML = `
+          <line x1="100" y1="36" x2="100" y2="72" stroke="#f43f5e" stroke-width="3.5"/>
+          <line x1="320" y1="36" x2="320" y2="72" stroke="#22c55e" stroke-width="3.5"/>
+          <line x1="120" y1="114" x2="188" y2="138" stroke="#facc15" stroke-width="2.5" stroke-dasharray="5 4" class="ep5s-flow-line"/>
+          <line x1="300" y1="114" x2="232" y2="138" stroke="#facc15" stroke-width="2.5" stroke-dasharray="5 4" class="ep5s-flow-line"/>
+          <rect x="47" y="10" width="106" height="32" rx="16" fill="#be123c"/><text x="100" y="30" text-anchor="middle" font-family="monospace" font-size="13" font-weight="800" fill="#fff">TAG A</text>
+          <rect x="267" y="10" width="106" height="32" rx="16" fill="#15803d"/><text x="320" y="30" text-anchor="middle" font-family="monospace" font-size="13" font-weight="800" fill="#fff">TAG B</text>
+          <g class="ep5s-svg-item ${popCls}" style="transform-box:fill-box;transform-origin:center;">
+            <rect x="18" y="72" width="164" height="42" rx="12" fill="${hasBanana ? '#422006' : '#0f2544'}" stroke="${hasBanana ? '#facc15' : '#f43f5e'}" stroke-width="2.5"/>
+            <text x="100" y="98" text-anchor="middle" font-family="monospace" font-size="12.5" font-weight="800" fill="${hasBanana ? '#fef08a' : '#fecdd3'}">["${aWord}", ref]</text>
+          </g>
+          <rect x="238" y="72" width="164" height="42" rx="12" fill="#092919" stroke="#22c55e" stroke-width="2.5"/>
+          <text x="320" y="98" text-anchor="middle" font-family="monospace" font-size="12.5" font-weight="800" fill="#bbf7d0">["${bWord}", ref]</text>
+          <g class="ep5s-svg-item ${innerPop}" style="transform-box:fill-box;transform-origin:center;">
+            <rect x="118" y="138" width="184" height="34" rx="10" fill="${hasInnerBanana ? '#422006' : '#2c2107'}" stroke="#facc15" stroke-width="2.2"/>
+            <text x="210" y="159" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="#fde047">Shared [1]: ["${inA}"]</text>
+          </g>
+        `;
+      } else {
+        leashSvg.innerHTML = `
+          <line x1="100" y1="36" x2="100" y2="72" stroke="#f43f5e" stroke-width="3.5"/>
+          <line x1="320" y1="36" x2="320" y2="72" stroke="#22c55e" stroke-width="3.5"/>
+          <line x1="100" y1="114" x2="100" y2="138" stroke="#f43f5e" stroke-width="2.5"/>
+          <line x1="320" y1="114" x2="320" y2="138" stroke="#22c55e" stroke-width="2.5"/>
+          <rect x="47" y="10" width="106" height="32" rx="16" fill="#be123c"/><text x="100" y="30" text-anchor="middle" font-family="monospace" font-size="13" font-weight="800" fill="#fff">TAG A</text>
+          <rect x="267" y="10" width="106" height="32" rx="16" fill="#15803d"/><text x="320" y="30" text-anchor="middle" font-family="monospace" font-size="13" font-weight="800" fill="#fff">TAG B</text>
+          <g class="ep5s-svg-item ${popCls}" style="transform-box:fill-box;transform-origin:center;">
+            <rect x="18" y="72" width="164" height="42" rx="12" fill="${hasBanana ? '#422006' : '#0f2544'}" stroke="${hasBanana ? '#facc15' : '#f43f5e'}" stroke-width="2.5"/>
+            <text x="100" y="98" text-anchor="middle" font-family="monospace" font-size="12.5" font-weight="800" fill="${hasBanana ? '#fef08a' : '#fecdd3'}">["${aWord}", refA]</text>
+          </g>
+          <rect x="238" y="72" width="164" height="42" rx="12" fill="#092919" stroke="#22c55e" stroke-width="2.5"/>
+          <text x="320" y="98" text-anchor="middle" font-family="monospace" font-size="12.5" font-weight="800" fill="#bbf7d0">["${bWord}", refB]</text>
+          <g class="ep5s-svg-item ${innerPop}" style="transform-box:fill-box;transform-origin:center;">
+            <rect x="26" y="138" width="148" height="34" rx="10" fill="${hasInnerBanana ? '#422006' : '#1e293b'}" stroke="#f43f5e" stroke-width="2"/>
+            <text x="100" y="159" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="${hasInnerBanana ? '#fef08a' : '#fecdd3'}">A[1]: ["${inA}"]</text>
+          </g>
+          <rect x="246" y="138" width="148" height="34" rx="10" fill="#092919" stroke="#22c55e" stroke-width="2"/>
+          <text x="320" y="159" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="#bbf7d0">B[1]: ["${inB}"]</text>
+        `;
+      }
+    }
+    if (anVerdict) {
+      if (pMode === 'share') { anVerdict.textContent = 'A is B → True · Outer & Inner BOTH shared'; anVerdict.className = 'ep5s-an-verdict mono is-bad'; }
+      else if (pMode === 'copy') { anVerdict.textContent = 'A is B → False · A[1] is B[1] → True!'; anVerdict.className = 'ep5s-an-verdict mono is-warn'; }
+      else { anVerdict.textContent = 'A is B → False · A[1] is B[1] → False'; anVerdict.className = 'ep5s-an-verdict mono is-ok'; }
+    }
 
-/* ==================== EP 06: CAMPFIRE VENN & LOCKER WALL ==================== */
-function initDictsSets(el) {
-  const vennBtns = [...el.querySelectorAll('[data-venn]')];
-  const vnA = el.querySelector('#vn-a');
-  const vnB = el.querySelector('#vn-b');
-  const vnOut = el.querySelector('#vn-out');
-  const dkKey = el.querySelector('#dk-key');
-  const dkBtn = el.querySelector('#dk-find-btn');
-  const lockers = el.querySelector('#dk-lockers');
-  const dkOut = el.querySelector('#dk-out');
+    // 2. Sync RIGHT Animated Ada & Py Pizza Table
+    const characters = `
+      <g transform="translate(86,108)">
+        <g class="ep5s-svg-item ${(lastAction === 'drop' || lastAction === 'inner') ? 'is-svg-pop' : ''}" style="transform-box:fill-box;transform-origin:center;">
+          <circle r="30" fill="#be123c" stroke="#fda4af" stroke-width="3"/>
+          <circle cx="-10" cy="-6" r="3.5" fill="#fff"/><circle cx="10" cy="-6" r="3.5" fill="#fff"/>
+          <path d="M-10 8 Q0 16 10 8" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>
+          <text y="50" text-anchor="middle" font-family="monospace" font-size="13" font-weight="800" fill="#fecdd3">ADA (A)</text>
+        </g>
+      </g>
+      <g transform="translate(594,108)">
+        <g class="ep5s-svg-item ${pyAnim}" style="transform-box:fill-box;transform-origin:center;">
+          <circle r="30" fill="${(bHasBanana || bInnerBanana) ? '#b91c1c' : '#1d4ed8'}" stroke="${(bHasBanana || bInnerBanana) ? '#fca5a5' : '#93c5fd'}" stroke-width="3"/>
+          <circle cx="-10" cy="-6" r="3.5" fill="#fff"/><circle cx="10" cy="-6" r="3.5" fill="#fff"/>
+          <path d="${(bHasBanana || bInnerBanana) ? 'M-10 14 Q0 5 10 14' : 'M-10 8 Q0 16 10 8'}" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>
+          <text y="50" text-anchor="middle" font-family="monospace" font-size="13" font-weight="800" fill="#bfdbfe">PY (B)</text>
+          ${(bHasBanana || bInnerBanana) ? '<text y="-40" text-anchor="middle" font-family="monospace" font-size="11" font-weight="900" fill="#fca5a5">OUCH!</text>' : ''}
+        </g>
+      </g>
+    `;
 
-  const vennData = {
-    union: { a: 'rgba(6,182,212,0.42)', b: 'rgba(34,197,94,0.42)', out: 'Union A | B → {1, 2, 3, 4, 5}' },
-    inter: { a: 'rgba(6,182,212,0.12)', b: 'rgba(34,197,94,0.12)', out: 'Intersection A & B → {3} (shared!)' },
-    diff:  { a: 'rgba(6,182,212,0.52)', b: 'rgba(255,255,255,0.03)', out: 'Difference A − B → {1, 2} (only in A)' },
-    sym:   { a: 'rgba(250,204,21,0.3)', b: 'rgba(250,204,21,0.3)', out: 'SymDiff A ^ B → {1, 2, 4, 5} (not shared)' }
-  };
+    let middle = '';
+    if (pMode === 'share') {
+      middle = `
+        <line x1="120" y1="98" x2="282" y2="98" stroke="#f43f5e" stroke-width="4" stroke-dasharray="7 5" class="ep5s-flow-line"/>
+        <line x1="560" y1="98" x2="398" y2="98" stroke="#facc15" stroke-width="4" stroke-dasharray="7 5" class="ep5s-flow-line"/>
+        ${drawPizza(340, 96, hasBanana, popCls)}
+        ${drawDipBowl(340, 188, hasInnerBanana, hasInnerBanana ? 'SHARED HOT DIP!' : 'Shared dip bowl', innerPop)}
+        <text x="340" y="24" text-anchor="middle" font-family="monospace" font-size="12" font-weight="800" fill="#fda4af">1 SHARED PIZZA + 1 DIP BOWL (B = A)</text>
+      `;
+    } else if (pMode === 'copy') {
+      middle = `
+        <line x1="120" y1="98" x2="180" y2="98" stroke="#f43f5e" stroke-width="4"/>
+        <line x1="560" y1="98" x2="500" y2="98" stroke="#22c55e" stroke-width="4"/>
+        <line x1="252" y1="146" x2="310" y2="178" stroke="#facc15" stroke-width="2.5" stroke-dasharray="5 4" class="ep5s-flow-line"/>
+        <line x1="428" y1="146" x2="370" y2="178" stroke="#facc15" stroke-width="2.5" stroke-dasharray="5 4" class="ep5s-flow-line"/>
+        ${drawPizza(238, 96, hasBanana, popCls)}
+        ${drawPizza(442, 96, false)}
+        ${drawDipBowl(340, 188, hasInnerBanana, hasInnerBanana ? 'STILL SHARED!' : 'Shared dip bowl', innerPop)}
+        <text x="340" y="24" text-anchor="middle" font-family="monospace" font-size="12" font-weight="800" fill="#fde047">2 PIZZAS, 1 SHARED DIP BOWL (A[:])</text>
+      `;
+    } else {
+      middle = `
+        <line x1="120" y1="98" x2="174" y2="98" stroke="#f43f5e" stroke-width="4"/>
+        <line x1="560" y1="98" x2="506" y2="98" stroke="#22c55e" stroke-width="4"/>
+        ${drawPizza(232, 96, hasBanana, popCls)}
+        ${drawPizza(448, 96, false)}
+        ${drawDipBowl(232, 188, hasInnerBanana, hasInnerBanana ? 'Ada HOT!' : 'Ada dip', innerPop)}
+        ${drawDipBowl(448, 188, false, 'Py SAFE!')}
+        <text x="340" y="24" text-anchor="middle" font-family="monospace" font-size="12" font-weight="800" fill="#86efac">2 PIZZAS + 2 DIP BOWLS (deepcopy!)</text>
+      `;
+    }
 
-  vennBtns.forEach((b) => b.addEventListener('click', () => {
-    setActive(vennBtns, b);
-    const d = vennData[b.dataset.venn];
-    vnA?.setAttribute('fill', d.a);
-    vnB?.setAttribute('fill', d.b);
-    setText(vnOut, d.out);
+    pizzaSvg.innerHTML = middle + characters;
+    pulseSync(anPanel, 'is-panel-flash');
+    pulseSync(tableStage, 'is-panel-flash');
+
+    if (pMode === 'share') {
+      setText(pizzaMsg, (hasBanana || hasInnerBanana) ? 'B = A → Both sides changed for Ada AND Py!' : 'Alias (B = A) → Click A[0] or A[1][0] to see both panels sync!');
+      setText(spell, 'B = A  # 1 shared basket');
+      if (msg) msg.innerHTML = '<strong>Alias trap:</strong> <code>B = A</code> ties both tags to ONE list — every edit hits both!';
+    } else if (pMode === 'copy') {
+      setText(pizzaMsg, hasInnerBanana ? 'Outer pizza stayed safe, BUT shared dip bowl / inner A[1] changed BOTH!' : hasBanana ? 'Py’s pizza & B[0] stayed safe! Now try Change A[1][0]!' : 'Shallow (B = A[:]) → Try both buttons to see the difference!');
+      setText(spell, 'B = A[:]  # shallow copy');
+      if (msg) msg.innerHTML = '<strong>Shallow copy:</strong> Copies the outer list (pizza), but inner list (dip bowl) stays shared!';
+    } else {
+      setText(pizzaMsg, (hasBanana || hasInnerBanana) ? 'Deep Copy → 100% safe! Py stays untouched on both pizza & dip!' : 'Deep Copy → Both outer AND inner lists are cloned separately!');
+      setText(spell, 'B = copy.deepcopy(A)');
+      if (msg) msg.innerHTML = '<strong>Deep copy:</strong> Clones every level — Py keeps both a fresh pizza and a fresh dip bowl!';
+    }
+  }
+
+  modeBtns.forEach((b) => b.addEventListener('click', () => {
+    setActive(modeBtns, b);
+    pMode = b.dataset.p5Mode;
+    hasBanana = false;
+    hasInnerBanana = false;
+    lastAction = 'mode';
+    renderPizza();
   }));
-  setText(vnOut, vennData.union.out);
+  el.querySelector('#ep5s-drop-banana')?.addEventListener('click', () => { hasBanana = !hasBanana; lastAction = 'drop'; renderPizza(); });
+  el.querySelector('#ep5s-drop-nested')?.addEventListener('click', () => { hasInnerBanana = !hasInnerBanana; lastAction = 'inner'; renderPizza(); });
+  el.querySelector('#ep5s-pizza-reset')?.addEventListener('click', () => { hasBanana = false; hasInnerBanana = false; lastAction = 'mode'; renderPizza(); });
 
-  const albums = {
-    'Thriller': 1982,
-    'BackInBlack': 1980,
-    'DarkSide': 1973,
-    'Bodyguard': 1992,
-    'Rumours': 1977,
-    'AbbeyRoad': 1969
-  };
-
-  function openLocker() {
-    const k = dkKey?.value.trim() || '';
-    const hit = Object.prototype.hasOwnProperty.call(albums, k);
-    if (lockers) {
-      lockers.innerHTML = Object.entries(albums).map(([name, yr]) => `
-        <div class="locker ${name === k ? 'is-open' : ''}">
-          <span class="locker-k">${esc(name)}</span>
-          <span class="locker-v">${name === k ? '🔓 ' + yr : '🔒'}</span>
-        </div>
-      `).join('');
-    }
-    setText(dkOut, hit
-      ? `Opened locker "${k}" → ${albums[k]}`
-      : `No locker "${k}"! d["${k}"] = 🚨 KeyError · d.get("${k}") = None`);
-  }
-
-  dkBtn?.addEventListener('click', openLocker);
-  dkKey?.addEventListener('keydown', (e) => { if (e.key === 'Enter') openLocker(); });
-  el.querySelectorAll('[data-dk-pre]').forEach((b) => {
-    b.addEventListener('click', () => { if (dkKey) { dkKey.value = b.dataset.dkPre; openLocker(); } });
-  });
-  openLocker();
+  goStep(0);
 }
 
-/* ==================== EP 07: VELVET ROPE BOUNCER ==================== */
-function initConditions(el) {
-  const ageSlider = el.querySelector('#c7-age');
-  const ageVal = el.querySelector('#c7-age-v');
-  const vipBtn = el.querySelector('#c7-vip-btn');
-  const guest = el.querySelector('#c7-guest');
-  const bubble = el.querySelector('#c7-bubble');
-  const spot = el.querySelector('#c7-spot');
-  const rope = el.querySelector('#c7-rope');
-  const res = el.querySelector('#c7-res');
-  const why = el.querySelector('#c7-why');
-  if (!ageSlider || !res) return;
+/* ==================== EP 06: STATION CLOAKROOM & VIP CAMPFIRE ==================== */
+function initDictsSets(el, router) {
+  const tabs = [...el.querySelectorAll('[data-ep6-step]')];
+  const panels = [...el.querySelectorAll('[data-ep6-panel]')];
+  const msg = el.querySelector('#ep6-story-msg');
+  const spell = el.querySelector('#ep6-spell');
+  if (!tabs.length || !panels.length) return;
 
-  let vip = false;
-  function render() {
-    const age = parseInt(ageSlider.value, 10);
-    setText(ageVal, String(age));
-    if (vipBtn) {
-      vipBtn.classList.toggle('is-active', vip);
-      vipBtn.textContent = `🎟 VIP Pass: ${vip ? 'True' : 'False'}`;
+  el.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => router?.goTo(parseInt(b.dataset.goto, 10))));
+
+  function goStep(idx) {
+    tabs.forEach((t, i) => t.classList.toggle('is-active', i === idx));
+    panels.forEach((p, i) => p.classList.toggle('is-active', i === idx));
+    if (idx === 0) renderWall();
+    else renderCamp();
+  }
+  tabs.forEach((t) => t.addEventListener('click', () => goStep(parseInt(t.dataset.ep6Step, 10))));
+
+  /* --- Scene 1: Phone Contacts (Dictionaries) --- */
+  const wallEl = el.querySelector('#ep6-wall');
+  const keyIn = el.querySelector('#ep6-key-in');
+  const dictOut = el.querySelector('#ep6-dict-out');
+  const callPill = el.querySelector('#ep6-call-pill');
+  const viewBtns = [...el.querySelectorAll('[data-ep6-view]')];
+  const avatars = { Mom: '👩', Dad: '👨', Ada: '👩‍💻', Py: '🤖', Leo: '👦', Maya: '👧', Coach: '🧑‍🏫' };
+  const contacts = {
+    Mom: '98765-11220',
+    Dad: '98765-44551',
+    Ada: '98100-22334',
+    Py: '99001-00314',
+    Leo: '97555-88112',
+    Maya: '96444-77229',
+  };
+  let activeKey = 'Mom';
+  let viewMode = 'all';
+  let alarm = false;
+
+  function renderWall(noteText, spellText, tipHtml) {
+    if (!wallEl) return;
+    wallEl.classList.toggle('is-alarm', alarm);
+    if (callPill) {
+      if (alarm) { callPill.textContent = 'KEYERROR!'; callPill.className = 'ep6-call-pill mono is-err'; }
+      else if (activeKey && contacts[activeKey]) { callPill.textContent = `CALLING ${activeKey.toUpperCase()}`; callPill.className = 'ep6-call-pill mono is-on'; }
+      else { callPill.textContent = 'NOT SAVED'; callPill.className = 'ep6-call-pill mono'; }
     }
-    setText(bubble, vip ? `Age ${age} + VIP` : `Age: ${age}`);
+    wallEl.innerHTML = Object.entries(contacts).map(([k, v]) => {
+      const isOpen = k === activeKey;
+      const hiKey = viewMode === 'keys' || viewMode === 'items';
+      const hiVal = viewMode === 'values' || viewMode === 'items';
+      return `
+        <button type="button" class="ep6-contact ${isOpen ? 'is-open' : ''}" data-lk="${esc(k)}">
+          <span class="ep6-av" aria-hidden="true">${avatars[k] || '🙂'}</span>
+          <span class="ep6-c-meta">
+            <strong class="ep6-c-name ${hiKey ? 'is-hi-key' : ''}">${esc(k)}</strong>
+            <span class="ep6-c-num mono ${hiVal ? 'is-hi-val' : ''}">${esc(v)}</span>
+          </span>
+          <span class="ep6-c-call mono">${isOpen ? '📞' : '›'}</span>
+        </button>`;
+    }).join('');
 
-    if (age > 18 || vip) {
-      guest?.setAttribute('style', 'transform: translateX(120px);');
-      rope?.classList.add('is-open');
-      if (spot) spot.style.background = '#22c55e';
-      setText(res, 'COME RIGHT IN!');
-      res.style.color = '#4ade80';
-      setText(why, vip && age <= 18 ? 'vip_pass is True → Door opens!' : `age (${age}) > 18 → True!`);
-    } else if (age === 18) {
-      guest?.setAttribute('style', 'transform: translateX(55px);');
-      rope?.classList.remove('is-open');
-      if (spot) spot.style.background = '#facc15';
-      setText(res, 'SIDE STAGE: PINK FLOYD');
-      res.style.color = '#fde047';
-      setText(why, 'elif age == 18 → True!');
+    wallEl.querySelectorAll('[data-lk]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeKey = btn.dataset.lk;
+        alarm = false;
+        if (keyIn) keyIn.value = activeKey;
+        renderWall(`contacts["${activeKey}"] → "${contacts[activeKey]}"`, `contacts["${activeKey}"]`, `<strong>Instant call!</strong> Just tap the name <code>"${esc(activeKey)}"</code> → Python hands you <code>${contacts[activeKey]}</code>.`);
+      });
+    });
+
+    if (noteText) setText(dictOut, noteText);
+    else setText(dictOut, activeKey && contacts[activeKey] ? `Calling "${activeKey}" → ${contacts[activeKey]}` : 'Tap any contact or search a name!');
+    if (spellText) setText(spell, spellText);
+    else setText(spell, 'contacts.get("Ghost", "Not Saved")');
+    if (tipHtml && msg) msg.innerHTML = tipHtml;
+    else if (msg) msg.innerHTML = '<strong>Dictionaries work like phone contacts!</strong> Try calling <code>"Ghost"</code> with <code>d[name]</code> vs <code>d.get(name)</code>.';
+  }
+
+  function lookup(safe) {
+    const k = keyIn?.value.trim() || '';
+    const has = Object.prototype.hasOwnProperty.call(contacts, k);
+    if (has) {
+      activeKey = k;
+      alarm = false;
+      renderWall(
+        safe ? `contacts.get("${k}") → "${contacts[k]}"` : `contacts["${k}"] → "${contacts[k]}"`,
+        safe ? `contacts.get("${k}")` : `contacts["${k}"]`,
+        `<strong>Found in contacts!</strong> Dialing <code>"${esc(k)}"</code> at <code>${contacts[k]}</code>.`,
+      );
+    } else if (safe) {
+      activeKey = '';
+      alarm = false;
+      renderWall(
+        `contacts.get("${k}", "Not Saved") → "Not Saved"`,
+        `contacts.get("${k}", "Not Saved")`,
+        `<strong>Safe lookup!</strong> <code>.get()</code> calmly says <code>"Not Saved"</code> instead of crashing the app!`,
+      );
     } else {
-      guest?.setAttribute('style', 'transform: translateX(0px);');
-      rope?.classList.remove('is-open');
-      if (spot) spot.style.background = '#ef4444';
-      setText(res, 'WAIT OUTSIDE');
-      res.style.color = '#fca5a5';
-      setText(why, `else: age (${age}) < 18 and no VIP`);
+      activeKey = '';
+      alarm = true;
+      renderWall(
+        `KeyError: "${k}" — NOT in contacts! App crashed!`,
+        `contacts["${k}"]  # KeyError!`,
+        `<strong>Call Failed — KeyError!</strong> <code>"${esc(k)}"</code> isn't saved. Use <code>.get()</code> to avoid crashing!`,
+      );
+      if (wallEl) { wallEl.classList.remove('is-shake'); void wallEl.offsetWidth; wallEl.classList.add('is-shake'); }
     }
   }
 
-  ageSlider.addEventListener('input', render);
-  vipBtn?.addEventListener('click', () => { vip = !vip; render(); });
-  render();
+  el.querySelector('#ep6-open-raw')?.addEventListener('click', () => lookup(false));
+  el.querySelector('#ep6-open-get')?.addEventListener('click', () => lookup(true));
+  keyIn?.addEventListener('keydown', (e) => { if (e.key === 'Enter') lookup(true); });
+  el.querySelectorAll('[data-ep6-pick]').forEach((b) => b.addEventListener('click', () => {
+    if (keyIn) keyIn.value = b.dataset.ep6Pick;
+    lookup(b.dataset.ep6Pick !== 'Ghost');
+  }));
+
+  el.querySelector('#ep6-add-btn')?.addEventListener('click', () => {
+    contacts.Coach = '99887-33445';
+    activeKey = 'Coach';
+    alarm = false;
+    if (keyIn) keyIn.value = 'Coach';
+    renderWall('contacts["Coach"] = "99887-33445"  (saved!)', 'contacts["Coach"] = "99887-33445"', '<strong>New contact saved!</strong> Assigning a new name key adds it right to your phonebook.');
+  });
+  el.querySelector('#ep6-pop-btn')?.addEventListener('click', () => {
+    const k = keyIn?.value.trim() || activeKey;
+    if (Object.prototype.hasOwnProperty.call(contacts, k) && Object.keys(contacts).length > 1) {
+      const gone = contacts[k];
+      delete contacts[k];
+      activeKey = Object.keys(contacts)[0];
+      if (keyIn) keyIn.value = activeKey;
+      alarm = false;
+      renderWall(`contacts.pop("${k}") → "${gone}" (deleted)`, `contacts.pop("${k}")`, `<strong>Deleted "${esc(k)}"</strong> from your phonebook (returned <code>${gone}</code>).`);
+    } else {
+      renderWall(`Cannot delete "${k}" (not saved or last contact).`, '# nothing deleted');
+    }
+  });
+
+  viewBtns.forEach((b) => b.addEventListener('click', () => {
+    setActive(viewBtns, b);
+    viewMode = b.dataset.ep6View;
+    const labelMap = {
+      all: ['Showing all contacts.', 'contacts'],
+      keys: [`Names (.keys): [${Object.keys(contacts).map((x) => `"${x}"`).join(', ')}]`, 'contacts.keys()'],
+      values: [`Numbers (.values): ${Object.keys(contacts).length} saved numbers`, 'contacts.values()'],
+      items: [`Pairs (.items): ${Object.keys(contacts).length} (name, number) pairs`, 'contacts.items()'],
+    };
+    const [nt, sp] = labelMap[viewMode];
+    renderWall(nt, sp);
+  }));
+
+  /* --- Scene 2: VIP Campfire Club (Sets) --- */
+  const campSvg = el.querySelector('#ep6-camp-svg');
+  const setOut = el.querySelector('#ep6-set-out');
+  const bounceToast = el.querySelector('#ep6-bounce-toast');
+  const opBtns = [...el.querySelectorAll('[data-ep6-op]')];
+  let setOp = 'union';
+  let bounceTimer = null;
+  addCleanup(() => clearTimeout(bounceTimer));
+
+  function camperBadge(x, y, face, name, active, color) {
+    return `
+      <g class="ep6-camper ${active ? 'is-on' : 'is-off'}" transform="translate(${x},${y})">
+        <circle r="21" fill="${active ? 'rgba(15,23,42,0.92)' : 'rgba(15,23,42,0.45)'}" stroke="${active ? color : '#475569'}" stroke-width="${active ? 3 : 1.5}"/>
+        <text y="8" text-anchor="middle" font-size="23">${face}</text>
+        <text y="33" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="800" fill="${active ? '#e2e8f0' : '#64748b'}">${name}</text>
+      </g>`;
+  }
+
+  function flameIcon(x, y) {
+    return `
+      <g transform="translate(${x},${y})">
+        <g class="ep6-flame" style="transform-box:fill-box;transform-origin:bottom center;">
+          <path d="M0 -18 C10 -6 12 8 0 14 C-12 8 -10 -6 0 -18 Z" fill="#f97316"/>
+          <path d="M0 -9 C5 -2 6 6 0 10 C-6 6 -5 -2 0 -9 Z" fill="#fef08a"/>
+        </g>
+      </g>`;
+  }
+
+  function renderCamp() {
+    if (!campSvg) return;
+    const inAOnly = setOp === 'union' || setOp === 'diff' || setOp === 'sym';
+    const inBoth = setOp === 'union' || setOp === 'inter';
+    const inBOnly = setOp === 'union' || setOp === 'sym';
+
+    campSvg.innerHTML = `
+      <circle cx="255" cy="122" r="100" fill="${inAOnly || inBoth ? 'rgba(6,182,212,0.18)' : 'rgba(15,23,42,0.4)'}" stroke="#22d3ee" stroke-width="${inAOnly ? 3 : 1.5}" stroke-dasharray="${inAOnly ? '0' : '6 5'}"/>
+      <circle cx="425" cy="122" r="100" fill="${inBOnly || inBoth ? 'rgba(34,197,94,0.18)' : 'rgba(15,23,42,0.4)'}" stroke="#4ade80" stroke-width="${inBOnly ? 3 : 1.5}" stroke-dasharray="${inBOnly ? '0' : '6 5'}"/>
+      ${flameIcon(202, 42)}
+      ${flameIcon(478, 42)}
+      <text x="202" y="70" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="800" fill="#67e8f9">CAMP A</text>
+      <text x="478" y="70" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="800" fill="#86efac">CAMP B</text>
+      ${camperBadge(214, 108, '👩', 'Ada', inAOnly, '#22d3ee')}
+      ${camperBadge(214, 170, '🧑', 'Sam', inAOnly, '#22d3ee')}
+      ${camperBadge(340, 128, '🤖', 'Py', inBoth, '#facc15')}
+      ${camperBadge(466, 108, '👦', 'Leo', inBOnly, '#4ade80')}
+      ${camperBadge(466, 170, '👧', 'Maya', inBOnly, '#4ade80')}
+    `;
+
+    const meta = {
+      union: ['A | B → {"Ada", "Sam", "Py", "Leo", "Maya"}  (5 unique!)', 'A | B  # union', '<strong>Union (<code>|</code>):</strong> Combine both campfires — notice <code>"Py"</code> appears only ONCE!'],
+      inter: ['A & B → {"Py"}  (only the camper in BOTH!)', 'A & B  # intersection', '<strong>Intersection (<code>&amp;</code>):</strong> Who belongs to <em>both</em> Camp A and Camp B? Just <code>"Py"</code>!'],
+      diff:  ['A − B → {"Ada", "Sam"}  (only in Camp A)', 'A - B  # difference', '<strong>Difference (<code>−</code>):</strong> Camp A guests who are NOT in Camp B.'],
+      sym:   ['A ^ B → {"Ada", "Sam", "Leo", "Maya"}  (no overlap)', 'A ^ B  # symmetric diff', '<strong>Symmetric Difference (<code>^</code>):</strong> Everyone except the shared overlap!'],
+    }[setOp];
+
+    setText(setOut, meta[0]);
+    setText(spell, meta[1]);
+    if (msg) msg.innerHTML = meta[2];
+  }
+
+  opBtns.forEach((b) => b.addEventListener('click', () => {
+    setActive(opBtns, b);
+    setOp = b.dataset.ep6Op;
+    renderCamp();
+  }));
+
+  el.querySelector('#ep6-dup-btn')?.addEventListener('click', () => {
+    if (bounceToast) {
+      bounceToast.hidden = false;
+      bounceToast.classList.remove('is-pop');
+      void bounceToast.offsetWidth;
+      bounceToast.classList.add('is-pop');
+      clearTimeout(bounceTimer);
+      bounceTimer = setTimeout(() => { bounceToast.hidden = true; }, 1900);
+    }
+    setText(setOut, 'A.add("Py")  →  still {"Ada", "Sam", "Py"}  (len = 3)');
+    setText(spell, 'A.add("Py")  # ignored!');
+    if (msg) msg.innerHTML = '<strong>Duplicate bounced!</strong> Sets silently ignore duplicates — every guest is unique.';
+  });
+
+  el.querySelector('#ep6-clean-btn')?.addEventListener('click', () => {
+    setText(setOut, 'set([1, 2, 2, 3, 3, 3])  →  {1, 2, 3}  (duplicates wiped!)');
+    setText(spell, 'set([1, 2, 2, 3, 3, 3])');
+    if (msg) msg.innerHTML = '<strong>#1 real-world set trick!</strong> Wrap any messy list in <code>set(...)</code> to remove duplicates instantly.';
+  });
+
+  goStep(0);
+}
+
+/* ==================== EP 07: THEME PARK RIDE GATE & BOOLEAN SWITCHES ==================== */
+function initConditions(el, router) {
+  const tabs = [...el.querySelectorAll('[data-ep7-step]')];
+  const panels = [...el.querySelectorAll('[data-ep7-panel]')];
+  const msg = el.querySelector('#ep7-story-msg');
+  const spell = el.querySelector('#ep7-spell');
+  if (!tabs.length || !panels.length) return;
+
+  el.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => router?.goTo(parseInt(b.dataset.goto, 10))));
+
+  function goStep(idx) {
+    tabs.forEach((t, i) => t.classList.toggle('is-active', i === idx));
+    panels.forEach((p, i) => p.classList.toggle('is-active', i === idx));
+    if (idx === 0) renderGate();
+    else if (idx === 1) renderFlow();
+    else if (idx === 2) renderMatch();
+    else renderBulbs();
+  }
+  tabs.forEach((t) => t.addEventListener('click', () => goStep(parseInt(t.dataset.ep7Step, 10))));
+
+  /* --- Scene 1: Amusement Park 3-Gate Checker (if / elif / else) --- */
+  const hIn = el.querySelector('#ep7-h-in');
+  const hLed = el.querySelector('#ep7-h-led');
+  const hSlot = el.querySelector('#ep7-h-slot');
+  const hFill = el.querySelector('#ep7-h-fill');
+  const hKnob = el.querySelector('#ep7-h-knob');
+  const passBtn = el.querySelector('#ep7-pass-btn');
+  const traceEl = el.querySelector('#ep7-trace');
+  const statusPill = el.querySelector('#ep7-status-pill');
+  const verdictEl = el.querySelector('#ep7-verdict');
+  const parkSvg = el.querySelector('#ep7-park-svg');
+  let fastPass = false;
+
+  function wireHLever(slotEl, inputEl, min, max, onChange) {
+    if (!slotEl || !inputEl) return;
+    let dragging = false;
+    const setFromX = (clientX) => {
+      const r = slotEl.getBoundingClientRect();
+      const t = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+      inputEl.value = String(Math.round(min + t * (max - min)));
+      onChange();
+    };
+    const onMove = (ev) => { if (dragging) setFromX(ev.clientX); };
+    const onUp = () => {
+      if (!dragging) return;
+      dragging = false;
+      slotEl.classList.remove('is-dragging');
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+    slotEl.addEventListener('pointerdown', (ev) => {
+      ev.preventDefault();
+      dragging = true;
+      slotEl.classList.add('is-dragging');
+      slotEl.focus({ preventScroll: true });
+      setFromX(ev.clientX);
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    });
+    slotEl.addEventListener('keydown', (ev) => {
+      const cur = parseInt(inputEl.value, 10);
+      const jump = ev.shiftKey ? 10 : 2;
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowUp') { ev.preventDefault(); inputEl.value = String(Math.min(max, cur + jump)); onChange(); }
+      else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown') { ev.preventDefault(); inputEl.value = String(Math.max(min, cur - jump)); onChange(); }
+    });
+    addCleanup(onUp);
+  }
+
+  function renderGate() {
+    if (!hIn || !traceEl || !parkSvg) return;
+    const h = parseInt(hIn.value, 10);
+    const pct = Math.max(0, Math.min(100, ((h - 80) / 100) * 100));
+    if (hFill) hFill.style.width = `${pct}%`;
+    if (hKnob) hKnob.style.left = `${pct}%`;
+    hSlot?.setAttribute('aria-valuenow', String(h));
+    setText(hLed, `${h} cm`);
+    if (passBtn) {
+      passBtn.textContent = `🎟 Fast Pass: ${fastPass ? 'ON' : 'OFF'}`;
+      passBtn.className = `ep5s-big-btn ${fastPass ? 'ep5s-amber' : 'ep5s-ghost'}`;
+    }
+
+    const r1 = h >= 140 || fastPass;
+    const r2 = !r1 && h >= 110;
+    const lane = r1 ? 0 : (r2 ? 1 : 2);
+    const laneMeta = [
+      { name: 'COASTER', color: '#4ade80', badge: 'MATCH: ROLLER COASTER', spellTxt: fastPass && h < 140 ? 'fast_pass == True  # wins!' : `height (${h}) >= 140  # True!` },
+      { name: 'BUMPER CARS', color: '#facc15', badge: 'MATCH: BUMPER CARS', spellTxt: `elif height (${h}) >= 110  # True!` },
+      { name: 'CAROUSEL', color: '#38bdf8', badge: 'MATCH: CAROUSEL', spellTxt: 'else:  # fallback gate!' },
+    ][lane];
+
+    if (statusPill) {
+      statusPill.textContent = laneMeta.badge;
+      statusPill.style.color = laneMeta.color;
+      statusPill.style.borderColor = laneMeta.color;
+    }
+    setText(verdictEl, `height = ${h} cm  ·  fast_pass = ${fastPass ? 'True' : 'False'}`);
+
+    const row = (cond, body, state, tag) => `
+      <div class="ep7-trow is-${state}">
+        <div class="ep7-tline"><span>${cond}</span><em class="ep7-tag">${tag}</em></div>
+        <div class="ep7-tbody">→ ${body}</div>
+      </div>`;
+
+    traceEl.innerHTML = [
+      row('if height >= 140 or fast_pass:', '🎢 Big Roller Coaster', r1 ? 'win' : 'no', r1 ? 'TRUE ✓' : 'FALSE'),
+      row('elif height >= 110:', '🚗 Family Bumper Cars', lane === 1 ? 'win' : (lane === 0 ? 'skip' : 'no'), lane === 1 ? 'TRUE ✓' : (lane === 0 ? 'SKIPPED' : 'FALSE')),
+      row('else:', '🎠 Kiddie Carousel', lane === 2 ? 'win' : 'skip', lane === 2 ? 'OPEN ✓' : 'SKIPPED'),
+    ].join('');
+
+    const riderY = [66, 134, 202][lane];
+    const riderFace = h >= 140 ? '😎' : (h >= 110 ? '😄' : '🧒');
+
+    const laneSvg = (i, y, title, rule, color, open) => `
+      <g>
+        <rect x="24" y="${y - 24}" width="512" height="48" rx="12" fill="${open ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.55)'}" stroke="${open ? color : 'rgba(148,163,184,0.22)'}" stroke-width="${open ? 2.5 : 1.5}"/>
+        <rect x="330" y="${y - 20}" width="198" height="40" rx="9" fill="${open ? 'rgba(6,24,18,0.88)' : '#0b1220'}"/>
+        <text x="348" y="${y - 2}" font-family="monospace" font-size="11.5" font-weight="900" fill="${open ? color : '#64748b'}">${title}</text>
+        <text x="348" y="${y + 13}" font-family="monospace" font-size="9.5" fill="#94a3b8">${rule}</text>
+        <line x1="322" y1="${y - 16}" x2="${open ? 322 : 322}" y2="${open ? y - 16 : y + 16}" stroke="${open ? color : '#fb7185'}" stroke-width="4" stroke-linecap="round"/>
+        ${open
+          ? `<line x1="322" y1="${y - 16}" x2="346" y2="${y - 22}" stroke="${color}" stroke-width="4" stroke-linecap="round"/>
+             <circle cx="510" cy="${y}" r="8" fill="${color}"/>`
+          : `<line x1="322" y1="${y - 16}" x2="322" y2="${y + 16}" stroke="#fb7185" stroke-width="4" stroke-linecap="round"/>
+             <circle cx="510" cy="${y}" r="7" fill="#334155"/>`}
+        <text x="48" y="${y + 4}" font-family="monospace" font-size="10.5" font-weight="800" fill="${open ? '#e2e8f0' : '#475569'}">${i === 0 ? 'IF' : (i === 1 ? 'ELIF' : 'ELSE')}</text>
+      </g>`;
+
+    parkSvg.innerHTML = `
+      <text x="280" y="20" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="#94a3b8">HEIGHT CHECK ENTRANCE · TOP-TO-BOTTOM</text>
+      ${laneSvg(0, 66, '🎢 ROLLER COASTER', 'height >= 140 or fast_pass', '#4ade80', lane === 0)}
+      ${laneSvg(1, 134, '🚗 BUMPER CARS', 'height >= 110', '#facc15', lane === 1)}
+      ${laneSvg(2, 202, '🎠 CAROUSEL', 'everyone else!', '#38bdf8', lane === 2)}
+      <g class="ep7-rider" style="transform: translate(262px, ${riderY}px);">
+        <circle r="18" fill="#0f172a" stroke="${laneMeta.color}" stroke-width="3"/>
+        <text y="7" text-anchor="middle" font-size="20">${riderFace}</text>
+        ${fastPass ? '<text x="18" y="-12" font-size="13">🎟</text>' : ''}
+      </g>
+    `;
+
+    setText(spell, laneMeta.spellTxt);
+    if (msg) {
+      msg.innerHTML = fastPass && h < 140
+        ? '<strong><code>or</code> shortcut!</strong> Even under 140 cm, <code>fast_pass = True</code> opens Gate 1 immediately!'
+        : `<strong>${laneMeta.name} opens!</strong> Python checked top-to-bottom and stopped at the first <code>True</code> gate.`;
+    }
+  }
+
+  wireHLever(hSlot, hIn, 80, 180, renderGate);
+  passBtn?.addEventListener('click', () => { fastPass = !fastPass; renderGate(); });
+  el.querySelectorAll('[data-ep7-pre]').forEach((b) => b.addEventListener('click', () => {
+    if (hIn) hIn.value = b.dataset.ep7Pre;
+    renderGate();
+  }));
+
+  /* --- Scene 2: Live if-elif-else Exam Grade Flowchart --- */
+  const sIn = el.querySelector('#ep7-s-in');
+  const sLed = el.querySelector('#ep7-s-led');
+  const sSlot = el.querySelector('#ep7-s-slot');
+  const sFill = el.querySelector('#ep7-s-fill');
+  const sKnob = el.querySelector('#ep7-s-knob');
+  const flowSvg = el.querySelector('#ep7-flow-svg');
+
+  function renderFlow() {
+    if (!sIn || !flowSvg) return;
+    const sc = parseInt(sIn.value, 10);
+    if (sFill) sFill.style.width = `${sc}%`;
+    if (sKnob) sKnob.style.left = `${sc}%`;
+    sSlot?.setAttribute('aria-valuenow', String(sc));
+    setText(sLed, `${sc}%`);
+
+    const gA = sc >= 90;
+    const gB = !gA && sc >= 75;
+    const gC = !gA && !gB && sc >= 50;
+    const gF = !gA && !gB && !gC;
+
+    const stroke = (on, col = '#4ade80') => (on ? col : '#334155');
+    const diamond = (cx, cy, label, hit, reached) => {
+      const col = hit ? '#4ade80' : (reached ? '#fb7185' : '#334155');
+      return `
+        <g>
+          <polygon points="${cx},${cy - 34} ${cx + 68},${cy} ${cx},${cy + 34} ${cx - 68},${cy}" fill="${hit ? 'rgba(6,78,59,0.75)' : (reached ? 'rgba(76,5,25,0.45)' : '#0f172a')}" stroke="${col}" stroke-width="${hit || reached ? 2.8 : 1.5}"/>
+          <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="800" fill="${reached ? '#f8fafc' : '#475569'}">${label}</text>
+        </g>`;
+    };
+    const outBox = (cx, cy, title, sub, active, col) => `
+      <g>
+        <rect x="${cx - 56}" y="${cy - 26}" width="112" height="52" rx="12" fill="${active ? 'rgba(15,23,42,0.95)' : '#0b1220'}" stroke="${active ? col : '#334155'}" stroke-width="${active ? 3 : 1.5}"/>
+        <text x="${cx}" y="${cy - 2}" text-anchor="middle" font-family="monospace" font-size="13" font-weight="900" fill="${active ? col : '#475569'}">${title}</text>
+        <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-family="monospace" font-size="9.5" fill="${active ? '#e2e8f0' : '#334155'}">${sub}</text>
+      </g>`;
+
+    flowSvg.innerHTML = `
+      <defs>
+        <marker id="fArrG" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#4ade80"/></marker>
+        <marker id="fArrR" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#fb7185"/></marker>
+        <marker id="fArrD" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#334155"/></marker>
+      </defs>
+      <!-- START Pill -->
+      <rect x="16" y="64" width="90" height="44" rx="22" fill="#0e7490" stroke="#67e8f9" stroke-width="2.5"/>
+      <text x="61" y="90" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="900" fill="#ecfeff">START</text>
+      <text x="61" y="128" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="800" fill="#fde047">score = ${sc}</text>
+
+      <!-- START -> D1 -->
+      <line x1="106" y1="86" x2="148" y2="86" stroke="#38bdf8" stroke-width="3" marker-end="url(#fArrG)"/>
+
+      <!-- D1 -> D2 (NO) -->
+      <line x1="292" y1="86" x2="334" y2="86" stroke="${!gA ? '#fb7185' : '#334155'}" stroke-width="3" marker-end="${!gA ? 'url(#fArrR)' : 'url(#fArrD)'}"/>
+      <text x="313" y="78" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="${!gA ? '#fda4af' : '#475569'}">NO</text>
+
+      <!-- D2 -> D3 (NO) -->
+      <line x1="478" y1="86" x2="520" y2="86" stroke="${(!gA && !gB) ? '#fb7185' : '#334155'}" stroke-width="3" marker-end="${(!gA && !gB) ? 'url(#fArrR)' : 'url(#fArrD)'}"/>
+      <text x="499" y="78" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="${(!gA && !gB) ? '#fda4af' : '#475569'}">NO</text>
+
+      <!-- YES arrows straight down -->
+      <line x1="224" y1="120" x2="224" y2="180" stroke="${stroke(gA, '#4ade80')}" stroke-width="3" marker-end="${gA ? 'url(#fArrG)' : 'url(#fArrD)'}"/>
+      <text x="206" y="155" font-family="monospace" font-size="9.5" font-weight="800" fill="${gA ? '#4ade80' : '#475569'}">YES</text>
+
+      <line x1="410" y1="120" x2="410" y2="180" stroke="${stroke(gB, '#38bdf8')}" stroke-width="3" marker-end="${gB ? 'url(#fArrG)' : 'url(#fArrD)'}"/>
+      <text x="392" y="155" font-family="monospace" font-size="9.5" font-weight="800" fill="${gB ? '#38bdf8' : '#475569'}">YES</text>
+
+      <line x1="596" y1="120" x2="596" y2="180" stroke="${stroke(gC, '#facc15')}" stroke-width="3" marker-end="${gC ? 'url(#fArrG)' : 'url(#fArrD)'}"/>
+      <text x="578" y="155" font-family="monospace" font-size="9.5" font-weight="800" fill="${gC ? '#facc15' : '#475569'}">YES</text>
+
+      <!-- D3 NO -> Retry -->
+      <line x1="664" y1="86" x2="760" y2="86" stroke="${gF ? '#fb7185' : '#334155'}" stroke-width="3"/>
+      <line x1="760" y1="86" x2="760" y2="180" stroke="${gF ? '#fb7185' : '#334155'}" stroke-width="3" marker-end="${gF ? 'url(#fArrR)' : 'url(#fArrD)'}"/>
+      <text x="712" y="76" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="${gF ? '#fda4af' : '#475569'}">NO</text>
+
+      <!-- Diamonds -->
+      ${diamond(224, 86, 'score >= 90?', gA, true)}
+      ${diamond(410, 86, 'score >= 75?', gB, !gA)}
+      ${diamond(596, 86, 'score >= 50?', gC, !gA && !gB)}
+
+      <!-- Result Boxes -->
+      ${outBox(224, 214, 'GRADE A', 'if branch', gA, '#4ade80')}
+      ${outBox(410, 214, 'GRADE B', 'elif branch', gB, '#38bdf8')}
+      ${outBox(596, 214, 'GRADE C', 'elif branch', gC, '#facc15')}
+      ${outBox(760, 214, 'RETRY', 'else branch', gF, '#fb7185')}
+    `;
+
+    const label = gA ? 'GRADE A (if)' : (gB ? 'GRADE B (elif)' : (gC ? 'GRADE C (elif)' : 'RETRY (else)'));
+    setText(spell, `score = ${sc}  # → ${label}`);
+    if (msg) msg.innerHTML = `<strong>Flowchart trace for ${sc}%:</strong> Follow the bright arrows — diamonds decide <strong>YES ↓</strong> or <strong>NO →</strong>!`;
+  }
+
+  wireHLever(sSlot, sIn, 0, 100, renderFlow);
+  el.querySelectorAll('[data-ep7-sc]').forEach((b) => b.addEventListener('click', () => {
+    if (sIn) sIn.value = b.dataset.ep7Sc;
+    renderFlow();
+  }));
+
+  /* --- Scene 3: match-case Traffic Light (Python 3.10+) --- */
+  const sigSvg = el.querySelector('#ep7-signal-svg');
+  const sigAction = el.querySelector('#ep7-sig-action');
+  const matchPill = el.querySelector('#ep7-match-pill');
+  const matchLines = el.querySelector('#ep7-match-lines');
+  let sigColor = 'red';
+
+  function renderMatch() {
+    if (!sigSvg || !matchLines) return;
+    const isOther = sigColor === 'blue';
+    const actMap = {
+      red: ['STOP! Wait behind the line', '#fb7185', 'case "red":'],
+      yellow: ['SLOW DOWN! Prepare to stop', '#facc15', 'case "yellow":'],
+      green: ['GO! Road is clear', '#4ade80', 'case "green":'],
+      blue: ['UNKNOWN LIGHT → Flash warning!', '#38bdf8', 'case _:'],
+    }[sigColor];
+
+    const bulb = (cy, fillOn, on) => `
+      ${on ? `<circle cx="110" cy="${cy}" r="36" fill="${fillOn}" opacity="0.28"/>` : ''}
+      <circle cx="110" cy="${cy}" r="24" fill="${on ? fillOn : '#1e293b'}" stroke="${on ? '#f8fafc' : '#334155'}" stroke-width="3"/>`;
+
+    sigSvg.innerHTML = `
+      <rect x="98" y="218" width="24" height="36" fill="#334155"/>
+      <rect x="64" y="18" width="92" height="206" rx="22" fill="#0f172a" stroke="#64748b" stroke-width="4"/>
+      ${bulb(66, '#ef4444', sigColor === 'red')}
+      ${bulb(122, '#facc15', sigColor === 'yellow')}
+      ${bulb(178, '#22c55e', sigColor === 'green')}
+      ${isOther ? '<text x="110" y="128" text-anchor="middle" font-family="monospace" font-size="14" font-weight="900" fill="#38bdf8">???</text>' : ''}
+    `;
+
+    if (sigAction) { sigAction.textContent = actMap[0]; sigAction.style.color = actMap[1]; sigAction.style.borderColor = actMap[1]; }
+    if (matchPill) { matchPill.textContent = actMap[2]; matchPill.style.color = actMap[1]; matchPill.style.borderColor = actMap[1]; }
+
+    const cline = (code, out, hit, col) => `
+      <div class="ep7-trow ${hit ? 'is-win' : 'is-skip'}" style="${hit ? `border-color:${col};background:rgba(15,23,42,0.85);` : ''}">
+        <div class="ep7-tline"><span>${code}</span><em class="ep7-tag" style="${hit ? `color:${col};` : ''}">${hit ? 'MATCHED ✓' : ''}</em></div>
+        <div class="ep7-tbody">    print("${out}")</div>
+      </div>`;
+
+    matchLines.innerHTML = [
+      `<div class="ep7-tline" style="padding:2px 6px;color:#38bdf8;font-size:0.78rem;">match "${sigColor}":</div>`,
+      cline('case "red":', 'STOP!', sigColor === 'red', '#fb7185'),
+      cline('case "yellow":', 'SLOW DOWN', sigColor === 'yellow', '#facc15'),
+      cline('case "green":', 'GO!', sigColor === 'green', '#4ade80'),
+      cline('case _:', 'UNKNOWN LIGHT', isOther, '#38bdf8'),
+    ].join('');
+
+    setText(spell, `match "${sigColor}":  # → ${actMap[2]}`);
+    if (msg) msg.innerHTML = isOther
+      ? '<strong><code>case _:</code> is the wildcard fallback!</strong> Just like <code>else</code>, it catches anything unmatched.'
+      : `<strong>Clean <code>match-case</code>!</strong> Python jumps straight to <code>${actMap[2]}</code>.`;
+  }
+
+  el.querySelectorAll('[data-ep7-sig]').forEach((b) => b.addEventListener('click', () => {
+    sigColor = b.dataset.ep7Sig;
+    renderMatch();
+  }));
+
+  /* --- Scene 4: Wall Switches & Lightbulbs (and / or / not) --- */
+  const swA = el.querySelector('#ep7-sw-a');
+  const swB = el.querySelector('#ep7-sw-b');
+  const bulbsEl = el.querySelector('#ep7-bulbs');
+  let aOn = true;
+  let bOn = false;
+
+  function bulbCard(title, rule, isOn, desc, expr) {
+    const wire = isOn ? '#facc15' : '#334155';
+    return `
+      <div class="ep7-bulb-card ${isOn ? 'is-lit' : ''}">
+        <div class="ep7-bhead mono">
+          <strong>${title}</strong>
+          <span class="ep7-bstate ${isOn ? 'is-on' : 'is-off'}">${isOn ? 'ON (True)' : 'OFF (False)'}</span>
+        </div>
+        <svg viewBox="0 0 180 120" width="100%" height="122" aria-hidden="true">
+          ${isOn ? '<circle cx="90" cy="48" r="36" fill="rgba(250,204,21,0.25)"/>' : ''}
+          <line x1="16" y1="98" x2="164" y2="98" stroke="${wire}" stroke-width="4" stroke-linecap="round" ${isOn ? 'stroke-dasharray="7 5" class="ep5s-flow-line"' : ''}/>
+          <line x1="90" y1="74" x2="90" y2="98" stroke="${wire}" stroke-width="4"/>
+          <circle cx="90" cy="46" r="24" fill="${isOn ? '#fef08a' : '#1e293b'}" stroke="${isOn ? '#facc15' : '#475569'}" stroke-width="3"/>
+          <path d="M82 54 Q90 36 98 54" fill="none" stroke="${isOn ? '#ca8a04' : '#475569'}" stroke-width="2.5"/>
+          <rect x="80" y="68" width="20" height="12" rx="3" fill="#64748b"/>
+          <text x="90" y="114" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="800" fill="${isOn ? '#fde047' : '#94a3b8'}">${expr}</text>
+        </svg>
+        <p class="ep7-bdesc">${desc}</p>
+        <span class="mono ep7-brule">${rule}</span>
+      </div>`;
+  }
+
+  function renderBulbs() {
+    if (!bulbsEl) return;
+    const syncSw = (btn, on, label) => {
+      if (!btn) return;
+      btn.classList.toggle('is-on', on);
+      btn.setAttribute('aria-pressed', String(on));
+      const sm = btn.querySelector('small');
+      if (sm) sm.textContent = on ? 'ON (True)' : 'OFF (False)';
+      btn.title = `${label} is ${on ? 'ON' : 'OFF'}`;
+    };
+    syncSw(swA, aOn, 'Switch A');
+    syncSw(swB, bOn, 'Switch B');
+
+    bulbsEl.innerHTML = [
+      bulbCard('A and B', 'Both ON = True', aOn && bOn, 'Both switches must be ON at the same time.', `${aOn ? 'T' : 'F'} and ${bOn ? 'T' : 'F'} → ${(aOn && bOn) ? 'True' : 'False'}`),
+      bulbCard('A or B', 'Either ON = True', aOn || bOn, 'Just ONE switch ON is enough to light the bulb.', `${aOn ? 'T' : 'F'} or ${bOn ? 'T' : 'F'} → ${(aOn || bOn) ? 'True' : 'False'}`),
+      bulbCard('not A', 'Always flips A', !aOn, 'Turns ON when A is OFF, and OFF when A is ON.', `not ${aOn ? 'T' : 'F'} → ${!aOn ? 'True' : 'False'}`),
+    ].join('');
+
+    setText(spell, `A=${aOn ? 'True' : 'False'}, B=${bOn ? 'True' : 'False'}`);
+    if (msg) msg.innerHTML = '<strong>Flip Switch A &amp; B!</strong> Notice <code>and</code> needs both, <code>or</code> needs just one, and <code>not</code> always flips!';
+  }
+
+  swA?.addEventListener('click', () => { aOn = !aOn; renderBulbs(); });
+  swB?.addEventListener('click', () => { bOn = !bOn; renderBulbs(); });
+
+  goStep(0);
 }
 
 /* ==================== EP 08: ENERGY CONVEYOR ==================== */
-function initLoops(el) {
-  const cells = el.querySelector('#l8-cells');
-  const playBtn = el.querySelector('#l8-play');
-  const stepBtn = el.querySelector('#l8-step');
-  const resetBtn = el.querySelector('#l8-reset');
-  const out = el.querySelector('#l8-out');
-  const code = el.querySelector('#l8-code');
-  const ramFill = el.querySelector('#l8-ram-fill');
-  const ramLbl = el.querySelector('#l8-ram-lbl');
-  const modeBtns = [...el.querySelectorAll('[data-l8-mode]')];
-  if (!cells || !out) return;
+/* ==================== EP 08: LOOPS, FLOWCHART, RANGE() & JUMPS ==================== */
+function initLoops(el, router) {
+  const tabs = [...el.querySelectorAll('[data-ep8-step]')];
+  const panels = [...el.querySelectorAll('[data-ep8-panel]')];
+  const msg = el.querySelector('#ep8-story-msg');
+  const spell = el.querySelector('#ep8-spell');
+  if (!tabs.length || !panels.length) return;
 
-  const data = [1, 2, 3, 4, 5, 6, 7, 8];
-  let cur = -1;
-  let timer = null;
-  let mode = 'for';
+  el.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => router?.goTo(parseInt(b.dataset.goto, 10))));
 
-  const meta = {
-    for:  { ram: 45, col: '#facc15', lbl: 'Medium', spell: 'for x in r:\n  if x%2==0: sq.append(x*x)' },
-    comp: { ram: 88, col: '#f97316', lbl: 'High (all in RAM)', spell: '[x*x for x in r if x%2==0]' },
-    gen:  { ram: 10, col: '#22c55e', lbl: 'Tiny O(1)!', spell: '(x*x for x in r if x%2==0)' }
-  };
+  let activeTimer = null;
+  function stopTimer() { if (activeTimer) { clearInterval(activeTimer); activeTimer = null; } }
+  addCleanup(stopTimer);
 
-  function stop() { if (timer) { clearInterval(timer); timer = null; } if (playBtn) playBtn.textContent = 'Run Belt ▶'; }
+  function goStep(idx) {
+    stopTimer();
+    tabs.forEach((t, i) => t.classList.toggle('is-active', i === idx));
+    panels.forEach((p, i) => p.classList.toggle('is-active', i === idx));
+    if (idx === 0) renderCmp();
+    else if (idx === 1) renderFlow();
+    else if (idx === 2) renderRange();
+    else renderJump();
+  }
+  tabs.forEach((t) => t.addEventListener('click', () => goStep(parseInt(t.dataset.ep8Step, 10))));
 
-  function render() {
-    const m = meta[mode];
-    if (ramFill) { ramFill.style.width = `${m.ram}%`; ramFill.style.background = m.col; }
-    setText(ramLbl, m.lbl);
-    setText(code, m.spell);
+  /* --- Helper for 3D Horizontal Levers --- */
+  function wireHSlider(slotEl, inputEl, min, max, onChange) {
+    if (!slotEl || !inputEl) return;
+    let drag = false;
+    const setX = (cx) => {
+      const r = slotEl.getBoundingClientRect();
+      const t = Math.max(0, Math.min(1, (cx - r.left) / r.width));
+      inputEl.value = String(Math.round(min + t * (max - min)));
+      onChange();
+    };
+    const mv = (e) => { if (drag) setX(e.clientX); };
+    const up = () => { if (!drag) return; drag = false; slotEl.classList.remove('is-dragging'); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
+    slotEl.addEventListener('pointerdown', (e) => { e.preventDefault(); drag = true; slotEl.classList.add('is-dragging'); slotEl.focus({ preventScroll: true }); setX(e.clientX); window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); });
+    slotEl.addEventListener('keydown', (e) => {
+      const v = parseInt(inputEl.value, 10);
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); inputEl.value = String(Math.min(max, v + 1)); onChange(); }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); inputEl.value = String(Math.max(min, v - 1)); onChange(); }
+    });
+    addCleanup(up);
+  }
 
-    cells.innerHTML = data.map((v, i) => {
-      let cls = '';
-      if (i === cur) cls = 'is-scan';
-      else if (i < cur) cls = v % 2 === 0 ? 'is-keep' : 'is-drop';
-      const label = i < cur && v % 2 === 0 ? `${v*v}` : `${v}`;
-      return `<div class="crate ${cls}"><span>${label}</span></div>`;
+  /* --- Tab 1: Compare All Loop Types (Big-Screen Animated Dishwashing Sink!) --- */
+  const cmpGrid = el.querySelector('#ep8-cmp-grid');
+  const sinkSvg = el.querySelector('#ep8-sink-svg');
+  const loopCards = [
+    { k: 'for',     name: 'for Loop',        ram: 'Low RAM',   col: '#4ade80', use: 'Exact known count',       analogy: 'Wash plates 1, 2, 3, 4, 5.', code: 'for p in range(1, 6):\n  wash(p)' },
+    { k: 'foreach', name: 'for-each Loop',   ram: 'Low RAM',   col: '#2dd4bf', use: 'Each item directly',      analogy: 'Grab each plate from the stack.', code: 'for p in plates:\n  wash(p)' },
+    { k: 'while',   name: 'while Loop',      ram: 'Low RAM',   col: '#38bdf8', use: 'Check FIRST (0+ runs)',   analogy: 'Wash while sink is not empty.', code: 'while plates > 0:\n  wash(); plates -= 1' },
+    { k: 'dowhile', name: 'do-while (emul.)',ram: 'Low RAM',   col: '#fb7185', use: 'Run FIRST (always 1+!)',  analogy: 'Wash 1 plate, THEN check sink.', code: 'while True:\n  wash()\n  if plates == 0: break' },
+    { k: 'comp',    name: 'List Comp [ ]',   ram: 'High RAM',  col: '#facc15', use: 'Build full list now',     analogy: 'Stack all 5 clean plates at once.', code: 'clean = [wash(p)\n  for p in range(1, 6)]' },
+    { k: 'gen',     name: 'Generator ( )',   ram: 'Tiny O(1)', col: '#c084fc', use: 'One item on demand',      analogy: 'Hand 1 clean plate when asked!', code: 'g = (wash(p)\n  for p in range(1, 6))' },
+  ];
+  let selLoop = 'for';
+  let washed = 0;
+  let isWashing = false;
+
+  function renderSink() {
+    if (!sinkSvg) return;
+    const dirty = 5 - washed;
+    const dirtyStack = Array.from({ length: dirty }, (_, i) => {
+      const y = 88 - i * 11;
+      return `
+        <g>
+          <ellipse cx="108" cy="${y}" rx="46" ry="9" fill="#9ca3af" stroke="#4b5563" stroke-width="2"/>
+          <ellipse cx="102" cy="${y}" rx="20" ry="3.5" fill="#92400e" opacity="0.65"/>
+        </g>`;
     }).join('');
+    const cleanStack = Array.from({ length: washed }, (_, i) => {
+      const y = 88 - i * 11;
+      return `
+        <g>
+          <ellipse cx="632" cy="${y}" rx="46" ry="9" fill="#f8fafc" stroke="#38bdf8" stroke-width="2"/>
+          <ellipse cx="618" cy="${y - 2}" rx="12" ry="2.2" fill="#bae6fd"/>
+        </g>`;
+    }).join('');
+    const activeWash = isWashing
+      ? `<g class="ep8-scrub">
+          <ellipse cx="370" cy="76" rx="44" ry="10" fill="#e2e8f0" stroke="#38bdf8" stroke-width="2"/>
+          <rect x="352" y="56" width="38" height="20" rx="5" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+        </g>
+        <line x1="364" y1="30" x2="364" y2="74" stroke="#38bdf8" stroke-width="6" stroke-dasharray="10 6" class="ep5s-flow-line" opacity="0.8"/>
+        <circle cx="342" cy="64" r="6" fill="rgba(186,230,253,0.75)" class="ep8-bubble"/>
+        <circle cx="394" cy="54" r="8" fill="rgba(186,230,253,0.7)" class="ep8-bubble ep8-b2"/>
+        <circle cx="374" cy="44" r="5" fill="rgba(255,255,255,0.85)" class="ep8-bubble ep8-b3"/>`
+      : (washed === 5
+        ? `<text x="275" y="64" text-anchor="middle" font-family="monospace" font-size="13" font-weight="900" fill="#4ade80">ALL 5 CLEAN!</text>`
+        : `<text x="275" y="64" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#64748b">Click Wash Plates ▶</text>`);
 
-    const kept = data.filter((v, i) => i <= cur && v % 2 === 0).map((v) => v * v);
-    if (cur < 0) setText(out, 'Press "Run Belt ▶" to watch even crates turn into squares!');
-    else {
-      const v = data[cur];
-      setText(out, v % 2 === 0 ? `Crate ${v} is EVEN → squared to ${v*v}!  Output: [${kept.join(', ')}]` : `Crate ${v} is ODD → dropped down chute!  Output: [${kept.join(', ')}]`);
+    sinkSvg.innerHTML = `
+      <!-- Countertop & Basin -->
+      <rect x="18" y="94" width="704" height="16" rx="5" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+      <path d="M242 94 L256 112 H484 L498 94 Z" fill="#0f172a" stroke="#64748b" stroke-width="2.5"/>
+      <!-- Chrome Faucet -->
+      <path d="M408 94 V34 Q408 16 386 16 Q364 16 364 30" fill="none" stroke="#cbd5e1" stroke-width="9" stroke-linecap="round"/>
+      <rect x="398" y="84" width="20" height="12" rx="3" fill="#64748b"/>
+      <!-- Labels -->
+      <text x="108" y="20" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="800" fill="#fca5a5">DIRTY: ${dirty}</text>
+      <text x="632" y="20" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="800" fill="#86efac">CLEAN: ${washed}</text>
+      ${dirtyStack}
+      ${activeWash}
+      ${cleanStack}
+      ${washed > 0 ? '<path d="M560 40 L564 48 L572 52 L564 56 L560 64 L556 56 L548 52 L556 48 Z" fill="#fef08a"/>' : ''}
+    `;
+  }
+
+  function renderCmp() {
+    if (!cmpGrid) return;
+    cmpGrid.innerHTML = loopCards.map((c) => `
+      <button type="button" class="ep8-lcard ${selLoop === c.k ? 'is-sel' : ''}" data-lcard="${c.k}" style="--lc:${c.col};">
+        <div class="ep8-ltop"><strong>${c.name}</strong><span class="mono ep8-ram-tag">${c.ram}</span></div>
+        <span class="ep8-luse">${c.use}</span>
+        <span class="ep8-lana">${c.analogy}</span>
+        <pre class="ep8-lcode mono">${esc(c.code)}</pre>
+      </button>`).join('');
+    cmpGrid.querySelectorAll('[data-lcard]').forEach((b) => b.addEventListener('click', () => {
+      stopTimer(); isWashing = false; selLoop = b.dataset.lcard; washed = selLoop === 'comp' ? 5 : 0; renderCmp();
+    }));
+
+    renderSink();
+    const cur = loopCards.find((c) => c.k === selLoop);
+    setText(spell, cur.code.split('\n')[0]);
+    if (msg) msg.innerHTML = `<strong>${cur.name}:</strong> ${cur.analogy} <em>(${cur.use} · ${cur.ram})</em>`;
+  }
+
+  el.querySelector('#ep8-cmp-run')?.addEventListener('click', () => {
+    stopTimer();
+    if (selLoop === 'comp') { isWashing = false; washed = 5; renderCmp(); return; }
+    washed = 0; isWashing = true; renderCmp();
+    activeTimer = setInterval(() => {
+      washed++;
+      if (washed >= 5) { washed = 5; isWashing = false; stopTimer(); }
+      renderCmp();
+    }, 480);
+  });
+  el.querySelector('#ep8-cmp-reset')?.addEventListener('click', () => { stopTimer(); isWashing = false; washed = 0; renderCmp(); });
+
+  /* --- Tab 2: Interactive Loop Flow Diagram + Live Counter / Battery Side Gauge --- */
+  const flowSvg = el.querySelector('#ep8-flow-svg');
+  const flSide = el.querySelector('#ep8-fl-side');
+  const flOut = el.querySelector('#ep8-fl-out');
+  const ftBtns = [...el.querySelectorAll('[data-ep8-ft]')];
+  let fType = 'for';
+  let fStep = 0; // 0=start, 1..3=lap, 4=exit
+  const basketItems = ['🍎', '🍌', '🍇'];
+
+  function renderFlow() {
+    if (!flowSvg) return;
+    const isFor = fType === 'for';
+    const isEach = fType === 'foreach';
+    const isWhile = fType === 'while';
+    const isDo = fType === 'dowhile';
+    const isInf = fType === 'inf';
+    const done = !isInf && fStep >= 4;
+    const inBody = isInf ? fStep >= 1 : (fStep >= 1 && fStep <= 3);
+    const batt = fStep === 0 ? 100 : (fStep === 1 ? 65 : (fStep === 2 ? 30 : 0));
+    const countVal = isInf ? fStep : (fStep === 0 ? 0 : Math.min(3, fStep));
+    const boxOn = (on, col) => `fill="${on ? 'rgba(15,23,42,0.96)' : '#0b1220'}" stroke="${on ? col : '#334155'}" stroke-width="${on ? 3 : 1.5}"`;
+
+    if (isInf) {
+      flowSvg.innerHTML = `
+        <defs>
+          <marker id="lpR" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#fb7185"/></marker>
+          <marker id="lpG" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#4ade80"/></marker>
+          <marker id="lpD" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#334155"/></marker>
+        </defs>
+        <line x1="150" y1="106" x2="218" y2="106" stroke="#fb7185" stroke-width="3" marker-end="url(#lpR)"/>
+        <line x1="364" y1="106" x2="424" y2="106" stroke="#4ade80" stroke-width="3" marker-end="url(#lpG)"/>
+        <text x="394" y="96" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#4ade80">ALWAYS</text>
+        <path d="M510 138 V194 H292 V146" fill="none" stroke="#fb7185" stroke-width="3.5" stroke-dasharray="7 5" class="ep5s-flow-line" marker-end="url(#lpR)"/>
+        <text x="401" y="212" text-anchor="middle" font-family="monospace" font-size="10" font-weight="900" fill="#fda4af">NO BREAK → LOOPS FOREVER (∞)</text>
+        <path d="M292 66 V28 H668 V74" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="4 5"/>
+        <text x="480" y="20" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#64748b">NO → NEVER REACHED!</text>
+
+        <rect x="30" y="80" width="120" height="52" rx="26" ${boxOn(true, '#fb7185')}/>
+        <text x="90" y="103" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="900" fill="#fecdd3">START</text>
+        <text x="90" y="119" text-anchor="middle" font-family="monospace" font-size="9" fill="#94a3b8">while True:</text>
+
+        <polygon points="292,66 364,106 292,146 220,106" fill="rgba(6,78,59,0.75)" stroke="#4ade80" stroke-width="2.8"/>
+        <text x="292" y="104" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="900" fill="#86efac">True?</text>
+        <text x="292" y="120" text-anchor="middle" font-family="monospace" font-size="9" fill="#fde047">always YES!</text>
+
+        <rect x="428" y="74" width="164" height="64" rx="12" ${boxOn(inBody, '#fb7185')}/>
+        <text x="510" y="102" text-anchor="middle" font-family="monospace" font-size="11" font-weight="900" fill="#fda4af">RUN FOREVER</text>
+        <text x="510" y="121" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#e2e8f0">Lap #${countVal} (no stop!)</text>
+
+        <rect x="614" y="78" width="108" height="56" rx="28" fill="#0b1220" stroke="#334155" stroke-width="1.5" opacity="0.45"/>
+        <text x="668" y="110" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="#475569">LOCKED</text>
+      `;
+    } else if (isDo) {
+      // do-while: START -> RUN BODY FIRST -> CONDITION DIAMOND -> LOOP BACK (YES) / DONE (NO)
+      flowSvg.innerHTML = `
+        <defs>
+          <marker id="lpG" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#4ade80"/></marker>
+          <marker id="lpC" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#38bdf8"/></marker>
+          <marker id="lpR" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#fb7185"/></marker>
+          <marker id="lpD" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#334155"/></marker>
+        </defs>
+        <line x1="142" y1="106" x2="188" y2="106" stroke="${fStep === 0 ? '#38bdf8' : '#334155'}" stroke-width="3" marker-end="${fStep === 0 ? 'url(#lpC)' : 'url(#lpD)'}"/>
+        <line x1="354" y1="106" x2="398" y2="106" stroke="${inBody ? '#4ade80' : '#334155'}" stroke-width="3" marker-end="${inBody ? 'url(#lpG)' : 'url(#lpD)'}"/>
+        <line x1="546" y1="106" x2="606" y2="106" stroke="${done ? '#fb7185' : '#334155'}" stroke-width="3" marker-end="${done ? 'url(#lpR)' : 'url(#lpD)'}"/>
+        <text x="576" y="96" text-anchor="middle" font-family="monospace" font-size="10" font-weight="800" fill="${done ? '#fda4af' : '#475569'}">NO</text>
+        <path d="M474 146 V198 H272 V142" fill="none" stroke="${inBody ? '#38bdf8' : '#334155'}" stroke-width="3" stroke-dasharray="${inBody ? '7 5' : '0'}" class="${inBody ? 'ep5s-flow-line' : ''}" marker-end="${inBody ? 'url(#lpC)' : 'url(#lpD)'}"/>
+        <text x="373" y="216" text-anchor="middle" font-family="monospace" font-size="10" font-weight="800" fill="${inBody ? '#67e8f9' : '#475569'}">YES → RUN AGAIN (checked AFTER body!)</text>
+
+        <rect x="26" y="80" width="116" height="52" rx="26" ${boxOn(fStep === 0, '#38bdf8')}/>
+        <text x="84" y="103" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="900" fill="#e0f2fe">START</text>
+        <text x="84" y="119" text-anchor="middle" font-family="monospace" font-size="9" fill="#94a3b8">batt = 100%</text>
+
+        <rect x="192" y="74" width="162" height="64" rx="12" ${boxOn(inBody, '#4ade80')}/>
+        <text x="273" y="101" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="900" fill="${inBody ? '#86efac' : '#64748b'}">RUN BODY FIRST!</text>
+        <text x="273" y="120" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#e2e8f0">play(); batt -= 35</text>
+
+        <polygon points="474,66 546,106 474,146 402,106" fill="${inBody ? 'rgba(6,78,59,0.7)' : (done ? 'rgba(76,5,25,0.55)' : '#0f172a')}" stroke="${inBody ? '#4ade80' : (done ? '#fb7185' : '#38bdf8')}" stroke-width="2.8"/>
+        <text x="474" y="104" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="900" fill="#f8fafc">batt &gt; 0%?</text>
+        <text x="474" y="120" text-anchor="middle" font-family="monospace" font-size="9" fill="#fde047">${batt}%</text>
+
+        <rect x="610" y="78" width="112" height="56" rx="28" ${boxOn(done, '#fb7185')}/>
+        <text x="666" y="110" text-anchor="middle" font-family="monospace" font-size="12" font-weight="900" fill="${done ? '#fecdd3' : '#475569'}">BREAK!</text>
+      `;
+    } else {
+      const condTxt = isFor ? 'i <= 3?' : (isEach ? 'item left?' : 'batt > 0%?');
+      const subTxt = isFor ? `i = ${Math.min(4, Math.max(1, fStep || 1))}` : (isEach ? (done ? 'empty' : basketItems[Math.min(2, Math.max(0, fStep - 1))]) : `${batt}%`);
+      const bodyTxt = isFor ? `print("Lap", ${Math.min(3, Math.max(1, fStep))})` : (isEach ? `eat("${basketItems[Math.min(2, Math.max(0, fStep - 1))]}")` : 'play(); batt -= 35');
+      const initTxt = isFor ? 'i = 1' : (isEach ? '["🍎","🍌","🍇"]' : 'batt = 100%');
+      const updTxt = isFor ? 'i += 1' : (isEach ? 'next item' : 're-check battery');
+
+      flowSvg.innerHTML = `
+        <defs>
+          <marker id="lpG" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#4ade80"/></marker>
+          <marker id="lpC" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#38bdf8"/></marker>
+          <marker id="lpR" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#fb7185"/></marker>
+          <marker id="lpD" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#334155"/></marker>
+        </defs>
+        <line x1="150" y1="106" x2="218" y2="106" stroke="${fStep === 0 ? '#38bdf8' : '#334155'}" stroke-width="3" marker-end="${fStep === 0 ? 'url(#lpC)' : 'url(#lpD)'}"/>
+        <line x1="364" y1="106" x2="424" y2="106" stroke="${inBody ? '#4ade80' : '#334155'}" stroke-width="3" marker-end="${inBody ? 'url(#lpG)' : 'url(#lpD)'}"/>
+        <text x="394" y="96" text-anchor="middle" font-family="monospace" font-size="10" font-weight="800" fill="${inBody ? '#4ade80' : '#64748b'}">YES</text>
+        <path d="M510 138 V192 H292 V146" fill="none" stroke="${inBody ? '#38bdf8' : '#334155'}" stroke-width="3" stroke-dasharray="${inBody ? '7 5' : '0'}" class="${inBody ? 'ep5s-flow-line' : ''}" marker-end="${inBody ? 'url(#lpC)' : 'url(#lpD)'}"/>
+        <text x="401" y="210" text-anchor="middle" font-family="monospace" font-size="10" font-weight="800" fill="${inBody ? '#67e8f9' : '#475569'}">UPDATE &amp; CHECK AGAIN (${updTxt})</text>
+        <path d="M292 66 V28 H668 V74" fill="none" stroke="${done ? '#fb7185' : '#334155'}" stroke-width="3" marker-end="${done ? 'url(#lpR)' : 'url(#lpD)'}"/>
+        <text x="480" y="20" text-anchor="middle" font-family="monospace" font-size="10" font-weight="800" fill="${done ? '#fda4af' : '#475569'}">NO → EXIT LOOP</text>
+
+        <rect x="30" y="80" width="120" height="52" rx="26" ${boxOn(fStep === 0, '#38bdf8')}/>
+        <text x="90" y="103" text-anchor="middle" font-family="monospace" font-size="12" font-weight="900" fill="#e0f2fe">START</text>
+        <text x="90" y="120" text-anchor="middle" font-family="monospace" font-size="9" fill="#94a3b8">${initTxt}</text>
+
+        <polygon points="292,66 364,106 292,146 220,106" fill="${inBody ? 'rgba(6,78,59,0.7)' : (done ? 'rgba(76,5,25,0.55)' : '#0f172a')}" stroke="${inBody ? '#4ade80' : (done ? '#fb7185' : '#38bdf8')}" stroke-width="2.8"/>
+        <text x="292" y="104" text-anchor="middle" font-family="monospace" font-size="11" font-weight="900" fill="#f8fafc">${condTxt}</text>
+        <text x="292" y="120" text-anchor="middle" font-family="monospace" font-size="9" fill="#fde047">${subTxt}</text>
+
+        <rect x="428" y="74" width="164" height="64" rx="12" ${boxOn(inBody, '#4ade80')}/>
+        <text x="510" y="102" text-anchor="middle" font-family="monospace" font-size="11" font-weight="900" fill="${inBody ? '#86efac' : '#64748b'}">RUN BODY</text>
+        <text x="510" y="121" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#e2e8f0">${bodyTxt}</text>
+
+        <rect x="614" y="78" width="108" height="56" rx="28" ${boxOn(done, '#fb7185')}/>
+        <text x="668" y="110" text-anchor="middle" font-family="monospace" font-size="12" font-weight="900" fill="${done ? '#fecdd3' : '#475569'}">DONE!</text>
+      `;
+    }
+
+    // RIGHT LIVE GAUGE: Counter (for), Item Basket (for-each), Battery (while / do-while)
+    if (flSide) {
+      if (isInf) {
+        flSide.innerHTML = `
+          <span class="mono ep8-side-lbl" style="color:#fb7185;">INFINITE LOOP</span>
+          <div class="ep8-led-counter ep8-inf-counter mono">∞</div>
+          <div class="ep8-side-sub mono" style="color:#fda4af;">Lap #${countVal} — NO EXIT!</div>
+          <button type="button" id="ep8-inf-stop" class="ep5s-big-btn ep5s-rose" style="padding:7px 14px; font-size:0.74rem;">STOP! (Ctrl+C)</button>
+        `;
+        flSide.querySelector('#ep8-inf-stop')?.addEventListener('click', () => { stopTimer(); setText(flOut, `Stopped manually with Ctrl+C (KeyboardInterrupt) at lap #${countVal}!`); });
+      } else if (isFor) {
+        flSide.innerHTML = `
+          <span class="mono ep8-side-lbl">LAP COUNTER</span>
+          <div class="ep8-led-counter mono ${done ? 'is-done' : ''}">${done ? 'DONE' : `${countVal} / 3`}</div>
+          <div class="ep8-lap-dots">
+            ${[1, 2, 3].map((n) => `<span class="ep8-ldot ${n <= countVal ? 'is-on' : ''}">${n}</span>`).join('')}
+          </div>
+          <span class="mono ep8-side-sub">i = ${done ? '4 (stopped)' : Math.max(1, countVal)}</span>
+        `;
+      } else if (isEach) {
+        flSide.innerHTML = `
+          <span class="mono ep8-side-lbl">FOR-EACH ITEMS</span>
+          <div class="ep8-each-list">
+            ${basketItems.map((it, i) => `<div class="ep8-eitem ${i + 1 === fStep ? 'is-cur' : (i + 1 < fStep ? 'is-done' : '')}">${it}<span>${i + 1 <= fStep ? '✓' : ''}</span></div>`).join('')}
+          </div>
+          <span class="mono ep8-side-sub">${done ? 'All visited!' : (fStep === 0 ? 'Waiting...' : `Current: ${basketItems[fStep - 1]}`)}</span>
+        `;
+      } else {
+        const bCol = batt > 50 ? '#4ade80' : (batt > 0 ? '#facc15' : '#fb7185');
+        flSide.innerHTML = `
+          <span class="mono ep8-side-lbl">${isDo ? 'DO-WHILE BATTERY' : 'WHILE BATTERY'}</span>
+          <div class="ep8-batt">
+            <span class="ep8-batt-cap"></span>
+            <div class="ep8-batt-body">
+              <div class="ep8-batt-fill" style="height:${batt}%; background:${bCol}; box-shadow:0 0 14px ${bCol};"></div>
+            </div>
+          </div>
+          <strong class="mono ep8-batt-pct" style="color:${bCol};">${batt}%</strong>
+          <span class="mono ep8-side-sub">${batt === 0 ? 'Empty! Stopped.' : (isDo && fStep === 0 ? 'Runs body FIRST!' : 'Still running...')}</span>
+        `;
+      }
+    }
+
+    const status = isInf
+      ? (fStep === 0 ? 'while True: with NO break! Press Auto Run or Step ▶' : `Lap #${countVal} — still running forever! Hit STOP! (Ctrl+C)`)
+      : (fStep === 0
+        ? (isDo ? 'START — Runs body FIRST before checking battery!' : 'START — Ready to check condition!')
+        : (done ? (isDo ? 'Battery hit 0% → BREAK out of while True!' : 'Condition is FALSE → Exited the loop!') : `Lap ${fStep} / 3 — Body ran, looping back!`));
+    setText(flOut, status);
+    const spMap = {
+      for: 'for i in range(1, 4):',
+      foreach: 'for item in ["🍎","🍌","🍇"]:',
+      while: 'while batt > 0:',
+      dowhile: 'while True: ... if batt<=0: break',
+      inf: 'while True:  # NO break!',
+    };
+    setText(spell, spMap[fType]);
+    if (msg) {
+      msg.innerHTML = isInf
+        ? '<strong>Infinite loop danger!</strong> Always include a <code>break</code> or update the condition so Python can stop (press <code>Ctrl+C</code> in real terminals!).'
+        : (isDo
+          ? '<strong>Python <code>do-while</code> pattern:</strong> Python has no <code>do</code> keyword — use <code>while True:</code> + <code>if done: break</code> so the body always runs <em>at least once</em>!'
+          : (isEach ? '<strong><code>for-each</code> loop:</strong> Visits each item directly without needing an index counter!' : `<strong>${isWhile ? 'while' : 'for'} flow:</strong> Condition checked every lap → <strong>YES</strong> runs body &amp; loops back; <strong>NO</strong> exits!`));
     }
   }
 
-  function step() {
-    cur++;
-    if (cur >= data.length) { cur = data.length - 1; stop(); }
-    render();
+  ftBtns.forEach((b) => b.addEventListener('click', () => { stopTimer(); setActive(ftBtns, b); fType = b.dataset.ep8Ft; fStep = 0; renderFlow(); }));
+  el.querySelector('#ep8-fl-step')?.addEventListener('click', () => { stopTimer(); fStep = fType === 'inf' ? fStep + 1 : (fStep >= 4 ? 0 : fStep + 1); renderFlow(); });
+  el.querySelector('#ep8-fl-reset')?.addEventListener('click', () => { stopTimer(); fStep = 0; renderFlow(); });
+  el.querySelector('#ep8-fl-auto')?.addEventListener('click', () => {
+    stopTimer();
+    if (fType !== 'inf') fStep = 0;
+    renderFlow();
+    activeTimer = setInterval(() => {
+      fStep++;
+      renderFlow();
+      if (fType !== 'inf' && fStep >= 4) stopTimer();
+    }, fType === 'inf' ? 280 : 680);
+  });
+
+  /* --- Tab 3: Visual range(start, stop, step) Hop Strip --- */
+  const rsIn = el.querySelector('#ep8-rs');
+  const reIn = el.querySelector('#ep8-re');
+  const rtIn = el.querySelector('#ep8-rt');
+  const rSvg = el.querySelector('#ep8-range-svg');
+  const rOut = el.querySelector('#ep8-r-out');
+  const rstRow = el.querySelector('#ep8-rst-row');
+
+  function renderRange() {
+    if (!rsIn || !reIn || !rtIn || !rSvg) return;
+    const s = parseInt(rsIn.value, 10);
+    const e = parseInt(reIn.value, 10);
+    const st = parseInt(rtIn.value, 10);
+    setText(el.querySelector('#ep8-rsv'), String(s));
+    setText(el.querySelector('#ep8-rev'), String(e));
+    setText(el.querySelector('#ep8-rtv'), String(st));
+    const sync = (fill, knob, val, min, max) => {
+      const p = ((val - min) / (max - min)) * 100;
+      if (fill) fill.style.width = `${p}%`;
+      if (knob) knob.style.left = `${p}%`;
+    };
+    sync(el.querySelector('#ep8-rs-fill'), el.querySelector('#ep8-rs-knob'), s, -4, 12);
+    sync(el.querySelector('#ep8-re-fill'), el.querySelector('#ep8-re-knob'), e, -4, 14);
+    sync(el.querySelector('#ep8-rt-fill'), el.querySelector('#ep8-rt-knob'), st, -3, 4);
+    rstRow?.classList.toggle('is-err', st === 0);
+    rstRow?.classList.toggle('is-rev', st < 0);
+
+    const nums = [];
+    if (st > 0) for (let i = s; i < e && nums.length < 18; i += st) nums.push(i);
+    else if (st < 0) for (let i = s; i > e && nums.length < 18; i += st) nums.push(i);
+    const hitSet = new Set(nums);
+
+    const minX = -4, maxX = 14, count = maxX - minX + 1;
+    const pos = (v) => 36 + ((v - minX) / (count - 1)) * 748;
+    const arcs = nums.slice(0, -1).map((v, i) => {
+      const x1 = pos(v), x2 = pos(nums[i + 1]), mx = (x1 + x2) / 2;
+      return `<path d="M${x1} 92 Q${mx} 28 ${x2} 92" fill="none" stroke="${st < 0 ? '#fb7185' : '#4ade80'}" stroke-width="2.5"/>`;
+    }).join('');
+    const stones = [];
+    for (let v = minX; v <= maxX; v++) {
+      const x = pos(v);
+      const isHit = hitSet.has(v);
+      const isStop = v === e;
+      stones.push(`
+        ${isStop ? `<line x1="${x}" y1="42" x2="${x}" y2="140" stroke="#facc15" stroke-width="2.5" stroke-dasharray="5 4"/><text x="${x}" y="34" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="900" fill="#fde047">STOP</text>` : ''}
+        <circle cx="${x}" cy="108" r="${isHit ? 15 : 11}" fill="${isHit ? (st < 0 ? '#be123c' : '#15803d') : '#0f172a'}" stroke="${isHit ? (st < 0 ? '#fda4af' : '#4ade80') : '#334155'}" stroke-width="${isHit ? 2.5 : 1.5}"/>
+        <text x="${x}" y="112" text-anchor="middle" font-family="monospace" font-size="${isHit ? 11 : 9.5}" font-weight="${isHit ? 900 : 600}" fill="${isHit ? '#fff' : '#64748b'}">${v}</text>
+      `);
+    }
+    rSvg.innerHTML = `<line x1="24" y1="108" x2="796" y2="108" stroke="#1e293b" stroke-width="4"/>${arcs}${stones.join('')}`;
+
+    if (st === 0) {
+      setText(rOut, 'ValueError: range() arg 3 (step) must not be zero!');
+      setText(spell, 'step != 0');
+      if (msg) msg.innerHTML = '<strong>step cannot be 0!</strong> Python would hop in place forever.';
+    } else {
+      setText(rOut, `list(range(${s}, ${e}, ${st})) → [${nums.join(', ')}]  (${nums.length} numbers)`);
+      setText(spell, `range(${s}, ${e}, ${st})`);
+      if (msg) msg.innerHTML = st < 0
+        ? '<strong>Counting backwards!</strong> Negative step hops right-to-left and still stops <em>before</em> <code>stop</code>!'
+        : '<strong><code>stop</code> is EXCLUSIVE!</strong> Notice the yellow <code>STOP</code> wall is never included.';
+    }
   }
 
-  playBtn?.addEventListener('click', () => {
-    if (timer) { stop(); return; }
-    if (cur >= data.length - 1) cur = -1;
-    playBtn.textContent = 'Pause ❚❚';
-    step();
-    timer = setInterval(step, 460);
-  });
-  stepBtn?.addEventListener('click', () => { stop(); step(); });
-  resetBtn?.addEventListener('click', () => { stop(); cur = -1; render(); });
-  modeBtns.forEach((b) => b.addEventListener('click', () => {
-    mode = b.dataset.l8Mode;
-    setActive(modeBtns, b);
-    if (mode === 'comp') cur = data.length - 1;
-    render();
+  wireHSlider(el.querySelector('#ep8-rs-slot'), rsIn, -4, 12, renderRange);
+  wireHSlider(el.querySelector('#ep8-re-slot'), reIn, -4, 14, renderRange);
+  wireHSlider(el.querySelector('#ep8-rt-slot'), rtIn, -3, 4, renderRange);
+  el.querySelectorAll('[data-ep8-rp]').forEach((b) => b.addEventListener('click', () => {
+    const [a, c, d] = b.dataset.ep8Rp.split(',');
+    if (rsIn) rsIn.value = a;
+    if (reIn) reIn.value = c;
+    if (rtIn) rtIn.value = d;
+    renderRange();
   }));
-  addCleanup(stop);
-  render();
+
+  /* --- Tab 4: Jumping Statements (break, continue, pass) --- */
+  const jRow = el.querySelector('#ep8-jump-row');
+  const jCode = el.querySelector('#ep8-jump-code');
+  const jOut = el.querySelector('#ep8-jump-out');
+  const jBtns = [...el.querySelectorAll('[data-ep8-j]')];
+  let jMode = 'break';
+  let jCur = -1;
+  let kept = [];
+
+  function renderJump() {
+    if (!jRow || !jCode) return;
+    const jMeta = {
+      break:    { code: 'for n in range(1, 7):\n    if n == 3:\n        break      # STOP entire loop!\n    kept.append(n)', tip: '<strong><code>break</code> exits immediately!</strong> Apples 4, 5, and 6 are never even checked.' },
+      continue: { code: 'for n in range(1, 7):\n    if n == 3:\n        continue   # SKIP only #3!\n    kept.append(n)', tip: '<strong><code>continue</code> skips just this lap!</strong> Apple #3 is skipped, and 4, 5, 6 still get kept.' },
+      pass:     { code: 'for n in range(1, 7):\n    if n == 3:\n        pass       # do nothing (placeholder)\n    kept.append(n)', tip: '<strong><code>pass</code> does nothing!</strong> Execution walks right through and keeps ALL 6 apples.' },
+    }[jMode];
+
+    setText(jCode, jMeta.code);
+    jRow.innerHTML = [1, 2, 3, 4, 5, 6].map((n, i) => {
+      const bad = n === 3;
+      let state = '';
+      if (i === jCur) state = 'is-cur';
+      else if (i < jCur) {
+        if (bad && jMode === 'break') state = 'is-stop';
+        else if (bad && jMode === 'continue') state = 'is-skip';
+        else state = 'is-keep';
+      } else if (jCur >= 2 && jMode === 'break' && i > 2) state = 'is-dead';
+      const face = bad ? '🐛' : '🍎';
+      const tag = state === 'is-stop' ? 'BREAK!' : (state === 'is-skip' ? 'SKIPPED' : (state === 'is-dead' ? 'NOT REACHED' : (state === 'is-keep' ? 'KEPT ✓' : `#${n}`)));
+      return `<div class="ep8-apple ${state}"><span class="ep8-aface">${face}</span><small class="mono">${tag}</small></div>`;
+    }).join('');
+
+    setText(jOut, `kept = [${kept.join(', ')}]`);
+    setText(spell, jMode);
+    if (msg) msg.innerHTML = jMeta.tip;
+  }
+
+  function stepJump() {
+    if (jCur >= 5) { stopTimer(); return; }
+    if (jMode === 'break' && jCur === 2) { stopTimer(); return; }
+    jCur++;
+    const n = jCur + 1;
+    if (n === 3 && jMode === 'break') { jCur = 3; renderJump(); stopTimer(); jCur = 2; return; }
+    if (n === 3 && jMode === 'continue') { renderJump(); return; }
+    kept.push(n);
+    renderJump();
+  }
+
+  jBtns.forEach((b) => b.addEventListener('click', () => { stopTimer(); setActive(jBtns, b); jMode = b.dataset.ep8J; jCur = -1; kept = []; renderJump(); }));
+  el.querySelector('#ep8-j-step')?.addEventListener('click', () => { stopTimer(); stepJump(); });
+  el.querySelector('#ep8-j-reset')?.addEventListener('click', () => { stopTimer(); jCur = -1; kept = []; renderJump(); });
+  el.querySelector('#ep8-j-run')?.addEventListener('click', () => {
+    stopTimer(); jCur = -1; kept = []; renderJump();
+    stepJump();
+    activeTimer = setInterval(() => {
+      if (jCur >= 5 || (jMode === 'break' && jCur >= 2)) { stopTimer(); return; }
+      stepJump();
+    }, 520);
+  });
+
+  goStep(0);
 }
 
 /* ==================== EP 09: MAGIC KITCHEN WORD JARS ==================== */
@@ -1763,10 +3176,10 @@ export function wireSlideInteractions(slideEl, router) {
   initAdventureMap(slideEl, router);
   initParcelMachine(slideEl, router);
   initStringsRegex(slideEl, router);
-  initListsTuples(slideEl);
-  initDictsSets(slideEl);
-  initConditions(slideEl);
-  initLoops(slideEl);
+  initListsTuples(slideEl, router);
+  initDictsSets(slideEl, router);
+  initConditions(slideEl, router);
+  initLoops(slideEl, router);
   initFunctions(slideEl);
   initExceptions(slideEl);
   initVehicles(slideEl);

@@ -1,42 +1,251 @@
-<section aria-label="Act II Episode 5 Shopping Train and Twin Leash">
-  <div class="story-slide">
-    <div class="story-head" data-reveal style="--stagger:0">
-      <div class="story-eyebrow">Act II · Ep 05 · Labs 5–6 · Lists, Tuples &amp; Aliasing</div>
-      <h2 class="story-title">The <span class="accent-text">Shopping Train</span> &amp; Twin Leash</h2>
+<section aria-label="Inside Coach S1-S2: Lists, Tuples and Aliasing Story" class="ep4-slide ep5-slide">
+  <!-- Clean, Friendly Header -->
+  <div class="ep3-topbar">
+    <button type="button" class="ui-btn" data-goto="1" style="color:#fde047; border-color:rgba(250,204,21,0.4);">← Platform</button>
+    <div class="ep3-title-group">
+      <span class="mono" style="font-size:0.62rem; color:#22d3ee; font-weight:700; letter-spacing:0.1em;">S1·SL &amp; S2·SL · LABS 5–6</span>
+      <h2 class="ep3-title">Py's <span class="accent-text">Packing Day</span> · Lists, Tuples &amp; Aliasing</h2>
     </div>
+    <div class="ep3-tabs" role="tablist" aria-label="Story scenes">
+      <button type="button" class="ep3-tab is-active" role="tab" data-ep5-step="0">1 · Open Cart</button>
+      <button type="button" class="ep3-tab" role="tab" data-ep5-step="1">2 · Polaroid</button>
+      <button type="button" class="ep3-tab" role="tab" data-ep5-step="2">3 · Pizza Trap</button>
+    </div>
+  </div>
 
-    <div class="story-stage" style="display:flex; flex-direction:column; gap:12px;" data-reveal style="--stagger:1">
-      <div style="display:flex; flex-direction:column; gap:8px;">
-        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;">
-          <div style="display:flex; gap:6px; align-items:center;">
-            <input id="sl-item-in" type="text" class="py-input" style="width:190px;" placeholder="Add cargo (e.g. Bike)">
-            <button id="sl-add-btn" type="button" class="ui-btn is-active">+ Couple (.append)</button>
-            <button id="sl-pop-btn" type="button" class="ui-btn">− Uncouple (.pop)</button>
+  <!-- Story Stage -->
+  <div class="ep3-stage">
+    <!-- SCENE 1: THE OPEN GROCERY CART (LISTS) -->
+    <div class="ep3-panel is-active" data-ep5-panel="0">
+      <div class="ep5s-scene">
+        <div class="ep5s-story-line">
+          <span class="ep5s-pill ep5s-pill-cyan">list [ ]</span>
+          <span>A <strong>list</strong> is an <strong>open cart</strong>. You can add, remove, swap, or sort items anytime!</span>
+        </div>
+
+        <!-- Sculpted Chrome Shopping Cart Diorama -->
+        <div class="ep5s-cart-wrap">
+          <div class="ep5s-cart-rig">
+            <svg class="ep5s-cart-svg" viewBox="0 0 920 280" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+              <defs>
+                <linearGradient id="cChrome" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f8fafc"/>
+                  <stop offset="45%" stop-color="#94a3b8"/>
+                  <stop offset="100%" stop-color="#334155"/>
+                </linearGradient>
+                <linearGradient id="cGrip" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fb7185"/>
+                  <stop offset="100%" stop-color="#be123c"/>
+                </linearGradient>
+                <linearGradient id="cGlass" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="rgba(56,189,248,0.14)"/>
+                  <stop offset="100%" stop-color="rgba(7,20,40,0.68)"/>
+                </linearGradient>
+                <radialGradient id="cFloorGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="rgba(56,189,248,0.28)"/>
+                  <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+                </radialGradient>
+              </defs>
+
+              <!-- Grounded Floor Shadow & Spotlight -->
+              <ellipse cx="485" cy="256" rx="345" ry="18" fill="url(#cFloorGlow)"/>
+              <ellipse cx="485" cy="256" rx="285" ry="9" fill="rgba(0,0,0,0.58)"/>
+
+              <!-- Rear Push Handle Tube + Crimson Grip -->
+              <path d="M138 66 L108 32 L78 32" fill="none" stroke="url(#cChrome)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="44" y="21" width="52" height="22" rx="11" fill="url(#cGrip)" stroke="#fecdd3" stroke-width="1.5"/>
+
+              <!-- Tubular Steel Lower Chassis & Rear Leg Frame -->
+              <path d="M148 186 L186 228 L760 228" fill="none" stroke="url(#cChrome)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M210 186 L232 228" fill="none" stroke="url(#cChrome)" stroke-width="8" stroke-linecap="round"/>
+              <path d="M742 186 L724 228" fill="none" stroke="url(#cChrome)" stroke-width="8" stroke-linecap="round"/>
+              <!-- Lower Wire Utility Rack -->
+              <line x1="214" y1="215" x2="732" y2="215" stroke="#64748b" stroke-width="3.5" stroke-dasharray="14 6"/>
+
+              <!-- Tapered Shopping Cart Basket Shell -->
+              <polygon points="122,64 854,64 786,188 184,188" fill="url(#cGlass)" stroke="url(#cChrome)" stroke-width="6" stroke-linejoin="round"/>
+
+              <!-- Back Wire Mesh (Vertical & Horizontal Ribs) -->
+              <g stroke="rgba(148,163,184,0.28)" stroke-width="2">
+                <line x1="138" y1="95" x2="836" y2="95"/>
+                <line x1="154" y1="126" x2="820" y2="126"/>
+                <line x1="170" y1="157" x2="804" y2="157"/>
+                <line x1="210" y1="66" x2="250" y2="186"/>
+                <line x1="286" y1="66" x2="314" y2="186"/>
+                <line x1="364" y1="66" x2="380" y2="186"/>
+                <line x1="442" y1="66" x2="448" y2="186"/>
+                <line x1="520" y1="66" x2="516" y2="186"/>
+                <line x1="598" y1="66" x2="584" y2="186"/>
+                <line x1="676" y1="66" x2="652" y2="186"/>
+                <line x1="754" y1="66" x2="720" y2="186"/>
+              </g>
+
+              <!-- Bold Top Chrome Rim + Front Corner Bumpers -->
+              <line x1="118" y1="64" x2="858" y2="64" stroke="url(#cChrome)" stroke-width="10" stroke-linecap="round"/>
+              <rect x="844" y="54" width="18" height="20" rx="5" fill="#0ea5e9" stroke="#bae6fd" stroke-width="1.5"/>
+              <rect x="112" y="54" width="18" height="20" rx="5" fill="#0ea5e9" stroke="#bae6fd" stroke-width="1.5"/>
+
+              <!-- Left & Right Caster Forks + Realistic Rubber Wheels -->
+              <g>
+                <path d="M236 226 L224 244 L250 244 L256 226 Z" fill="#64748b"/>
+                <circle cx="242" cy="246" r="21" fill="#0f172a" stroke="#475569" stroke-width="5"/>
+                <circle cx="242" cy="246" r="10" fill="url(#cChrome)"/>
+                <circle cx="242" cy="246" r="3.5" fill="#0f172a"/>
+              </g>
+              <g>
+                <path d="M712 226 L700 244 L726 244 L732 226 Z" fill="#64748b"/>
+                <circle cx="718" cy="246" r="21" fill="#0f172a" stroke="#475569" stroke-width="5"/>
+                <circle cx="718" cy="246" r="10" fill="url(#cChrome)"/>
+                <circle cx="718" cy="246" r="3.5" fill="#0f172a"/>
+              </g>
+            </svg>
+
+            <!-- Live Grocery Items Sitting INSIDE the Basket -->
+            <div id="ep5s-cart-items" class="ep5s-cart-items"></div>
+            <div class="ep5s-cart-rim-glint" aria-hidden="true"></div>
           </div>
-          <button id="tuple-lock-btn" type="button" class="tuple-vault" title="Click to try modifying a tuple">🔒 Tuple Crate: (2026, "Codeville")</button>
         </div>
-        <div id="sl-train" class="train-track"></div>
-      </div>
 
-      <div style="display:grid; grid-template-columns:1.1fr 0.9fr; gap:12px; align-items:center;">
-        <div class="leash-stage">
-          <svg id="leash-svg" viewBox="0 0 420 120" width="100%" height="112" aria-label="Alias vs Clone leash visualization"></svg>
+        <!-- Just 4 Big Friendly Buttons + Live "in" Check -->
+        <div class="ep5s-btn-bar">
+          <button type="button" class="ep5s-big-btn ep5s-blue" data-c5-op="add">+ Add Item</button>
+          <button type="button" class="ep5s-big-btn ep5s-rose" data-c5-op="pop">− Take Last</button>
+          <button type="button" class="ep5s-big-btn ep5s-amber" data-c5-op="swap">Swap Slot 1</button>
+          <button type="button" class="ep5s-big-btn ep5s-green" data-c5-op="sort">Sort A → Z</button>
+          <button type="button" class="ep5s-big-btn ep5s-ghost" data-c5-op="reset">↺ Reset</button>
         </div>
-        <div style="display:flex; flex-direction:column; gap:8px;">
-          <div class="ui-btn-row">
-            <button id="cp-alias-btn" type="button" class="ui-btn is-active">One Basket (B = A)</button>
-            <button id="cp-clone-btn" type="button" class="ui-btn">Clone Basket (B = A[:])</button>
+
+        <div class="ep5s-in-bar">
+          <input id="ep5s-in-q" type="text" class="py-input" style="max-width:130px; padding:6px 10px; font-size:0.78rem;" value="Milk" placeholder="Item...">
+          <button type="button" id="ep5s-in-btn" class="ui-btn is-active">"in" cart?</button>
+          <button type="button" class="ui-btn" data-c5-inq="Apple">Apple</button>
+          <button type="button" class="ui-btn" data-c5-inq="Pizza">Pizza</button>
+          <div id="ep5s-cart-code" class="ep5s-code-pill mono" style="flex:1; width:auto;">cart = ["Apple", "Milk", "Bread", "Cake"]</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 2: THE POLAROID MOMENT (TUPLES) -->
+    <div class="ep3-panel" data-ep5-panel="1">
+      <div class="ep5s-scene">
+        <div class="ep5s-story-line">
+          <span class="ep5s-pill ep5s-pill-gold">tuple ( )</span>
+          <span>A <strong>tuple</strong> is a <strong>printed Polaroid photo</strong> — once snapped, the moment is frozen forever!</span>
+        </div>
+
+        <!-- Camera + Ejected Polaroid Hero Stage -->
+        <div class="ep5s-polaroid-stage">
+          <!-- Retro Instant Camera SVG + Shutter Controls -->
+          <div class="ep5s-cam-col">
+            <svg class="ep5s-cam-svg" viewBox="0 0 180 140" aria-hidden="true">
+              <rect x="20" y="28" width="140" height="92" rx="18" fill="#1e293b" stroke="#94a3b8" stroke-width="3"/>
+              <rect x="34" y="18" width="38" height="14" rx="5" fill="#475569"/>
+              <circle cx="132" cy="46" r="10" fill="#ef4444" stroke="#fecaca" stroke-width="2"/>
+              <rect x="36" y="42" width="30" height="16" rx="4" fill="#fef08a"/>
+              <circle cx="90" cy="76" r="30" fill="#0f172a" stroke="#cbd5e1" stroke-width="5"/>
+              <circle cx="90" cy="76" r="18" fill="#1d4ed8"/>
+              <circle cx="84" cy="70" r="5" fill="rgba(255,255,255,0.65)"/>
+              <rect x="44" y="114" width="92" height="10" rx="4" fill="#020617"/>
+              <rect x="24" y="64" width="18" height="18" rx="3" fill="#22c55e" opacity="0.2"/>
+              <rect x="20" y="88" width="140" height="10" fill="#eab308"/>
+            </svg>
+            <button type="button" class="ep5s-big-btn ep5s-amber" id="ep5s-snap-btn">Snap New Photo</button>
+            <span id="ep5s-cam-hint" class="mono ep5s-cam-hint">6 photos · mixed &amp; nested types</span>
           </div>
-          <button id="cp-mut-btn" type="button" class="btn-primary" style="padding:7px 14px; font-size:0.78rem;">Drop 🍌 into A[0]!</button>
-          <div id="cp-out" class="mono" style="font-size:0.72rem; color:#fde047;"></div>
+
+          <!-- Glossy White Polaroid Frame with Carousel Arrows -->
+          <div class="ep5s-photo-area">
+            <div class="ep5s-carousel">
+              <button type="button" class="ep5s-car-btn" id="ep5s-prev-photo" aria-label="Previous photo">‹</button>
+              <div id="ep5s-polaroid" class="ep5s-polaroid">
+                <div id="ep5s-flash" class="ep5s-flash" aria-hidden="true"></div>
+                <div id="ep5s-photo-art" class="ep5s-photo-art"></div>
+                <div id="ep5s-photo-cap" class="ep5s-photo-cap mono">("Goa", 2026, "2A")</div>
+                <div id="ep5s-photo-types" class="ep5s-photo-types mono"></div>
+                <div id="ep5s-stamp-x" class="ep5s-stamp-x mono" hidden>LOCKED!</div>
+              </div>
+              <button type="button" class="ep5s-car-btn" id="ep5s-next-photo" aria-label="Next photo">›</button>
+            </div>
+            <div class="ep5s-car-dots" id="ep5s-car-dots" role="tablist" aria-label="Choose photo"></div>
+            <div class="ep5s-photo-btns">
+              <button type="button" class="ep5s-big-btn ep5s-rose" id="ep5s-try-erase">Try to Erase Photo</button>
+              <button type="button" class="ep5s-big-btn ep5s-green" id="ep5s-new-copy">Make Copy + "Sunny"</button>
+              <button type="button" class="ep5s-big-btn ep5s-blue" id="ep5s-edit-inner" hidden>+ Add to Inner [ ]</button>
+            </div>
+            <div id="ep5s-polaroid-copy" class="ep5s-copy-note mono" hidden></div>
+          </div>
+        </div>
+
+        <!-- 2 Instant Visual Tricks -->
+        <div class="ep5s-mini-strip">
+          <div class="ep5s-mini-card">
+            <span class="mono ep5s-mini-lbl">CUT INTO TAGS</span>
+            <button type="button" class="ui-btn is-active" id="ep5s-unpack-btn">Unpack Photo</button>
+            <span class="mono ep5s-mini-out" id="ep5s-unpack-out">place, year, tag = photo</span>
+          </div>
+          <div class="ep5s-mini-card">
+            <span class="mono ep5s-mini-lbl">TINY COMMA RULE</span>
+            <div class="ui-btn-row">
+              <button type="button" class="ui-btn is-active" data-s5-comma="no">(5)</button>
+              <button type="button" class="ui-btn" data-s5-comma="yes">(5,)</button>
+            </div>
+            <span id="ep5s-comma-vis" class="ep5s-comma-vis mono">5 (loose int!)</span>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="story-foot" data-reveal style="--stagger:2">
-      <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
-      <div class="story-caption"><strong>The #1 beginner trap:</strong> <code>B = A</code> ties TWO leashes to ONE basket! Always clone with <code>A[:]</code> when you want a separate basket.</div>
-      <div class="spell-pill">B = A[:]  # safe clone!</div>
+    <!-- SCENE 3: ONE PIZZA VS TWO PIZZAS (ALIASING & COPYING) -->
+    <div class="ep3-panel" data-ep5-panel="2">
+      <div class="ep5s-scene">
+        <div class="ep5s-story-line">
+          <span class="ep5s-pill ep5s-pill-rose">B = A vs B = A[:]</span>
+          <span>Watch the <strong>Twin Leash (<code>["Rock","Jazz"]</code>)</strong> &amp; <strong>Pizza + Dip</strong> stay perfectly in sync!</span>
+        </div>
+
+        <!-- Clear 3-Mode Switch -->
+        <div class="ep5s-btn-bar">
+          <button type="button" class="ep5s-mode-btn is-active" data-p5-mode="share">Alias (B = A)</button>
+          <button type="button" class="ep5s-mode-btn" data-p5-mode="copy">Shallow (B = A[:])</button>
+          <button type="button" class="ep5s-mode-btn" data-p5-mode="deep">Deep Copy (deepcopy)</button>
+        </div>
+
+        <!-- Side-by-side: LEFT 1st-Edition Twin Leash | RIGHT Animated Pizza Table -->
+        <div class="ep5s-pizza-split">
+          <div id="ep5s-analogy-panel" class="ep5s-analogy-panel">
+            <div class="ep5s-an-head">
+              <span class="mono ep5s-mini-lbl">TWIN LEASH (PYTHON)</span>
+              <span id="ep5s-an-tag" class="ep5s-an-tag mono is-bad">ALIAS</span>
+            </div>
+
+            <div class="ep5s-leash-box">
+              <svg id="ep5s-leash-svg" viewBox="0 0 420 186" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-label="Tag A and Tag B twin leash diagram synced with pizza"></svg>
+            </div>
+
+            <div id="ep5s-an-verdict" class="ep5s-an-verdict mono">A is B → True · Both point to 1 basket</div>
+          </div>
+
+          <div id="ep5s-table-stage" class="ep5s-table-stage">
+            <svg id="ep5s-pizza-svg" viewBox="0 0 680 225" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-label="Ada and Py sharing one pizza vs shallow copy vs deep copy"></svg>
+          </div>
+        </div>
+
+        <!-- Synced Action Controls -->
+        <div class="ep5s-btn-bar">
+          <button type="button" class="ep5s-big-btn ep5s-rose" id="ep5s-drop-banana">Change A[0] (🍌 / Spicy Chilli)</button>
+          <button type="button" class="ep5s-big-btn ep5s-amber" id="ep5s-drop-nested">Change A[1][0] (🍌 / Hot Dip)</button>
+          <button type="button" class="ep5s-big-btn ep5s-ghost" id="ep5s-pizza-reset">↺ Reset</button>
+        </div>
+
+        <div id="ep5s-pizza-msg" class="ep5s-code-pill mono">A is B → True! Try changing A[0] or A[1][0] to compare both stories.</div>
+      </div>
     </div>
+  </div>
+
+  <!-- Friendly Py Footer -->
+  <div class="story-foot" style="padding:8px 14px;">
+    <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
+    <div id="ep5-story-msg" class="story-caption"><strong>Think of a list like an open shopping cart!</strong> Click any button above to watch Python update it live.</div>
+    <div id="ep5-spell" class="spell-pill">cart = [...]  # open &amp; changeable</div>
   </div>
 </section>

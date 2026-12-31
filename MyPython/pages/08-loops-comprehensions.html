@@ -1,39 +1,179 @@
-<section aria-label="Act III Episode 8 The Energy Conveyor">
-  <div class="story-slide">
-    <div class="story-head" data-reveal style="--stagger:0">
-      <div class="story-eyebrow">Act III · Ep 08 · Lab 10 · Loops, Comprehensions &amp; yield</div>
-      <h2 class="story-title">The <span class="accent-text">Energy Conveyor</span></h2>
+<section aria-label="Inside Coach B1-3A: Loops, Flowchart, range() and Jump Statements" class="ep4-slide ep8-slide">
+  <!-- Integrated Coach Header -->
+  <div class="ep3-topbar">
+    <button type="button" class="ui-btn" data-goto="1" style="color:#fde047; border-color:rgba(250,204,21,0.4);">← Platform</button>
+    <div class="ep3-title-group">
+      <span class="mono" style="font-size:0.62rem; color:#4ade80; font-weight:700; letter-spacing:0.1em;">B1·3A · LAB 10 · LOOPS, RANGE &amp; JUMPS</span>
+      <h2 class="ep3-title">Loops: <span class="accent-text">Compare</span> · Flow · <code>range()</code> · Jumps</h2>
     </div>
+    <div class="ep3-tabs" role="tablist" aria-label="Loop chapters">
+      <button type="button" class="ep3-tab is-active" role="tab" data-ep8-step="0">1 · Compare Loops</button>
+      <button type="button" class="ep3-tab" role="tab" data-ep8-step="1">2 · Flow Diagram</button>
+      <button type="button" class="ep3-tab" role="tab" data-ep8-step="2">3 · range()</button>
+      <button type="button" class="ep3-tab" role="tab" data-ep8-step="3">4 · break / continue / pass</button>
+    </div>
+  </div>
 
-    <div class="story-stage" style="display:flex; flex-direction:column; gap:12px;" data-reveal style="--stagger:1">
-      <div class="ui-btn-row" style="justify-content:center;">
-        <button type="button" class="ui-btn is-active" data-l8-mode="for">👷 for Loop (One-by-one)</button>
-        <button type="button" class="ui-btn" data-l8-mode="comp">⚡ List Comp (All-at-once)</button>
-        <button type="button" class="ui-btn" data-l8-mode="gen">💧 Generator yield (Lazy RAM)</button>
-      </div>
-
-      <div id="l8-cells" class="conv-belt"></div>
-
-      <div style="display:grid; grid-template-columns:auto 1fr; gap:14px; align-items:center;">
-        <div class="ui-btn-row">
-          <button id="l8-play" type="button" class="btn-primary" style="padding:7px 14px; font-size:0.78rem;">Run Belt ▶</button>
-          <button id="l8-step" type="button" class="ui-btn">Step</button>
-          <button id="l8-reset" type="button" class="ui-btn">Reset</button>
+  <!-- Full-Height Stage -->
+  <div class="ep3-stage">
+    <!-- TAB 1: COMPARE ALL LOOP TYPES (EVERYDAY EXAMPLE: WASHING 5 DISHES) -->
+    <div class="ep3-panel is-active" data-ep8-panel="0">
+      <div class="ep8-scene">
+        <div class="ep5s-story-line">
+          <span class="ep5s-pill ep7-pill-green">EVERYDAY LOOP</span>
+          <span>Think of <strong>washing 5 dinner plates</strong> — compare all ways Python repeats work!</span>
         </div>
-        <div class="ram-gauge">
-          <span style="color:#94a3b8;">RAM used:</span>
-          <div class="ram-bar"><div id="l8-ram-fill" class="ram-fill" style="width:12%; background:#22c55e;"></div></div>
-          <span id="l8-ram-lbl" style="color:#86efac;">Low</span>
+
+        <div id="ep8-cmp-grid" class="ep8-cmp-grid"></div>
+
+        <!-- Big-Screen Animated Dishwashing Sink -->
+        <div class="ep8-demo-bar ep8-sink-bar">
+          <svg id="ep8-sink-svg" viewBox="0 0 740 120" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-label="Animated kitchen sink washing 5 plates"></svg>
+          <div class="ep8-sink-ctrl">
+            <button type="button" class="ep5s-big-btn ep5s-green" id="ep8-cmp-run">Wash Plates ▶</button>
+            <button type="button" class="ep5s-big-btn ep5s-ghost" id="ep8-cmp-reset">↺ Reset</button>
+          </div>
+        </div>
+
+        <div class="ep8-rule-strip mono">
+          <span><strong>for</strong> known count</span>
+          <span><strong>for-each</strong> direct items</span>
+          <span><strong>while</strong> until False</span>
+          <span><strong>do-while</strong> run once first</span>
+          <span><strong>while True</strong> infinite (needs break!)</span>
         </div>
       </div>
-
-      <div id="l8-out" class="mono" style="font-size:0.76rem; color:#fde047; text-align:center;"></div>
     </div>
 
-    <div class="story-foot" data-reveal style="--stagger:2">
-      <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
-      <div class="story-caption"><strong>Only even crates get squared (`x * x`).</strong> Use a <code>generator</code> when processing millions of items — it never floods RAM!</div>
-      <div id="l8-code" class="spell-pill">[x*x for x in r if x%2==0]</div>
+    <!-- TAB 2: INTERACTIVE LOOP FLOW DIAGRAM -->
+    <div class="ep3-panel" data-ep8-panel="1">
+      <div class="ep8-scene">
+        <div class="ep5s-story-line">
+          <span class="ep5s-pill ep5s-pill-cyan">FLOW DIAGRAM</span>
+          <span>Watch the glowing arrow <strong>loop back</strong> until the diamond turns <code>False</code>!</span>
+        </div>
+
+        <div class="ep5s-btn-bar">
+          <button type="button" class="ep5s-mode-btn is-active" data-ep8-ft="for">for (count 1 → 3)</button>
+          <button type="button" class="ep5s-mode-btn" data-ep8-ft="foreach">for-each (items)</button>
+          <button type="button" class="ep5s-mode-btn" data-ep8-ft="while">while (battery &gt; 0%)</button>
+          <button type="button" class="ep5s-mode-btn" data-ep8-ft="dowhile">do-while (run first!)</button>
+          <button type="button" class="ep5s-mode-btn ep8-inf-pill" data-ep8-ft="inf">Infinite (while True)</button>
+        </div>
+
+        <div class="ep8-flow-split">
+          <div class="ep8-flow-stage">
+            <svg id="ep8-flow-svg" viewBox="0 0 760 250" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-label="Interactive loop flow diagram"></svg>
+          </div>
+          <div id="ep8-fl-side" class="ep8-fl-side" aria-label="Live loop counter or battery gauge"></div>
+        </div>
+
+        <div class="ep8-flow-foot">
+          <div class="ep5s-btn-bar">
+            <button type="button" class="ep5s-big-btn ep5s-green" id="ep8-fl-step">Step ▶</button>
+            <button type="button" class="ep5s-big-btn ep5s-blue" id="ep8-fl-auto">Auto Run</button>
+            <button type="button" class="ep5s-big-btn ep5s-ghost" id="ep8-fl-reset">↺ Reset</button>
+          </div>
+          <div id="ep8-fl-out" class="ep5s-code-pill mono" style="width:auto; flex:1;">Click Step ▶ to start walking the loop!</div>
+        </div>
+      </div>
     </div>
+
+    <!-- TAB 3: RANGE(START, STOP, STEP) WITH 3D HORIZONTAL LEVERS -->
+    <div class="ep3-panel" data-ep8-panel="2">
+      <div class="ep8-scene">
+        <div class="ep5s-story-line">
+          <span class="ep5s-pill ep5s-pill-gold">range(start, stop, step)</span>
+          <span>Think of <strong>hopping on stepping stones</strong> — Python <strong>stops BEFORE</strong> the <code>stop</code> line!</span>
+        </div>
+
+        <div class="ep8-range-stage">
+          <svg id="ep8-range-svg" viewBox="0 0 820 165" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-label="Visual range number line hops"></svg>
+        </div>
+
+        <div class="ep8-range-ctrl">
+          <div class="ep8-rlevers">
+            <div class="ep4-hlever-row" style="--lc:#38bdf8; --lg:#0284c7;">
+              <span class="cab-name ep4-hrow-name">start</span>
+              <span id="ep8-rsv" class="cab-led ep4-hrow-led">0</span>
+              <span class="ep4-endcap ep4-endcap-r">-4</span>
+              <div id="ep8-rs-slot" class="ep4-hslot" role="slider" tabindex="0" aria-label="range start" aria-valuemin="-4" aria-valuemax="12" aria-valuenow="0">
+                <span class="ep4-hticks"></span><span id="ep8-rs-fill" class="ep4-hfill"></span><span id="ep8-rs-knob" class="ep4-hknob"></span>
+              </div>
+              <span class="ep4-endcap">12</span>
+              <input id="ep8-rs" type="range" min="-4" max="12" value="0" hidden>
+            </div>
+            <div class="ep4-hlever-row" style="--lc:#facc15; --lg:#ca8a04;">
+              <span class="cab-name ep4-hrow-name">stop</span>
+              <span id="ep8-rev" class="cab-led ep4-hrow-led">10</span>
+              <span class="ep4-endcap ep4-endcap-r">-4</span>
+              <div id="ep8-re-slot" class="ep4-hslot" role="slider" tabindex="0" aria-label="range stop" aria-valuemin="-4" aria-valuemax="14" aria-valuenow="10">
+                <span class="ep4-hticks"></span><span id="ep8-re-fill" class="ep4-hfill"></span><span id="ep8-re-knob" class="ep4-hknob"></span>
+              </div>
+              <span class="ep4-endcap">14</span>
+              <input id="ep8-re" type="range" min="-4" max="14" value="10" hidden>
+            </div>
+            <div id="ep8-rst-row" class="ep4-hlever-row" style="--lc:#4ade80; --lg:#15803d;">
+              <span class="cab-name ep4-hrow-name">step</span>
+              <span id="ep8-rtv" class="cab-led ep4-hrow-led">2</span>
+              <span class="ep4-endcap ep4-endcap-r">-3</span>
+              <div id="ep8-rt-slot" class="ep4-hslot" role="slider" tabindex="0" aria-label="range step" aria-valuemin="-3" aria-valuemax="4" aria-valuenow="2">
+                <span class="ep4-hticks"></span><span id="ep8-rt-fill" class="ep4-hfill"></span><span id="ep8-rt-knob" class="ep4-hknob"></span>
+              </div>
+              <span class="ep4-endcap">4</span>
+              <input id="ep8-rt" type="range" min="-3" max="4" value="2" hidden>
+            </div>
+          </div>
+
+          <div class="ep8-rpresets">
+            <span class="mono ep5s-mini-lbl">QUICK PRESETS</span>
+            <div class="ui-btn-row" style="justify-content:center;">
+              <button type="button" class="ui-btn" data-ep8-rp="0,5,1">range(5)</button>
+              <button type="button" class="ui-btn" data-ep8-rp="2,10,1">range(2,10)</button>
+              <button type="button" class="ui-btn" data-ep8-rp="0,10,2">range(0,10,2)</button>
+              <button type="button" class="ui-btn" data-ep8-rp="10,0,-2">range(10,0,-2)</button>
+            </div>
+            <div id="ep8-r-out" class="ep5s-code-pill mono" style="width:100%;">list(range(0, 10, 2)) → [0, 2, 4, 6, 8]</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: JUMPING STATEMENTS (BREAK, CONTINUE, PASS) -->
+    <div class="ep3-panel" data-ep8-panel="3">
+      <div class="ep8-scene">
+        <div class="ep5s-story-line">
+          <span class="ep5s-pill ep5s-pill-rose">break · continue · pass</span>
+          <span>Checking <strong>6 apples in a row</strong> — watch what happens at bad apple <strong>#3</strong>!</span>
+        </div>
+
+        <div class="ep5s-btn-bar">
+          <button type="button" class="ep5s-mode-btn is-active" data-ep8-j="break">break (STOP loop!)</button>
+          <button type="button" class="ep5s-mode-btn" data-ep8-j="continue">continue (SKIP #3!)</button>
+          <button type="button" class="ep5s-mode-btn" data-ep8-j="pass">pass (Do nothing)</button>
+        </div>
+
+        <div id="ep8-jump-row" class="ep8-jump-row"></div>
+
+        <div class="ep8-jump-split">
+          <pre id="ep8-jump-code" class="ep3-cell-out ep8-jump-code"></pre>
+          <div class="ep8-jump-right">
+            <div class="ep5s-btn-bar">
+              <button type="button" class="ep5s-big-btn ep5s-green" id="ep8-j-run">Run Line ▶</button>
+              <button type="button" class="ep5s-big-btn ep5s-blue" id="ep8-j-step">Step</button>
+              <button type="button" class="ep5s-big-btn ep5s-ghost" id="ep8-j-reset">↺ Reset</button>
+            </div>
+            <div id="ep8-jump-out" class="ep5s-code-pill mono" style="width:100%;">Kept apples: [ ]</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cohesive Dynamic Py Footer -->
+  <div class="story-foot" style="padding:8px 14px;">
+    <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
+    <div id="ep8-story-msg" class="story-caption"><strong>Loops automate boring repetition!</strong> Pick a tab above to compare loop types, trace the flowchart, hop with <code>range()</code>, or test jumps.</div>
+    <div id="ep8-spell" class="spell-pill">for plate in range(5):</div>
   </div>
 </section>

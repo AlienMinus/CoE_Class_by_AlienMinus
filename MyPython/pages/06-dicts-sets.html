@@ -1,49 +1,103 @@
-<section aria-label="Act II Episode 6 Campfires and Bank Locker Wall">
-  <div class="story-slide">
-    <div class="story-head" data-reveal style="--stagger:0">
-      <div class="story-eyebrow">Act II · Ep 06 · Labs 7–8 · Dictionaries &amp; Sets</div>
-      <h2 class="story-title">Two <span class="accent-text">Campfires</span> &amp; The Locker Wall</h2>
+<section aria-label="Inside Coach S3-S4: Phone Contacts and VIP Campfire" class="ep4-slide ep6-slide">
+  <!-- Clean Integrated Coach Header -->
+  <div class="ep3-topbar">
+    <button type="button" class="ui-btn" data-goto="1" style="color:#fde047; border-color:rgba(250,204,21,0.4);">← Platform</button>
+    <div class="ep3-title-group">
+      <span class="mono" style="font-size:0.62rem; color:#38bdf8; font-weight:700; letter-spacing:0.1em;">S3·SL &amp; S4·SL · LABS 7–8</span>
+      <h2 class="ep3-title">Phone <span class="accent-text">Contacts</span> &amp; VIP Campfire</h2>
     </div>
+    <div class="ep3-tabs" role="tablist" aria-label="Dictionary and Set scenes">
+      <button type="button" class="ep3-tab is-active" role="tab" data-ep6-step="0">1 · Contacts (dict)</button>
+      <button type="button" class="ep3-tab" role="tab" data-ep6-step="1">2 · VIP Camp (set)</button>
+    </div>
+  </div>
 
-    <div class="story-stage" style="display:grid; grid-template-columns:1fr 1fr; gap:14px;" data-reveal style="--stagger:1">
-      <div style="display:flex; flex-direction:column; gap:8px;">
-        <span class="mono" style="font-size:0.64rem; color:#06b6d4; font-weight:700;">🔥 SET CAMPFIRES (No Duplicates Allowed!)</span>
-        <div class="ui-btn-row">
-          <button type="button" class="ui-btn is-active" data-venn="union">A | B</button>
-          <button type="button" class="ui-btn" data-venn="inter">A &amp; B</button>
-          <button type="button" class="ui-btn" data-venn="diff">A − B</button>
-          <button type="button" class="ui-btn" data-venn="sym">A ^ B</button>
+  <!-- Full-Height Stage -->
+  <div class="ep3-stage">
+    <!-- SCENE 1: SMARTPHONE CONTACTS (DICTIONARIES) -->
+    <div class="ep3-panel is-active" data-ep6-panel="0">
+      <div class="ep6-scene">
+        <div class="ep5s-story-line">
+          <span class="ep5s-pill ep5s-pill-gold">dict { name: number }</span>
+          <span>A <strong>dictionary</strong> is your <strong>phone contacts</strong> — look up a <strong>name (key)</strong> to get the <strong>number (value)</strong> instantly!</span>
         </div>
-        <div class="venn-wrap" style="padding:4px;">
-          <svg viewBox="0 0 320 155" width="100%" height="148" aria-label="Set Venn campfires">
-            <circle id="vn-a" cx="122" cy="78" r="58" fill="rgba(6,182,212,0.34)" stroke="#06b6d4" stroke-width="2.5"/>
-            <circle id="vn-b" cx="198" cy="78" r="58" fill="rgba(34,197,94,0.3)" stroke="#22c55e" stroke-width="2.5"/>
-            <text id="vn-l" x="88" y="83" fill="#fff" font-family="monospace" font-size="14" font-weight="700">1, 2</text>
-            <text id="vn-m" x="155" y="83" fill="#facc15" font-family="monospace" font-size="15" font-weight="700">3</text>
-            <text id="vn-r" x="216" y="83" fill="#fff" font-family="monospace" font-size="14" font-weight="700">4, 5</text>
-            <text x="86" y="34" fill="#67e8f9" font-family="monospace" font-size="11" font-weight="700">CAMP A</text>
-            <text x="192" y="34" fill="#86efac" font-family="monospace" font-size="11" font-weight="700">CAMP B</text>
-          </svg>
+
+        <!-- Smartphone Contacts App Grid -->
+        <div class="ep6-phone-app">
+          <div class="ep6-phone-bar">
+            <span class="ep6-phone-title">Contacts</span>
+            <span id="ep6-call-pill" class="ep6-call-pill mono">READY</span>
+          </div>
+          <div id="ep6-wall" class="ep6-contacts-grid" aria-label="Phone contacts dictionary"></div>
         </div>
-        <div id="vn-out" class="mono" style="font-size:0.74rem; color:#86efac; text-align:center;"></div>
+
+        <!-- Search / Action Bar -->
+        <div class="ep6-counter">
+          <div class="ep6-key-row">
+            <input id="ep6-key-in" type="text" class="py-input" style="max-width:160px;" value="Mom" placeholder="Search name...">
+            <div class="ui-btn-row">
+              <button type="button" class="ui-btn" data-ep6-pick="Mom">Mom</button>
+              <button type="button" class="ui-btn" data-ep6-pick="Py">Py</button>
+              <button type="button" class="ui-btn" data-ep6-pick="Ghost">Ghost (unsaved)</button>
+            </div>
+            <div class="ui-btn-row">
+              <button type="button" class="ep6-act-btn ep6-btn-blue" id="ep6-open-raw">d[name]</button>
+              <button type="button" class="ep6-act-btn ep6-btn-green" id="ep6-open-get">d.get(name)</button>
+              <button type="button" class="ep6-act-btn ep6-btn-amber" id="ep6-add-btn">+ Save "Coach"</button>
+              <button type="button" class="ep6-act-btn ep6-btn-ghost" id="ep6-pop-btn">Delete</button>
+            </div>
+          </div>
+
+          <div class="ep6-view-row mono">
+            <span>HIGHLIGHT:</span>
+            <button type="button" class="ui-btn is-active" data-ep6-view="all">All</button>
+            <button type="button" class="ui-btn" data-ep6-view="keys">.keys() Names</button>
+            <button type="button" class="ui-btn" data-ep6-view="values">.values() Numbers</button>
+            <button type="button" class="ui-btn" data-ep6-view="items">.items() Pairs</button>
+            <span id="ep6-dict-out" class="ep6-dict-out">Calling "Mom" → 98765-11220</span>
+          </div>
+        </div>
       </div>
+    </div>
 
-      <div style="display:flex; flex-direction:column; gap:8px;">
-        <span class="mono" style="font-size:0.64rem; color:#facc15; font-weight:700;">🔐 DICTIONARY LOCKER WALL (Key → Value)</span>
-        <div style="display:flex; gap:6px;">
-          <input id="dk-key" type="text" class="py-input" value="Thriller">
-          <button id="dk-find-btn" type="button" class="ui-btn is-active">Open</button>
-          <button type="button" class="ui-btn" data-dk-pre="Ghost">Missing</button>
+    <!-- SCENE 2: VIP CAMPFIRE CLUB (SETS) -->
+    <div class="ep3-panel" data-ep6-panel="1">
+      <div class="ep6-scene">
+        <div class="ep5s-story-line">
+          <span class="ep5s-pill ep5s-pill-cyan">set { }</span>
+          <span>A <strong>set</strong> is a <strong>VIP campfire</strong> — only unique campers get in, duplicates bounce right off!</span>
         </div>
-        <div id="dk-lockers" class="locker-grid"></div>
-        <div id="dk-out" class="mono" style="font-size:0.72rem; color:#fde047;"></div>
+
+        <!-- Operation Spotlight Pills -->
+        <div class="ep5s-btn-bar">
+          <button type="button" class="ep5s-mode-btn is-active" data-ep6-op="union">All Campers (A | B)</button>
+          <button type="button" class="ep5s-mode-btn" data-ep6-op="inter">In Both (A &amp; B)</button>
+          <button type="button" class="ep5s-mode-btn" data-ep6-op="diff">Only Camp A (A − B)</button>
+          <button type="button" class="ep5s-mode-btn" data-ep6-op="sym">Only One (A ^ B)</button>
+        </div>
+
+        <!-- Animated Campfire Venn SVG -->
+        <div class="ep6-camp-stage">
+          <svg id="ep6-camp-svg" viewBox="0 0 680 230" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-label="Camp A and Camp B sets with flickering campfires and unique camper badges"></svg>
+          <div id="ep6-bounce-toast" class="ep6-bounce-toast mono" hidden>🤖 ALREADY IN! No duplicates allowed!</div>
+        </div>
+
+        <!-- Duplicate Bouncer & List Cleaner -->
+        <div class="ep6-set-foot">
+          <div class="ep5s-btn-bar">
+            <button type="button" class="ep5s-big-btn ep5s-rose" id="ep6-dup-btn">Try Adding "Py" Again!</button>
+            <button type="button" class="ep5s-big-btn ep5s-green" id="ep6-clean-btn">Clean [1, 2, 2, 3, 3, 3] → set()</button>
+          </div>
+          <div id="ep6-set-out" class="ep5s-code-pill mono" style="width:auto; flex:1;">A | B → {"Ada", "Sam", "Py", "Leo", "Maya"}</div>
+        </div>
       </div>
     </div>
+  </div>
 
-    <div class="story-foot" data-reveal style="--stagger:2">
-      <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
-      <div class="story-caption"><strong>Sets</strong> keep only unique campers. <strong>Dictionaries</strong> give instant locker access — use <code>.get()</code> so missing keys never set off the alarm!</div>
-      <div class="spell-pill">albums.get("Ghost", "None")</div>
-    </div>
+  <!-- Cohesive Dynamic Py Caption Footer -->
+  <div class="story-foot" style="padding:8px 14px;">
+    <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
+    <div id="ep6-story-msg" class="story-caption"><strong>Dictionaries match nameplates to values!</strong> Try opening <code>"Ghost"</code> with <code>d[key]</code> vs <code>d.get(key)</code>.</div>
+    <div id="ep6-spell" class="spell-pill">albums.get("Ghost", "Empty")</div>
   </div>
 </section>

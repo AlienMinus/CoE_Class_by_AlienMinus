@@ -1,51 +1,169 @@
-<section aria-label="Act III Episode 7 The Velvet Rope Bouncer">
-  <div class="story-slide">
-    <div class="story-head" data-reveal style="--stagger:0">
-      <div class="story-eyebrow">Act III · Ep 07 · Lab 9 · Conditions &amp; Boolean Logic</div>
-      <h2 class="story-title">The <span class="accent-text">Velvet Rope</span> Bouncer</h2>
+<section aria-label="Inside Coach M1-3E: Conditions, Flowchart, Match-Case and Booleans" class="ep4-slide ep7-slide">
+  <!-- Integrated Coach Header -->
+  <div class="ep3-topbar">
+    <button type="button" class="ui-btn" data-goto="1" style="color:#fde047; border-color:rgba(250,204,21,0.4);">← Platform</button>
+    <div class="ep3-title-group">
+      <span class="mono" style="font-size:0.62rem; color:#4ade80; font-weight:700; letter-spacing:0.1em;">M1·3E · LAB 9 · CONDITIONS &amp; BOOLEAN LOGIC</span>
+      <h2 class="ep3-title">Decisions: <span class="accent-text">Ride Gate</span> · Flowchart · Match</h2>
     </div>
+    <div class="ep3-tabs" role="tablist" aria-label="Condition chapters">
+      <button type="button" class="ep3-tab is-active" role="tab" data-ep7-step="0">1 · Ride Gate</button>
+      <button type="button" class="ep3-tab" role="tab" data-ep7-step="1">2 · Flowchart</button>
+      <button type="button" class="ep3-tab" role="tab" data-ep7-step="2">3 · match-case</button>
+      <button type="button" class="ep3-tab" role="tab" data-ep7-step="3">4 · Switches</button>
+    </div>
+  </div>
 
-    <div class="story-stage" style="display:flex; flex-direction:column; gap:12px;" data-reveal style="--stagger:1">
-      <div class="club-scene">
-        <div id="c7-spot" class="club-spotlight" style="background:#ef4444;"></div>
-        <div id="c7-guest" class="guest-actor">
-          <div id="c7-bubble" style="background:#f8fafc; color:#0f172a; font-family:var(--font-mono); font-size:0.68rem; font-weight:700; padding:4px 9px; border-radius:10px;">Age: 16</div>
-          <svg viewBox="0 0 60 90" width="58" height="86" aria-hidden="true">
-            <circle cx="30" cy="20" r="14" fill="#fde047" stroke="#0f172a" stroke-width="2.5"/>
-            <circle cx="25" cy="18" r="2.2" fill="#0f172a"/><circle cx="35" cy="18" r="2.2" fill="#0f172a"/>
-            <path d="M24 25q6 4 12 0" fill="none" stroke="#0f172a" stroke-width="2"/>
-            <rect x="16" y="36" width="28" height="32" rx="9" fill="#3b82f6"/>
-            <rect x="18" y="68" width="9" height="18" rx="4" fill="#1e293b"/>
-            <rect x="33" y="68" width="9" height="18" rx="4" fill="#1e293b"/>
-          </svg>
+  <!-- Full-Height Stage -->
+  <div class="ep3-stage">
+    <!-- SCENE 1: REAL-WORLD THEME PARK 3-GATE CHECKER -->
+    <div class="ep3-panel is-active" data-ep7-panel="0">
+      <div class="ep7-scene">
+        <div class="ep5s-story-line">
+          <span class="ep5s-pill ep7-pill-green">if / elif / else</span>
+          <span>Real-world rule: the <strong>FIRST</strong> gate that says <code>True</code> opens — all others are skipped!</span>
         </div>
 
-        <div id="c7-decision" style="position:relative; z-index:3; text-align:center; padding-bottom:36px;">
-          <div id="c7-res" style="font-family:var(--font-display); font-size:1.35rem; font-weight:700; color:#fca5a5;">WAIT OUTSIDE</div>
-          <div id="c7-why" class="mono" style="font-size:0.7rem; color:#cbd5e1;">age &gt; 18 or vip_pass → False</div>
+        <div class="ep7-split">
+          <div class="ep7-trace-card">
+            <div class="ep7-card-head mono">
+              <span>LIVE CHECK ORDER</span>
+              <span id="ep7-status-pill" class="ep7-status-pill">MATCH: CAROUSEL</span>
+            </div>
+            <div id="ep7-trace" class="ep7-trace mono"></div>
+            <div id="ep7-verdict" class="ep7-verdict mono">height = 125 cm · fast_pass = False</div>
+          </div>
+
+          <div class="ep7-park-stage">
+            <svg id="ep7-park-svg" viewBox="0 0 560 250" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-label="Amusement park 3-gate height checker"></svg>
+          </div>
         </div>
 
-        <div id="c7-door" class="club-door" style="background:linear-gradient(180deg,#1e1b4b,#0f172a);">
-          <div id="c7-rope" class="velvet-rope"></div>
-          <span style="font-size:0.65rem; letter-spacing:0.14em; color:#facc15;">CODEVILLE LIVE</span>
-          <span id="c7-stage" style="font-size:1.05rem; color:#e2e8f0;">AC/DC</span>
-          <span style="font-size:0.62rem; color:#94a3b8;">Pink Floyd @ 18</span>
+        <div class="ep7-ctrl-bar">
+          <div class="ep7-lever-wrap" style="--lc:#4ade80; --lg:#15803d;">
+            <span class="mono ep7-ctrl-lbl">height</span>
+            <span id="ep7-h-led" class="cab-led ep4-led-wide">125 cm</span>
+            <span class="ep4-endcap">80</span>
+            <div id="ep7-h-slot" class="ep4-hslot" role="slider" tabindex="0" aria-label="Rider height in centimeters" aria-valuemin="80" aria-valuemax="180" aria-valuenow="125">
+              <span class="ep4-hticks"></span>
+              <span id="ep7-h-fill" class="ep4-hfill"></span>
+              <span id="ep7-h-knob" class="ep4-hknob"></span>
+            </div>
+            <span class="ep4-endcap">180</span>
+            <input id="ep7-h-in" type="range" min="80" max="180" value="125" hidden>
+          </div>
+
+          <div class="ep7-ctrl-right">
+            <button type="button" id="ep7-pass-btn" class="ep5s-big-btn ep5s-ghost">🎟 Fast Pass: OFF</button>
+            <div class="ui-btn-row">
+              <button type="button" class="ui-btn" data-ep7-pre="95">95 cm</button>
+              <button type="button" class="ui-btn" data-ep7-pre="125">125 cm</button>
+              <button type="button" class="ui-btn" data-ep7-pre="155">155 cm</button>
+            </div>
+          </div>
         </div>
       </div>
+    </div>
 
-      <div style="display:grid; grid-template-columns:1fr auto auto; gap:12px; align-items:center;">
-        <label class="mono" style="font-size:0.76rem;">Walk guest age: <strong id="c7-age-v" style="color:#facc15;">16</strong>
-          <input id="c7-age" type="range" class="py-slider" min="10" max="26" value="16">
-        </label>
-        <button id="c7-vip-btn" type="button" class="ui-btn">🎟 VIP Pass: False</button>
-        <span class="mono" style="font-size:0.68rem; color:#94a3b8;">Try 18! Try VIP!</span>
+    <!-- SCENE 2: LIVE IF-ELIF-ELSE FLOWCHART (EXAM GRADES) -->
+    <div class="ep3-panel" data-ep7-panel="1">
+      <div class="ep7-scene">
+        <div class="ep5s-story-line">
+          <span class="ep5s-pill ep5s-pill-cyan">FLOWCHART</span>
+          <span>Follow the <strong>glowing arrow</strong> from <code>START</code> — each diamond asks a Yes / No question!</span>
+        </div>
+
+        <div class="ep7-flow-stage">
+          <svg id="ep7-flow-svg" viewBox="0 0 840 270" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-label="Interactive if-elif-else exam grade flowchart"></svg>
+        </div>
+
+        <div class="ep7-ctrl-bar">
+          <div class="ep7-lever-wrap" style="--lc:#38bdf8; --lg:#0284c7;">
+            <span class="mono ep7-ctrl-lbl" style="color:#38bdf8;">score</span>
+            <span id="ep7-s-led" class="cab-led ep4-led-wide">82%</span>
+            <span class="ep4-endcap">0</span>
+            <div id="ep7-s-slot" class="ep4-hslot" role="slider" tabindex="0" aria-label="Exam score percentage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="82">
+              <span class="ep4-hticks"></span>
+              <span id="ep7-s-fill" class="ep4-hfill"></span>
+              <span id="ep7-s-knob" class="ep4-hknob"></span>
+            </div>
+            <span class="ep4-endcap">100</span>
+            <input id="ep7-s-in" type="range" min="0" max="100" value="82" hidden>
+          </div>
+
+          <div class="ep7-ctrl-right">
+            <div class="ui-btn-row">
+              <button type="button" class="ui-btn" data-ep7-sc="95">95 (A)</button>
+              <button type="button" class="ui-btn" data-ep7-sc="82">82 (B)</button>
+              <button type="button" class="ui-btn" data-ep7-sc="62">62 (C)</button>
+              <button type="button" class="ui-btn" data-ep7-sc="35">35 (Retry)</button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="story-foot" data-reveal style="--stagger:2">
-      <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
-      <div class="story-caption"><strong><code>if / elif / else</code> is a bouncer.</strong> Python checks doors top-to-bottom and opens the <em>first</em> one that says <code>True</code>!</div>
-      <div class="spell-pill">if age &gt; 18 or vip: ...</div>
+    <!-- SCENE 3: MATCH-CASE TRAFFIC LIGHT (PYTHON 3.10+) -->
+    <div class="ep3-panel" data-ep7-panel="2">
+      <div class="ep7-scene">
+        <div class="ep5s-story-line">
+          <span class="ep5s-pill ep5s-pill-gold">match / case</span>
+          <span>Cleaner than long <code>elif</code> chains! Match one exact value like a <strong>traffic light</strong>.</span>
+        </div>
+
+        <div class="ep7-match-split">
+          <!-- Left: Real Traffic Signal SVG -->
+          <div class="ep7-signal-stage">
+            <svg id="ep7-signal-svg" viewBox="0 0 220 260" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-label="Interactive traffic signal for match-case"></svg>
+            <div id="ep7-sig-action" class="ep7-sig-action mono">STOP! Wait behind line</div>
+          </div>
+
+          <!-- Right: Live Synced match-case Code -->
+          <div class="ep7-match-code-card">
+            <div class="ep7-card-head mono">
+              <span>PYTHON 3.10+ MATCH / CASE</span>
+              <span id="ep7-match-pill" class="ep7-status-pill">case "red":</span>
+            </div>
+            <div id="ep7-match-lines" class="ep7-trace mono"></div>
+            <div class="ep5s-btn-bar">
+              <button type="button" class="ep5s-big-btn ep5s-rose" data-ep7-sig="red">Red</button>
+              <button type="button" class="ep5s-big-btn ep5s-amber" data-ep7-sig="yellow">Yellow</button>
+              <button type="button" class="ep5s-big-btn ep5s-green" data-ep7-sig="green">Green</button>
+              <button type="button" class="ep5s-big-btn ep5s-ghost" data-ep7-sig="blue">"blue" (other)</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
+
+    <!-- SCENE 4: WALL SWITCHES & LIGHTBULBS (AND / OR / NOT) -->
+    <div class="ep3-panel" data-ep7-panel="3">
+      <div class="ep7-scene">
+        <div class="ep5s-story-line">
+          <span class="ep5s-pill ep5s-pill-gold">and · or · not</span>
+          <span>Flip the two wall switches and watch which <strong>lightbulbs</strong> turn on!</span>
+        </div>
+
+        <div class="ep7-switch-bar">
+          <button type="button" id="ep7-sw-a" class="ep7-wall-sw" aria-pressed="true">
+            <span class="ep7-sw-box"><span class="ep7-sw-rocker"></span></span>
+            <span class="ep7-sw-meta mono"><strong>Switch A</strong><small>ON (True)</small></span>
+          </button>
+          <button type="button" id="ep7-sw-b" class="ep7-wall-sw" aria-pressed="false">
+            <span class="ep7-sw-box"><span class="ep7-sw-rocker"></span></span>
+            <span class="ep7-sw-meta mono"><strong>Switch B</strong><small>OFF (False)</small></span>
+          </button>
+        </div>
+
+        <div id="ep7-bulbs" class="ep7-bulbs-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cohesive Dynamic Py Footer -->
+  <div class="story-foot" style="padding:8px 14px;">
+    <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
+    <div id="ep7-story-msg" class="story-caption"><strong><code>if / elif / else</code> checks gates top-to-bottom!</strong> As soon as one opens, Python skips all the rest.</div>
+    <div id="ep7-spell" class="spell-pill">if h &gt;= 140 or pass: ...</div>
   </div>
 </section>
