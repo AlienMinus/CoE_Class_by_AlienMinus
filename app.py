@@ -137,8 +137,8 @@ INDEX_HTML = """<!DOCTYPE html>
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    html, body {
-      height: 100%;
+    html {
+      min-height: 100%;
     }
 
     body {
@@ -151,11 +151,12 @@ INDEX_HTML = """<!DOCTYPE html>
         radial-gradient(circle at 16% 88%, rgba(250, 204, 21, 0.24), transparent 38%),
         radial-gradient(circle at 86% 86%, rgba(74, 222, 128, 0.22), transparent 38%),
         var(--bg);
+      background-attachment: fixed;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: clamp(12px, 2vh, 22px) clamp(14px, 2.4vw, 28px);
+      padding: clamp(10px, 1.8vh, 22px) clamp(10px, 2.2vw, 28px);
       overflow-x: hidden;
     }
 
@@ -171,26 +172,31 @@ INDEX_HTML = """<!DOCTYPE html>
     .shell {
       position: relative;
       z-index: 1;
-      width: min(1380px, 100%);
-      height: min(calc(100dvh - 24px), 860px);
+      width: min(1440px, 100%);
+      min-height: min(calc(100dvh - 28px), 840px);
       display: flex;
       flex-direction: column;
-      gap: clamp(10px, 1.5vh, 18px);
+      gap: clamp(10px, 1.6vh, 18px);
     }
 
     header {
-      position: relative;
       flex: 0 0 auto;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      grid-template-areas:
+        "ref title soc"
+        "lead lead lead";
       align-items: center;
-      gap: 6px;
+      gap: 6px 14px;
+      text-align: center;
     }
+
+    header h1 { grid-area: title; }
+    header .lead { grid-area: lead; justify-self: center; }
 
     h1 {
       font-family: var(--display);
-      font-size: clamp(1.75rem, 3.3vw, 2.65rem);
+      font-size: clamp(1.5rem, 2.9vw, 2.55rem);
       font-weight: 700;
       letter-spacing: -0.025em;
       line-height: 1.08;
@@ -202,8 +208,8 @@ INDEX_HTML = """<!DOCTYPE html>
       max-width: 68ch;
       color: var(--muted);
       font-weight: 500;
-      font-size: clamp(0.82rem, 1.05vw, 0.94rem);
-      line-height: 1.4;
+      font-size: clamp(0.76rem, 1vw, 0.92rem);
+      line-height: 1.38;
     }
 
     .cards {
@@ -240,9 +246,16 @@ INDEX_HTML = """<!DOCTYPE html>
       border-bottom: 2px solid var(--ink);
     }
 
-    .card:hover {
-      transform: translate(-2px, -3px);
-      box-shadow: 7px 8px 0 var(--ink);
+    @media (hover: hover) {
+      .card:hover {
+        transform: translate(-2px, -3px);
+        box-shadow: 7px 8px 0 var(--ink);
+      }
+      .open-btn:hover {
+        filter: brightness(1.06);
+        transform: translateY(1px);
+        box-shadow: 0 3px 0 var(--ink);
+      }
     }
 
     .card-body {
@@ -359,9 +372,10 @@ INDEX_HTML = """<!DOCTYPE html>
     /* Sleek studio CRT arcade viewport matching each module's accent */
     .card-3d-wrap {
       position: relative;
-      flex: 0 0 clamp(114px, 16.5vh, 148px);
+      flex: 1 0 clamp(108px, 15.5vh, 148px);
       width: 100%;
-      height: clamp(114px, 16.5vh, 148px);
+      min-height: 108px;
+      max-height: 180px;
       border-radius: 12px;
       border: 2.5px solid var(--ink);
       background:
@@ -419,11 +433,6 @@ INDEX_HTML = """<!DOCTYPE html>
       transition: transform 110ms ease, box-shadow 110ms ease, filter 120ms ease;
     }
 
-    .open-btn:hover {
-      filter: brightness(1.06);
-      transform: translateY(1px);
-      box-shadow: 0 3px 0 var(--ink);
-    }
     .open-btn:active {
       transform: translateY(4px);
       box-shadow: 0 0 0 var(--ink);
@@ -431,9 +440,8 @@ INDEX_HTML = """<!DOCTYPE html>
     .open-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
     .ref-btn {
-      position: absolute;
-      top: 0;
-      left: 0;
+      grid-area: ref;
+      justify-self: start;
       height: 36px;
       padding: 0 13px;
       border-radius: 11px;
@@ -449,6 +457,7 @@ INDEX_HTML = """<!DOCTYPE html>
       align-items: center;
       gap: 7px;
       z-index: 3;
+      white-space: nowrap;
       box-shadow: 3px 3px 0 var(--ink);
       transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
     }
@@ -462,19 +471,20 @@ INDEX_HTML = """<!DOCTYPE html>
     .ref-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
     .socials {
-      position: absolute;
-      top: 0;
-      right: 0;
+      grid-area: soc;
+      justify-self: end;
       display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       z-index: 3;
     }
 
     .soc-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
       border: 2px solid var(--ink);
       background: #ffffff;
       color: var(--ink);
@@ -495,20 +505,67 @@ INDEX_HTML = """<!DOCTYPE html>
     .soc-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
     .soc-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-    @media (max-width: 1160px) {
-      .shell { height: auto; }
-      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; }
+    /* Ultra-wide desktops (≥1600px) */
+    @media (min-width: 1600px) {
+      .shell { width: min(1560px, 100%); min-height: min(calc(100dvh - 36px), 900px); }
+      .card-3d-wrap { min-height: 140px; }
     }
 
-    @media (max-width: 900px) {
-      .ref-btn { position: static; margin-bottom: 4px; }
-      .socials { position: static; justify-content: center; margin-bottom: 6px; }
-      .card-body { grid-template-columns: 1fr; }
-      .card-3d-wrap { height: 145px; }
+    /* Compact laptops & tablets: clean 2-column balanced grid + non-overlapping header */
+    @media (max-width: 1120px) {
+      body { justify-content: flex-start; }
+      .shell { min-height: auto; }
+      header {
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas:
+          "ref soc"
+          "title title"
+          "lead lead";
+        gap: 10px 12px;
+      }
+      .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: auto;
+        gap: 14px;
+      }
+      .card-3d-wrap { flex: 0 0 156px; height: 156px; }
     }
 
-    @media (max-width: 680px) {
-      .cards { grid-template-columns: 1fr; }
+    /* Short viewport heights (e.g. 1280×680 or split panes) */
+    @media (min-width: 1121px) and (max-height: 760px) {
+      body { justify-content: flex-start; }
+      .shell { min-height: auto; gap: 10px; }
+      .card-3d-wrap { flex: 0 0 110px; min-height: 104px; height: 110px; }
+      .open-btn { padding: 8px 12px; font-size: 0.82rem; }
+    }
+
+    /* Mobile phones (≤640px): crisp single-column stack & touch-friendly targets */
+    @media (max-width: 640px) {
+      body { padding: 12px 12px 24px; }
+      header {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+          "ref"
+          "soc"
+          "title"
+          "lead";
+        gap: 8px;
+      }
+      .ref-btn, .socials { justify-self: center; justify-content: center; }
+      .soc-btn { width: 38px; height: 38px; }
+      .cards { grid-template-columns: 1fr; gap: 14px; }
+      .card { padding: 16px 14px 14px; gap: 9px; }
+      .card h2 { white-space: normal; font-size: 1.12rem; }
+      .card p { font-size: 0.8rem; -webkit-line-clamp: 3; }
+      .card-3d-wrap { flex: 0 0 170px; height: 170px; }
+      .open-btn { min-height: 44px; font-size: 0.9rem; }
+    }
+
+    /* Extra-narrow phones (≤360px) */
+    @media (max-width: 360px) {
+      h1 { font-size: 1.38rem; }
+      .card-3d-wrap { flex: 0 0 148px; height: 148px; }
+      .soc-btn { width: 34px; height: 34px; }
     }
   </style>
 </head>
