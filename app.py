@@ -1089,7 +1089,7 @@ NOT_FOUND_HTML = """<!DOCTYPE html>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='56' height='56' rx='14' fill='%2318181b'/%3E%3Crect x='2' y='2' width='56' height='56' rx='14' fill='%23fb7185' stroke='%2318181b' stroke-width='4'/%3E%3Ctext x='30' y='38' text-anchor='middle' font-family='monospace' font-size='20' font-weight='900' fill='%2318181b'%3E404%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -1097,87 +1097,150 @@ NOT_FOUND_HTML = """<!DOCTYPE html>
       display: grid;
       place-items: center;
       padding: 24px;
-      color: #f1f5f9;
+      color: #18181b;
       font-family: 'Inter', system-ui, sans-serif;
       background:
-        radial-gradient(circle at 20% 18%, rgba(225, 29, 72, 0.16), transparent 42%),
-        radial-gradient(circle at 80% 82%, rgba(56, 189, 248, 0.15), transparent 44%),
-        #050a10;
+        radial-gradient(circle at 10% 12%, rgba(251, 113, 133, 0.24), transparent 36%),
+        radial-gradient(circle at 90% 14%, rgba(56, 189, 248, 0.26), transparent 38%),
+        radial-gradient(circle at 16% 88%, rgba(250, 204, 21, 0.24), transparent 38%),
+        radial-gradient(circle at 86% 86%, rgba(74, 222, 128, 0.22), transparent 38%),
+        #fffdf4;
+      overflow-x: hidden;
+    }
+    .grid-bg {
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(24, 24, 27, 0.14) 1.3px, transparent 1.3px);
+      background-size: 24px 24px;
+      pointer-events: none;
+      z-index: 0;
     }
     .card {
-      width: min(560px, 100%);
-      border-radius: 20px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(11, 18, 28, 0.9);
-      padding: 34px 28px;
+      position: relative;
+      z-index: 1;
+      width: min(580px, 100%);
+      border-radius: 22px;
+      border: 3px solid #18181b;
+      background: #ffffff;
+      padding: 36px 30px 28px;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 14px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      box-shadow: 7px 7px 0 #18181b;
+    }
+    .eyebrow {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 2px solid #18181b;
+      background: #fef08a;
+      color: #18181b;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      box-shadow: 2px 2px 0 #18181b;
     }
     .code {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: clamp(3.2rem, 8vw, 4.6rem);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(3.8rem, 9vw, 5.2rem);
       font-weight: 700;
-      line-height: 1;
+      line-height: 0.95;
       color: #fb7185;
-      text-shadow: 0 0 28px rgba(251, 113, 133, 0.35);
+      -webkit-text-stroke: 3px #18181b;
+      text-shadow: 5px 5px 0 #18181b;
     }
-    h1 { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; letter-spacing: -0.02em; }
-    p { color: #94a3b8; font-size: 0.9rem; line-height: 1.5; }
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.55rem;
+      letter-spacing: -0.025em;
+      color: #18181b;
+    }
+    p {
+      color: #52525b;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      max-width: 44ch;
+    }
     .path {
-      padding: 5px 12px;
-      border-radius: 8px;
-      border: 1px dashed rgba(148, 163, 184, 0.35);
-      background: #020617;
-      color: #fde047;
+      padding: 6px 14px;
+      border-radius: 10px;
+      border: 2px dashed #18181b;
+      background: #fef9c3;
+      color: #18181b;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.76rem;
+      font-size: 0.78rem;
+      font-weight: 700;
       max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 6px;
+    }
     .btn {
-      padding: 10px 18px;
-      border-radius: 11px;
+      padding: 10px 20px;
+      border-radius: 12px;
+      border: 2.5px solid #18181b;
       font-family: 'Space Grotesk', sans-serif;
       font-weight: 700;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       text-decoration: none;
-      transition: transform 150ms ease, filter 150ms ease;
+      color: #18181b;
+      box-shadow: 4px 4px 0 #18181b;
+      transition: transform 120ms ease, box-shadow 120ms ease;
     }
-    .btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
-    .btn-primary { background: #38bdf8; color: #061018; border: 1px solid #38bdf8; }
-    .btn-ghost { background: rgba(15, 23, 42, 0.9); color: #e2e8f0; border: 1px solid rgba(255, 255, 255, 0.16); }
+    .btn:hover {
+      transform: translate(-1.5px, -1.5px);
+      box-shadow: 5.5px 5.5px 0 #18181b;
+    }
+    .btn:active {
+      transform: translate(2.5px, 2.5px);
+      box-shadow: 1.5px 1.5px 0 #18181b;
+    }
+    .btn-primary { background: #38bdf8; }
+    .btn-ghost { background: #fffdf4; }
     .quick {
-      margin-top: 8px;
-      padding-top: 14px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      margin-top: 10px;
+      padding-top: 16px;
+      border-top: 2px dashed rgba(24, 24, 27, 0.2);
       width: 100%;
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 7px;
+      gap: 8px;
     }
     .qlink {
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(255, 255, 255, 0.04);
-      color: #cbd5e1;
+      border: 2px solid #18181b;
+      background: #f4f4f5;
+      color: #18181b;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.66rem;
+      font-size: 0.68rem;
+      font-weight: 700;
       text-decoration: none;
+      box-shadow: 2px 2px 0 #18181b;
+      transition: transform 120ms ease, background 120ms ease;
     }
-    .qlink:hover { border-color: #38bdf8; color: #fff; }
+    .qlink:hover {
+      background: #fde047;
+      transform: translate(-1px, -1px);
+    }
   </style>
 </head>
 <body>
+  <div class="grid-bg" aria-hidden="true"></div>
   <main class="card">
+    <span class="eyebrow">Oops · Lost Signal</span>
     <div class="code">404</div>
     <h1>Route Not Found</h1>
     <p>That page or asset does not exist in <strong>CoE Class by AlienMinus</strong>.</p>
