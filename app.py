@@ -8,11 +8,35 @@ ROOT_DIR = Path(__file__).resolve().parent
 
 MODULES = [
     {
+        "slug": "electronic-devices",
+        "folder": "ElectronicDevices",
+        "badge": "MODULE 01 · FOUNDATIONS",
+        "title": "Electronic Devices",
+        "subtitle": "Core components — resistors, capacitors, diodes, LEDs, transistors & op-amps.",
+        "accent": "#f97316",
+        "slides": "Coming Soon",
+        "tags": ["R · L · C", "Diodes", "Transistors"],
+        "icon": "Ω",
+        "svg": '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2-5 3 10 3-10 2 5h6"/></svg>',
+    },
+    {
+        "slug": "power-electronics",
+        "folder": "PowerElectronics",
+        "badge": "MODULE 02 · POWER",
+        "title": "Power Electronics",
+        "subtitle": "Rectifiers, LDO & buck/boost regulators, PWM switching & MOSFET drivers.",
+        "accent": "#ef4444",
+        "slides": "Coming Soon",
+        "tags": ["Buck/Boost", "MOSFET", "Rectifiers"],
+        "icon": "⚡",
+        "svg": '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+    },
+    {
         "slug": "raspberry-pi",
         "folder": "RaspberryPi",
-        "badge": "MODULE 01 · HARDWARE",
+        "badge": "MODULE 03 · HARDWARE",
         "title": "Evolution of Raspberry Pi",
-        "subtitle": "2012–2026 interactive 3D timeline featuring 26 Pi models, Pi 500+, 3D comparison matrix, and alternative boards.",
+        "subtitle": "2012–2026 3D timeline of 26 Pi models, Pi 500+, matrix & alternatives.",
         "accent": "#e11d48",
         "slides": "13 Slides",
         "tags": ["Three.js 3D", "26+ Models", "Matrix"],
@@ -22,9 +46,9 @@ MODULES = [
     {
         "slug": "linux-basics",
         "folder": "LinuxBasics",
-        "badge": "MODULE 02 · OPERATING SYSTEM",
+        "badge": "MODULE 04 · OPERATING SYSTEM",
         "title": "Linux Basics",
-        "subtitle": "Raspberry Pi OS desktop showcase, 3D Pi 500 desk kit with live OS, real distro screens, terminal sandbox & cheat sheet.",
+        "subtitle": "Pi OS desktop, 3D Pi 500 desk kit, terminal sandbox & 60+ commands.",
         "accent": "#22c55e",
         "slides": "13 Slides",
         "tags": ["3D Desk Kit", "Live Shell", "60+ Cmds"],
@@ -34,9 +58,9 @@ MODULES = [
     {
         "slug": "python",
         "folder": "MyPython",
-        "badge": "MODULE 03 · PYTHON BASICS",
+        "badge": "MODULE 05 · PYTHON BASICS",
         "title": "Codeville: Python Story",
-        "subtitle": "22-episode animated visual storytelling deck following Py the robot through Labs 1–26, data factories, drones & coding arcade.",
+        "subtitle": "22-episode visual story with Py the robot, Labs 1–26 & coding arcade.",
         "accent": "#3b82f6",
         "slides": "22 Episodes",
         "tags": ["Visual Story", "26 Labs", "Live Arcade"],
@@ -46,9 +70,9 @@ MODULES = [
     {
         "slug": "micropython",
         "folder": "MicroPython",
-        "badge": "MODULE 04 · EMBEDDED LOGIC",
+        "badge": "MODULE 06 · EMBEDDED LOGIC",
         "title": "MicroPython & Logic",
-        "subtitle": "Beginner logic building with 3D Raspberry Pi Pico models, flowcharts, PWM oscilloscope, and offline MicroPython lab.",
+        "subtitle": "3D Pico 2 W, logic flowcharts, PWM scope & offline MicroPython lab.",
         "accent": "#06b6d4",
         "slides": "13 Slides",
         "tags": ["3D Pico 2 W", "PWM Scope", "Live Lab"],
@@ -58,9 +82,9 @@ MODULES = [
     {
         "slug": "sensors",
         "folder": "Sensors",
-        "badge": "MODULE 05 · INPUTS",
+        "badge": "MODULE 07 · INPUTS",
         "title": "Sensors",
-        "subtitle": "How microcontrollers perceive the physical world — ultrasonic, IR, DHT, LDR, gas, IMU & analog/digital reading.",
+        "subtitle": "34 interactive 3D sensors — ultrasonic, gas, IMU, optical, audio & I2S.",
         "accent": "#f59e0b",
         "slides": "38 Slides",
         "tags": ["34 3D Models", "Live Sim", "Wiring"],
@@ -70,9 +94,9 @@ MODULES = [
     {
         "slug": "actuators",
         "folder": "Actuators",
-        "badge": "MODULE 06 · OUTPUTS",
+        "badge": "MODULE 08 · OUTPUTS",
         "title": "Actuators",
-        "subtitle": "Turning code into motion & power — servos, DC/stepper motors, relays, buzzers, PWM drivers & LED arrays.",
+        "subtitle": "Servos, DC/stepper motors, relays, buzzers, PWM drivers & LED arrays.",
         "accent": "#a855f7",
         "slides": "Coming Soon",
         "tags": ["SG90 Servo", "Motors", "PWM Drive"],
@@ -186,22 +210,22 @@ INDEX_HTML = """<!DOCTYPE html>
       flex: 1;
       min-height: 0;
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       grid-template-rows: repeat(2, minmax(0, 1fr));
-      gap: clamp(12px, 1.4vw, 18px);
+      gap: clamp(10px, 1.15vw, 15px);
     }
 
     .card {
       position: relative;
       min-height: 0;
-      border-radius: 18px;
+      border-radius: 16px;
       border: 2.5px solid var(--ink);
       background: var(--surface);
-      padding: clamp(19px, 2.2vh, 23px) clamp(14px, 1.35vw, 18px) clamp(14px, 1.6vh, 17px);
+      padding: clamp(14px, 1.6vh, 17px) clamp(11px, 1vw, 14px) clamp(10px, 1.2vh, 12px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 7px;
       overflow: hidden;
       box-shadow: 5px 5px 0 var(--ink);
       transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -211,7 +235,7 @@ INDEX_HTML = """<!DOCTYPE html>
       content: "";
       position: absolute;
       inset: 0 0 auto 0;
-      height: 7px;
+      height: 6px;
       background: var(--accent);
       border-bottom: 2px solid var(--ink);
     }
@@ -224,10 +248,10 @@ INDEX_HTML = """<!DOCTYPE html>
     .card-body {
       flex: 1;
       min-height: 0;
-      display: grid;
-      grid-template-columns: 1.08fr 0.92fr;
-      gap: 11px;
-      align-items: center;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 7px;
+      align-items: stretch;
       margin-top: 2px;
     }
 
@@ -235,19 +259,19 @@ INDEX_HTML = """<!DOCTYPE html>
       min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 5px;
     }
 
     .card-head {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .icon-badge {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
       border: 2px solid var(--ink);
       background: color-mix(in srgb, var(--accent) 22%, #ffffff);
       color: var(--ink);
@@ -255,11 +279,11 @@ INDEX_HTML = """<!DOCTYPE html>
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      box-shadow: 3px 3px 0 var(--ink);
+      box-shadow: 2.5px 2.5px 0 var(--ink);
     }
     .icon-badge svg {
-      width: 26px;
-      height: 26px;
+      width: 21px;
+      height: 21px;
       display: block;
     }
 
@@ -295,19 +319,22 @@ INDEX_HTML = """<!DOCTYPE html>
 
     .card h2 {
       font-family: var(--display);
-      font-size: clamp(1.12rem, 1.5vw, 1.36rem);
+      font-size: clamp(0.98rem, 1.18vw, 1.14rem);
       font-weight: 700;
       letter-spacing: -0.02em;
-      line-height: 1.14;
+      line-height: 1.12;
       color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .card p {
-      font-size: clamp(0.75rem, 0.9vw, 0.83rem);
+      font-size: clamp(0.69rem, 0.78vw, 0.75rem);
       color: var(--muted);
-      line-height: 1.44;
+      line-height: 1.35;
       display: -webkit-box;
-      -webkit-line-clamp: 3;
+      -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
@@ -329,21 +356,24 @@ INDEX_HTML = """<!DOCTYPE html>
       color: var(--ink);
     }
 
-    /* Dark mini CRT arcade viewport so 3D hardware pops crisply on light cards */
+    /* Sleek studio CRT arcade viewport matching each module's accent */
     .card-3d-wrap {
       position: relative;
+      flex: 0 0 clamp(114px, 16.5vh, 148px);
       width: 100%;
-      height: 100%;
-      min-height: 120px;
-      max-height: 190px;
-      border-radius: 13px;
+      height: clamp(114px, 16.5vh, 148px);
+      border-radius: 12px;
       border: 2.5px solid var(--ink);
-      background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--accent) 32%, #0f172a), #070d18);
+      background:
+        radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--accent) 28%, #1e293b), #0c1424 78%),
+        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 18px 18px, 18px 18px;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.45), 3px 3px 0 color-mix(in srgb, var(--accent) 35%, transparent);
+      box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.42), 2.5px 2.5px 0 color-mix(in srgb, var(--accent) 30%, transparent);
     }
 
     .card-3d {
@@ -536,7 +566,7 @@ INDEX_HTML = """<!DOCTYPE html>
           </div>
 
           <div class="card-3d-wrap" aria-hidden="true">
-            <canvas class="card-3d" data-3d="{{ m.slug }}" width="260" height="190"></canvas>
+            <canvas class="card-3d" data-3d="{{ m.slug }}"></canvas>
             <span class="card-3d-tag">3D</span>
           </div>
         </div>
@@ -568,11 +598,18 @@ INDEX_HTML = """<!DOCTYPE html>
       }
 
       if (renderer) {
-        const W = 380, H = 270;
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-        renderer.setSize(W, H, false);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const measure = (canvas) => {
+          const wrap = canvas.parentElement || canvas;
+          const r = wrap.getBoundingClientRect();
+          return { cw: Math.max(120, Math.round(r.width || 300)), ch: Math.max(80, Math.round(r.height || 132)) };
+        };
+        const firstSz = measure(canvases[0]);
+        let rW = firstSz.cw, rH = firstSz.ch;
+        renderer.setPixelRatio(dpr);
+        renderer.setSize(rW, rH, false);
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.24;
+        renderer.toneMappingExposure = 1.28;
         renderer.outputColorSpace = THREE.SRGBColorSpace;
 
         const makeTermTex = () => {
@@ -626,8 +663,44 @@ INDEX_HTML = """<!DOCTYPE html>
           return wrap;
         };
 
+        const makeTexPbr = (w, h, fn, linear = false) => {
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          fn(c.getContext('2d'), w, h);
+          const t = new THREE.CanvasTexture(c);
+          t.colorSpace = linear ? THREE.NoColorSpace : THREE.SRGBColorSpace;
+          t.anisotropy = 4;
+          return t;
+        };
+
+        const makeBrushedPair = (base = '#e2e8f0', hi = '#f8fafc', lo = '#94a3b8') => ({
+          map: makeTexPbr(256, 128, (ctx, w, h) => {
+            const gr = ctx.createLinearGradient(0, 0, w, 0);
+            gr.addColorStop(0, lo); gr.addColorStop(0.28, hi); gr.addColorStop(0.55, base);
+            gr.addColorStop(0.82, hi); gr.addColorStop(1, lo);
+            ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h);
+            for (let i = 0; i < 360; i++) {
+              ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)';
+              ctx.fillRect(0, Math.random() * h, w, 1);
+            }
+          }),
+          bumpMap: makeTexPbr(256, 128, (ctx, w, h) => {
+            ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, w, h);
+            for (let i = 0; i < 420; i++) {
+              const v = 96 + Math.floor(Math.random() * 64);
+              ctx.fillStyle = `rgb(${v},${v},${v})`; ctx.fillRect(0, Math.random() * h, w, 1);
+            }
+          }, true),
+        });
+
         const buildPythonLogo = () => {
           const g = new THREE.Group();
+          const enBump = makeTexPbr(128, 128, (ctx, w, h) => {
+            ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, w, h);
+            for (let i = 0; i < 900; i++) {
+              const v = 112 + Math.floor(Math.random() * 32);
+              ctx.fillStyle = `rgb(${v},${v},${v})`; ctx.fillRect(Math.random() * w, Math.random() * h, 2, 1.5);
+            }
+          }, true);
           const buildSnake = (hex, flip) => {
             const s = new THREE.Shape();
             s.moveTo(-0.08, 1.02);
@@ -651,7 +724,8 @@ INDEX_HTML = """<!DOCTYPE html>
             });
             geo.translate(0, 0, -0.14);
             const mat = new THREE.MeshPhysicalMaterial({
-              color: hex, roughness: 0.2, metalness: 0.22, clearcoat: 0.9, clearcoatRoughness: 0.12,
+              color: hex, bumpMap: enBump, bumpScale: 0.004,
+              roughness: 0.16, metalness: 0.32, clearcoat: 1.0, clearcoatRoughness: 0.08,
             });
             const mesh = new THREE.Mesh(geo, mat);
             const eyeMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
@@ -799,53 +873,78 @@ INDEX_HTML = """<!DOCTYPE html>
         };
 
         const buildServoSG90 = () => {
-          // Iconic SG90 Translucent Blue Micro Servo with sweeping white horn arm
+          // Hyper-realistic TowerPro SG90 9g Micro Servo (translucent shell + visible internal gears + real label!)
           const g = new THREE.Group();
           const blueMat = new THREE.MeshPhysicalMaterial({
-            color: 0x2563eb, transparent: true, opacity: 0.88, roughness: 0.18, clearcoat: 0.85, metalness: 0.05
+            color: 0x1d4ed8, transparent: true, opacity: 0.80, roughness: 0.14,
+            clearcoat: 1.0, clearcoatRoughness: 0.08, metalness: 0.06,
           });
-          const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.32 });
-          const brassMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.25, metalness: 0.88 });
+          const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.34, metalness: 0.04 });
+          const brassMat = new THREE.MeshStandardMaterial({ color: 0xe2b857, roughness: 0.22, metalness: 0.92 });
+          const steelGear = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.26, metalness: 0.90 });
+
+          // Internal visible gear train & DC motor can behind translucent blue case!
+          const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.92, 20), steelGear);
+          motor.position.set(-0.28, -0.18, 0); g.add(motor);
+          [[0.36, 0.34, 0.24], [0.02, 0.32, 0.18], [0.36, 0.08, 0.20]].forEach(([gx, gy, gr], idx) => {
+            const gear = new THREE.Mesh(new THREE.CylinderGeometry(gr, gr, 0.16, 16), idx === 0 ? brassMat : whiteMat);
+            gear.position.set(gx, gy, 0.06 - idx * 0.04); g.add(gear);
+          });
 
           const body = new THREE.Mesh(new THREE.BoxGeometry(1.56, 1.52, 0.82), blueMat);
           g.add(body);
           const ears = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.18, 0.82), blueMat);
-          ears.position.set(0, 0.38, 0);
-          g.add(ears);
-          const turret = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.4, 0.38, 24), blueMat);
-          turret.position.set(0.36, 0.9, 0);
-          g.add(turret);
+          ears.position.set(0, 0.38, 0); g.add(ears);
+          const turret = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.40, 0.38, 24), blueMat);
+          turret.position.set(0.36, 0.90, 0); g.add(turret);
           const subTur = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.32, 20), blueMat);
-          subTur.position.set(-0.04, 0.86, 0);
-          g.add(subTur);
-          const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.26, 18), brassMat);
-          shaft.position.set(0.36, 1.14, 0);
-          g.add(shaft);
+          subTur.position.set(-0.04, 0.86, 0); g.add(subTur);
+
+          // Authentic black/white/gold TowerPro SG90 side sticker decal!
+          const lblTex = makeTexPbr(384, 192, (ctx, w, h) => {
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 8; ctx.strokeRect(8, 8, w - 16, h - 16);
+            ctx.fillStyle = '#facc15'; ctx.font = '800 44px "Space Grotesk", sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('TowerPro™', w / 2, 64);
+            ctx.fillStyle = '#f8fafc'; ctx.font = '700 32px monospace';
+            ctx.fillText('Micro Servo 9g', w / 2, 114);
+            ctx.fillStyle = '#38bdf8'; ctx.font = '800 42px monospace';
+            ctx.fillText('SG90', w / 2, 162);
+          });
+          const lblMat = new THREE.MeshStandardMaterial({ map: lblTex, roughness: 0.36, metalness: 0.08 });
+          const lblF = new THREE.Mesh(new THREE.PlaneGeometry(1.18, 0.58), lblMat);
+          lblF.position.set(-0.06, -0.18, 0.415); g.add(lblF);
+          const lblB = lblF.clone(); lblB.rotation.y = Math.PI; lblB.position.z = -0.415; g.add(lblB);
+
+          // Knurled brass spline shaft + white sweeping horn arm w/ tiny holes & chrome screw
+          const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.28, 18), brassMat);
+          shaft.position.set(0.36, 1.14, 0); g.add(shaft);
 
           const horn = new THREE.Group();
           horn.position.set(0.36, 1.24, 0);
-          const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.12, 20), whiteMat);
-          horn.add(hub);
-          const arm = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.1, 0.2), whiteMat);
-          arm.position.set(0.5, 0, 0);
-          horn.add(arm);
-          const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.1, 14), whiteMat);
-          tip.position.set(1.08, 0, 0);
-          horn.add(tip);
+          horn.add(new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.12, 20), whiteMat));
+          const arm = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.10, 0.20), whiteMat);
+          arm.position.set(0.50, 0, 0); horn.add(arm);
+          const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.10, 14), whiteMat);
+          tip.position.set(1.08, 0, 0); horn.add(tip);
+          for (let i = 0; i < 4; i++) {
+            const mh = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.12, 10), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
+            mh.position.set(0.42 + i * 0.20, 0, 0); horn.add(mh);
+          }
+          const hScrew = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.14, 16), steelGear);
+          hScrew.position.y = 0.02; horn.add(hScrew);
           g.add(horn);
 
           [[0x78350f, -0.09], [0xdc2626, 0], [0xf97316, 0.09]].forEach(([col, wz]) => {
             const wire = new THREE.Mesh(
               new THREE.CylinderGeometry(0.036, 0.036, 0.72, 10),
-              new THREE.MeshStandardMaterial({ color: col, roughness: 0.5 })
+              new THREE.MeshStandardMaterial({ color: col, roughness: 0.45 })
             );
-            wire.rotation.z = Math.PI / 2;
-            wire.position.set(-1.12, -0.45, wz);
-            g.add(wire);
+            wire.rotation.z = Math.PI / 2; wire.position.set(-1.12, -0.45, wz); g.add(wire);
           });
 
           const wrap = fitGroup(g, 2.55);
-          wrap.rotation.x = 0.26;
+          wrap.rotation.x = 0.24;
           wrap.userData.horn = horn;
           return wrap;
         };
@@ -901,9 +1000,193 @@ INDEX_HTML = """<!DOCTYPE html>
             wrap.rotation.x = 0.2;
             return wrap;
           }
+          if (slug === 'electronic-devices') {
+            // Hyper-realistic PBR R/C/LED trio: peanut resistor, clear-red LED w/ internal anvil, 470µF K-vent cap!
+            const g = new THREE.Group();
+            const alumPair = makeBrushedPair('#e2e8f0', '#f8fafc', '#94a3b8');
+            const silver = new THREE.MeshStandardMaterial({ map: alumPair.map, bumpMap: alumPair.bumpMap, bumpScale: 0.006, roughness: 0.18, metalness: 0.95 });
+
+            // 1. Glossy peanut-shaped 1/4W 10kΩ axial resistor (LatheGeometry + 4-band Brown/Black/Orange/Gold texture!)
+            const resTex = makeTexPbr(256, 128, (ctx, w, h) => {
+              ctx.fillStyle = '#e6c98e'; ctx.fillRect(0, 0, w, h);
+              // Subtle lacquer micro-speckle
+              for (let i = 0; i < 600; i++) { ctx.fillStyle = 'rgba(120,80,20,0.06)'; ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+              // Authentic 4-band color code: Brown, Black, Orange, Gold
+              [[48, '#7c2d12'], [92, '#18181b'], [136, '#ea580c'], [196, '#d4af37']].forEach(([y, col]) => {
+                ctx.fillStyle = col; ctx.fillRect(0, y, w, 20);
+              });
+            });
+            // Rotate UV along length by wrapping LatheGeometry profile along Y then rotating Z!
+            const rPts = [
+              new THREE.Vector2(0.0, -0.50), new THREE.Vector2(0.24, -0.46), new THREE.Vector2(0.26, -0.34),
+              new THREE.Vector2(0.21, -0.18), new THREE.Vector2(0.21, 0.18),
+              new THREE.Vector2(0.26, 0.34), new THREE.Vector2(0.24, 0.46), new THREE.Vector2(0.0, 0.50),
+            ];
+            const rMesh = new THREE.Mesh(
+              new THREE.LatheGeometry(rPts, 28),
+              new THREE.MeshPhysicalMaterial({ map: resTex, roughness: 0.24, clearcoat: 0.65, clearcoatRoughness: 0.16 })
+            );
+            rMesh.rotation.z = Math.PI / 2; rMesh.position.set(0, -0.38, 0.48); g.add(rMesh);
+            [-0.74, 0.74].forEach((lx) => {
+              const ld = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.56, 12), silver);
+              ld.rotation.z = Math.PI / 2; ld.position.set(lx, -0.38, 0.48); g.add(ld);
+            });
+
+            // 2. Translucent ruby-red 5mm LED revealing real internal metallic anvil & cathode flag!
+            const anvil = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.34, 0.05), silver);
+            anvil.position.set(-0.66, 0.36, -0.22); g.add(anvil);
+            const post = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.30, 0.05), silver);
+            post.position.set(-0.54, 0.34, -0.22); g.add(post);
+            const ledMat = new THREE.MeshPhysicalMaterial({
+              color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 0.65,
+              transparent: true, opacity: 0.78, roughness: 0.08, clearcoat: 1.0, clearcoatRoughness: 0.06,
+            });
+            const ledC = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.56, 26), ledMat);
+            ledC.position.set(-0.62, 0.32, -0.22); g.add(ledC);
+            const ledD = new THREE.Mesh(new THREE.SphereGeometry(0.28, 22, 16), ledMat);
+            ledD.position.set(-0.62, 0.60, -0.22); g.add(ledD);
+            const ledRim = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.09, 26), ledMat);
+            ledRim.position.set(-0.62, 0.03, -0.22); g.add(ledRim);
+            [-0.72, -0.52].forEach((lx) => {
+              const p = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.62, 0.042), silver);
+              p.position.set(lx, -0.28, -0.22); g.add(p);
+            });
+
+            // 3. Royal-blue 470µF 25V Radial Electrolytic Cap w/ polarity stripe & stamped K-vent top!
+            const capTex = makeTexPbr(512, 256, (ctx, w, h) => {
+              ctx.fillStyle = '#1e40af'; ctx.fillRect(0, 0, w, h);
+              // Iconic pale silver negative polarity stripe + minus signs
+              ctx.fillStyle = '#cbd5e1'; ctx.fillRect(w * 0.14, 0, w * 0.14, h);
+              ctx.fillStyle = '#0f172a'; ctx.font = '800 32px monospace'; ctx.textAlign = 'center';
+              [55, 130, 205].forEach((y) => ctx.fillText('−', w * 0.21, y));
+              // Printed rating markings
+              ctx.fillStyle = '#f8fafc'; ctx.font = '800 40px "JetBrains Mono", monospace';
+              ctx.fillText('470µF 25V', w * 0.62, 118);
+              ctx.fillStyle = '#bfdbfe'; ctx.font = '700 26px monospace';
+              ctx.fillText('105°C  LOW ESR', w * 0.62, 168);
+            });
+            const kVentTex = makeTexPbr(256, 256, (ctx, w, h) => {
+              const cx = w / 2, cy = h / 2;
+              const gr = ctx.createRadialGradient(cx, cy, 12, cx, cy, w * 0.5);
+              gr.addColorStop(0, '#f8fafc'); gr.addColorStop(0.7, '#cbd5e1'); gr.addColorStop(1, '#94a3b8');
+              ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h);
+              // Authentic stamped K-vent explosion-safety score lines!
+              ctx.strokeStyle = '#64748b'; ctx.lineWidth = 6;
+              ctx.beginPath(); ctx.moveTo(cx - 28, cy - 68); ctx.lineTo(cx - 28, cy + 68); ctx.stroke();
+              ctx.beginPath(); ctx.moveTo(cx - 28, cy); ctx.lineTo(cx + 58, cy - 62); ctx.stroke();
+              ctx.beginPath(); ctx.moveTo(cx - 28, cy); ctx.lineTo(cx + 58, cy + 62); ctx.stroke();
+            });
+            const cap = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.37, 0.37, 0.94, 32),
+              new THREE.MeshPhysicalMaterial({ map: capTex, roughness: 0.24, clearcoat: 0.72, metalness: 0.14 })
+            );
+            cap.position.set(0.62, 0.30, -0.22); g.add(cap);
+            const capTop = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.32, 0.32, 0.045, 32),
+              new THREE.MeshStandardMaterial({ map: kVentTex, bumpMap: kVentTex, bumpScale: 0.014, roughness: 0.22, metalness: 0.90 })
+            );
+            capTop.position.set(0.62, 0.775, -0.22); g.add(capTop);
+            [0.50, 0.74].forEach((lx) => {
+              const p = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.52, 10), silver);
+              p.position.set(lx, -0.40, -0.22); g.add(p);
+            });
+            return fitGroup(g, 2.72);
+          }
+          if (slug === 'power-electronics') {
+            // Hyper-realistic PBR IRLZ44N TO-220 MOSFET + Yellow-White Powdered-Iron Toroidal Inductor!
+            const g = new THREE.Group();
+            const alumPair = makeBrushedPair('#dde4ec', '#f8fafc', '#94a3b8');
+            const alum = new THREE.MeshStandardMaterial({ map: alumPair.map, bumpMap: alumPair.bumpMap, bumpScale: 0.008, roughness: 0.18, metalness: 0.95 });
+
+            // Laser-etched IRLZ44N TO-220 epoxy face texture + micro-grain bump
+            const mosTex = makeTexPbr(256, 256, (ctx, w, h) => {
+              ctx.fillStyle = '#2b303a'; ctx.fillRect(0, 0, w, h);
+              for (let i = 0; i < 1600; i++) { ctx.fillStyle = 'rgba(255,255,255,0.03)'; ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+              // Molded ejector-pin dimples
+              ctx.fillStyle = '#1f232b';
+              ctx.beginPath(); ctx.arc(44, 46, 18, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(w - 44, 46, 18, 0, Math.PI * 2); ctx.fill();
+              // Authentic laser-etched markings
+              ctx.fillStyle = '#d1d5db'; ctx.textAlign = 'center';
+              ctx.font = '800 38px "JetBrains Mono", monospace';
+              ctx.fillText('IRLZ44N', w / 2, 118);
+              ctx.font = '700 28px monospace'; ctx.fillStyle = '#9ca3af';
+              ctx.fillText('IOR P312K', w / 2, 162);
+              ctx.fillText('G   D   S', w / 2, 212);
+            });
+            const epoxySide = new THREE.MeshStandardMaterial({ color: 0x2b303a, roughness: 0.44, metalness: 0.12 });
+            const body = new THREE.Mesh(
+              new THREE.BoxGeometry(0.96, 0.90, 0.42),
+              [epoxySide, epoxySide, epoxySide, epoxySide, new THREE.MeshStandardMaterial({ map: mosTex, roughness: 0.38, metalness: 0.14 }), epoxySide]
+            );
+            body.position.set(-0.66, 0.12, 0.10); g.add(body);
+            // Stepped brushed aluminum heatsink tab + real punched hole
+            const tabShape = new THREE.Shape();
+            tabShape.moveTo(-0.48, 0); tabShape.lineTo(0.48, 0); tabShape.lineTo(0.48, 0.62);
+            tabShape.lineTo(0.40, 0.72); tabShape.lineTo(-0.40, 0.72); tabShape.lineTo(-0.48, 0.62);
+            tabShape.closePath();
+            const tHole = new THREE.Path(); tHole.absarc(0, 0.42, 0.175, 0, Math.PI * 2, true);
+            tabShape.holes.push(tHole);
+            const tabGeo = new THREE.ExtrudeGeometry(tabShape, { depth: 0.11, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.012, bevelSegments: 2 });
+            const tab = new THREE.Mesh(tabGeo, alum);
+            tab.position.set(-0.66, 0.56, -0.10); g.add(tab);
+            // 3 stepped tinned shoulder leads (G, D, S)
+            [-0.90, -0.66, -0.42].forEach((lx) => {
+              const sh = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.24, 0.052), alum);
+              sh.position.set(lx, -0.45, 0.10); g.add(sh);
+              const p = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.66, 0.048), alum);
+              p.position.set(lx, -0.86, 0.10); g.add(p);
+            });
+
+            // Yellow/White -26 Iron-Powder Toroidal Core w/ stippled ceramic bump + 20 glossy enameled copper turns!
+            const coreTex = makeTexPbr(256, 256, (ctx, w, h) => {
+              ctx.fillStyle = '#eab308'; ctx.fillRect(0, 0, w, h);
+              ctx.fillStyle = '#f1f5f9'; ctx.fillRect(0, h * 0.46, w, h * 0.24);
+              for (let i = 0; i < 1800; i++) {
+                ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(113,63,18,0.10)';
+                ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+              }
+            });
+            const coreBump = makeTexPbr(256, 256, (ctx, w, h) => {
+              ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, w, h);
+              for (let i = 0; i < 1800; i++) {
+                const v = 90 + Math.floor(Math.random() * 76);
+                ctx.fillStyle = `rgb(${v},${v},${v})`; ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+              }
+            }, true);
+            const core = new THREE.Mesh(
+              new THREE.TorusGeometry(0.56, 0.24, 20, 40),
+              new THREE.MeshStandardMaterial({ map: coreTex, bumpMap: coreBump, bumpScale: 0.012, roughness: 0.48, metalness: 0.14 })
+            );
+            core.position.set(0.68, 0.18, 0.0); g.add(core);
+            const copper = new THREE.MeshPhysicalMaterial({ color: 0xc26a26, roughness: 0.18, metalness: 0.94, clearcoat: 0.85, clearcoatRoughness: 0.12 });
+            for (let i = 0; i < 20; i++) {
+              const a = (i / 20) * Math.PI * 2;
+              const turn = new THREE.Mesh(new THREE.TorusGeometry(0.285, 0.044, 10, 20), copper);
+              turn.position.set(0.68 + Math.cos(a) * 0.56, 0.18 + Math.sin(a) * 0.56, 0);
+              turn.rotation.y = Math.PI / 2; turn.rotation.x = -a;
+              g.add(turn);
+            }
+            return fitGroup(g, 2.82);
+          }
           if (slug === 'sensors') return buildSensorHC();
           if (slug === 'actuators') return buildServoSG90();
           return buildPythonLogo();
+        };
+
+        const fitCam = (cam, box, aspect, slug) => {
+          const sz = new THREE.Vector3();
+          box.getSize(sz);
+          const fovRad = THREE.MathUtils.degToRad(cam.fov);
+          // Account for spinning diagonal radius so zero corners EVER clip!
+          const maxHoriz = Math.max(sz.x, sz.z) * 0.98;
+          const distV = (sz.y * 0.5) / Math.tan(fovRad * 0.5);
+          const distH = (maxHoriz * 0.5) / (Math.tan(fovRad * 0.5) * aspect);
+          const dist = Math.max(distV, distH) * 1.38 + Math.max(sz.x, sz.z) * 0.25;
+          cam.aspect = aspect;
+          cam.position.set(0, slug === 'linux-basics' ? dist * 0.24 : dist * 0.20, dist);
+          cam.lookAt(0, 0, 0);
+          cam.updateProjectionMatrix();
         };
 
         const items = canvases.map((canvas) => {
@@ -911,27 +1194,49 @@ INDEX_HTML = """<!DOCTYPE html>
           const card = canvas.closest('.card');
           const accent = getComputedStyle(card).getPropertyValue('--accent').trim() || '#38bdf8';
           const scene = new THREE.Scene();
-          scene.add(new THREE.HemisphereLight(0xffffff, 0x13202c, 1.15));
+          scene.add(new THREE.HemisphereLight(0xf8fafc, 0x1e293b, 1.35));
           const key = new THREE.DirectionalLight(0xfff8ee, 2.35);
-          key.position.set(4.5, 6.5, 6); scene.add(key);
-          const rim = new THREE.DirectionalLight(new THREE.Color(accent), 1.6);
-          rim.position.set(-4.5, 3, -4); scene.add(rim);
-          const fill = new THREE.DirectionalLight(0xbae6fd, 0.9);
-          fill.position.set(-2, 1.5, 5); scene.add(fill);
+          key.position.set(4.5, 6.5, 6.5); scene.add(key);
+          const rim = new THREE.DirectionalLight(new THREE.Color(accent), 1.45);
+          rim.position.set(-4.5, 3.2, -4); scene.add(rim);
+          const fill = new THREE.DirectionalLight(0xe0f2fe, 1.45);
+          fill.position.set(-2.5, 2.0, 6.0); scene.add(fill);
 
           const model = buildModel(slug);
           scene.add(model);
+          const bounds = new THREE.Box3().setFromObject(model);
+          const center = new THREE.Vector3();
+          bounds.getCenter(center);
+          model.position.sub(center);
+          const localBox = new THREE.Box3().setFromObject(model);
 
-          const camera = new THREE.PerspectiveCamera(34, W / H, 0.1, 40);
-          camera.position.set(0, slug === 'linux-basics' ? 0.55 : 0.72, slug === 'linux-basics' ? 4.4 : 4.25);
-          camera.lookAt(0, 0, 0);
+          const { cw, ch } = measure(canvas);
+          canvas.width = Math.round(cw * dpr);
+          canvas.height = Math.round(ch * dpr);
+          const camera = new THREE.PerspectiveCamera(32, cw / ch, 0.1, 60);
+          fitCam(camera, localBox, cw / ch, slug);
 
           let hovered = false;
           card.addEventListener('pointerenter', () => { hovered = true; });
           card.addEventListener('pointerleave', () => { hovered = false; });
 
-          const startAngle = slug === 'linux-basics' ? -0.35 : (slug === 'python' ? 0.22 : 0.55);
-          return { ctx: canvas.getContext('2d'), w: canvas.width, h: canvas.height, scene, camera, model, isHovered: () => hovered, angle: startAngle, phase: startAngle, hornAngle: 0, speed: 0.48 };
+          const startAngle = slug === 'sensors' ? -0.18 : (slug === 'linux-basics' ? -0.35 : (slug === 'python' ? 0.22 : 0.42));
+          return { canvas, ctx: canvas.getContext('2d'), cw, ch, scene, camera, model, localBox, slug, isHovered: () => hovered, angle: startAngle, phase: startAngle, hornAngle: 0, speed: 0.48 };
+        });
+
+        // Keep every canvas & camera aspect ratio locked 1:1 on window resize!
+        let rzTimer = 0;
+        window.addEventListener('resize', () => {
+          clearTimeout(rzTimer);
+          rzTimer = setTimeout(() => {
+            items.forEach((it) => {
+              const { cw, ch } = measure(it.canvas);
+              it.cw = cw; it.ch = ch;
+              it.canvas.width = Math.round(cw * dpr);
+              it.canvas.height = Math.round(ch * dpr);
+              fitCam(it.camera, it.localBox, cw / ch, it.slug);
+            });
+          }, 120);
         });
 
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -942,6 +1247,10 @@ INDEX_HTML = """<!DOCTYPE html>
           const dt = Math.min(clock.getDelta(), 0.05);
           elapsed += dt;
           items.forEach((it) => {
+            if (rW !== it.cw || rH !== it.ch) {
+              rW = it.cw; rH = it.ch;
+              renderer.setSize(rW, rH, false);
+            }
             const targetSpeed = it.isHovered() ? 0.95 : 0.48;
             it.speed += (targetSpeed - it.speed) * 0.1;
             if (!reduced) it.angle += dt * it.speed;
@@ -960,8 +1269,8 @@ INDEX_HTML = """<!DOCTYPE html>
               });
             }
             renderer.render(it.scene, it.camera);
-            it.ctx.clearRect(0, 0, it.w, it.h);
-            it.ctx.drawImage(renderer.domElement, 0, 0, it.w, it.h);
+            it.ctx.clearRect(0, 0, it.canvas.width, it.canvas.height);
+            it.ctx.drawImage(renderer.domElement, 0, 0, it.canvas.width, it.canvas.height);
           });
           if (!reduced) requestAnimationFrame(renderAll);
         };
