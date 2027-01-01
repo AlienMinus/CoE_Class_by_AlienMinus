@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { SENSORS, SENSOR_LIST } from '../data/sensors.data.js';
 import { mountSensorStage } from '../three/sensor-stage.js';
 import { buildHcsr04, buildDht22, buildSoil, buildBmp280, buildDs18b20, buildVl53l0x, buildRain, buildFlow, buildWaterLevel, buildPh } from '../three/models/distance-env.js';
-import { buildPir, buildIr, buildLdr, buildPaj7620, buildTcs3200, buildFlame, buildTouch } from '../three/models/optical-motion.js';
-import { buildMq2, buildMpu6050, buildSound, buildFlex, buildInmp441, buildHall, buildGps, buildDust } from '../three/models/gas-imu-sound.js';
+import { buildPir, buildIr, buildLdr, buildPaj7620, buildTcs3200, buildFlame, buildTouch, buildTilt } from '../three/models/optical-motion.js';
+import { buildMq2, buildMpu6050, buildSound, buildFlex, buildInmp441, buildHall, buildGps, buildDust, buildEcg, buildPiezo, buildVoltage, buildCurrent, buildPot, buildJoystick, buildButton, buildCamera } from '../three/models/gas-imu-sound.js';
 import { startOscilloscope } from './waveform.js';
 
 const setText = (el, txt) => { if (el) el.textContent = txt; };
@@ -77,14 +77,232 @@ export function initSlideInteractions(slide, root, router, { onToast, addCleanup
       '<strong>1. Physical World:</strong> Heat, sound, distance, light, gas, pressure, or tilt exists around the sensor continuously.',
       '<strong>2. Transducer:</strong> The sensing material converts physical energy into a tiny electrical change (resistance, voltage, capacitance, or pulse).',
       '<strong>3. Signal Conditioning:</strong> Op-amps, resistors, filters, or comparators (like the blue trimmer pot!) clean and scale the signal safely.',
-      '<strong>4. ADC / Digital Bus:</strong> Microcontrollers read either <code>0/1</code> (Digital), <code>0–65535</code> (ADC), or structured packets (<code>I2C</code>/<code>SPI</code>).',
+      '<strong>4. ADC / Digital Bus:</strong> Microcontrollers read either <code>0/1</code> (Digital), <code>0–65535</code> (ADC), or structured packets (<code>I2C</code>/<code>SPI</code>/<code>I2S</code>).',
       '<strong>5. Your Code Decides:</strong> MicroPython reads the number and acts — blinking LEDs, opening gates, logging data, or triggering alarms!',
     ];
     nodes.forEach((n) => n.addEventListener('click', () => {
       const i = parseInt(n.dataset.chain, 10);
-      nodes.forEach((x, j) => x.classList.toggle('is-active', j === i));
-      if (desc) desc.innerHTML = info[i] || info[0];
+      selectStage(i);
     }));
+
+    let activeStage = 0;
+    let anMode = 'light';
+    let stimPct = 68;
+    const selectStage = (i) => {
+      activeStage = Math.max(0, Math.min(4, i));
+      nodes.forEach((x, j) => x.classList.toggle('is-active', j === activeStage));
+      if (desc) desc.innerHTML = info[activeStage] || info[0];
+    };
+
+    const stimIn = root.querySelector('#an-stim');
+    const stimLbl = root.querySelector('#an-stim-v');
+    stimIn?.addEventListener('input', () => {
+      stimPct = parseInt(stimIn.value, 10);
+      setText(stimLbl, `${stimPct}%`);
+    });
+    root.querySelectorAll('[data-an-mode]').forEach((b) => b.addEventListener('click', () => {
+      anMode = b.dataset.anMode;
+      root.querySelectorAll('[data-an-mode]').forEach((x) => {
+        x.classList.toggle('is-active', x === b);
+        x.classList.toggle('is-yellow', x === b);
+      });
+    }));
+
+    const cvs = root.querySelector('#anatomy-canvas');
+    if (cvs) {
+      const ctx = cvs.getContext('2d');
+      let dead = false;
+      let rafId = 0;
+      let t = 0;
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+      cvs.addEventListener('click', (e) => {
+        const rect = cvs.getBoundingClientRect();
+        const col = Math.floor(((e.clientX - rect.left) / Math.max(1, rect.width)) * 5);
+        selectStage(col);
+      });
+
+      const draw = () => {
+        if (dead) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = cvs.clientWidth || 860;
+        const h = cvs.clientHeight || 142;
+        if (cvs.width !== Math.round(w * dpr) || cvs.height !== Math.round(h * dpr)) {
+          cvs.width = Math.round(w * dpr);
+          cvs.height = Math.round(h * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (!reduced) t += 0.032;
+
+        const f = stimPct / 100;
+        const volts = (f * 3.3).toFixed(2);
+        const adc = Math.round(f * 65535);
+        const triggered = stimPct >= 50;
+
+        // Dark CRT background + subtle engineering grid
+        ctx.fillStyle = '#071320';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(56,189,248,0.10)';
+        ctx.lineWidth = 1;
+        for (let gx = 0; gx < w; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
+        for (let gy = 0; gy < h; gy += 28) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
+
+        const slotW = w / 5;
+        const cy = h * 0.50;
+        const labels = ['1. STIMULUS', '2. TRANSDUCER', '3. CONDITION', '4. ADC / BUS', '5. CODE ACT'];
+        const accent = ['#f59e0b', '#38bdf8', '#a855f7', '#22c55e', triggered ? '#4ade80' : '#94a3b8'];
+
+        // Draw stage panels & pulsing active highlight
+        for (let i = 0; i < 5; i++) {
+          const sx = i * slotW + 8;
+          const sw = slotW - 16;
+          const isAct = i === activeStage;
+          ctx.fillStyle = isAct ? 'rgba(250,204,21,0.10)' : 'rgba(15,23,42,0.58)';
+          ctx.strokeStyle = isAct ? '#facc15' : 'rgba(148,163,184,0.28)';
+          ctx.lineWidth = isAct ? 2.5 : 1.2;
+          ctx.beginPath();
+          ctx.roundRect(sx, 10, sw, h - 20, 10);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = isAct ? '#fde047' : '#94a3b8';
+          ctx.font = '800 10px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(labels[i], sx + sw / 2, 26);
+
+          // Connecting glowing arrows between stages
+          if (i < 4) {
+            const ax1 = sx + sw;
+            const ax2 = (i + 1) * slotW + 8;
+            ctx.strokeStyle = 'rgba(148,163,184,0.45)';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(ax1, cy); ctx.lineTo(ax2, cy); ctx.stroke();
+            const px = ax1 + ((t * 0.9 + i * 0.25) % 1) * (ax2 - ax1);
+            ctx.fillStyle = accent[i];
+            ctx.beginPath(); ctx.arc(px, cy, 3.6, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        // --- Stage 1: Animated Physical Stimulus (Light / Heat / Distance) ---
+        const c1 = slotW * 0.5;
+        if (anMode === 'light') {
+          const r = 13 + f * 9;
+          const sg = ctx.createRadialGradient(c1 - 12, cy, 4, c1 - 12, cy, r + 18);
+          sg.addColorStop(0, `rgba(254,240,138,${0.4 + f * 0.6})`);
+          sg.addColorStop(1, 'rgba(245,158,11,0)');
+          ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(c1 - 12, cy, r + 18, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(c1 - 12, cy, r * 0.72, 0, Math.PI * 2); ctx.fill();
+          for (let k = 0; k < 3; k++) {
+            const off = ((t * 1.4 + k * 0.33) % 1);
+            ctx.strokeStyle = `rgba(253,224,71,${(1 - off) * (0.35 + f * 0.65)})`;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let dx = 0; dx <= 28; dx += 4) {
+              const rx = c1 + 4 + off * 18 + dx * 0.8;
+              const ry = cy + (k - 1) * 14 + Math.sin(dx * 0.35 - t * 6) * 3;
+              if (dx === 0) ctx.moveTo(rx, ry); else ctx.lineTo(rx, ry);
+            }
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#fde047'; ctx.font = '700 10px "JetBrains Mono", monospace';
+          ctx.fillText(`${Math.round(f * 1000)} lux`, c1, h - 20);
+        } else if (anMode === 'heat') {
+          for (let k = 0; k < 5; k++) {
+            const p = (t * (0.6 + f * 0.9) + k * 0.2) % 1;
+            const fy = cy + 20 - p * 38;
+            const fx = c1 - 24 + k * 12 + Math.sin(t * 5 + k) * 3;
+            ctx.fillStyle = `rgba(249,115,22,${(1 - p) * (0.35 + f * 0.65)})`;
+            ctx.beginPath(); ctx.arc(fx, fy, 4 + f * 4, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = '#fb923c'; ctx.font = '700 10px "JetBrains Mono", monospace';
+          ctx.fillText(`${(15 + f * 50).toFixed(1)} °C`, c1, h - 20);
+        } else {
+          const tx = c1 + 32 - f * 24;
+          ctx.fillStyle = '#f59e0b'; ctx.fillRect(tx, cy - 18, 10, 36);
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+          const p = (t * 1.1) % 1;
+          ctx.beginPath();
+          ctx.arc(c1 - 30 + p * Math.max(18, tx - (c1 - 30)), cy, 8 + p * 8, -0.7, 0.7);
+          ctx.stroke();
+          ctx.fillStyle = '#7dd3fc'; ctx.font = '700 10px "JetBrains Mono", monospace';
+          ctx.fillText(`${Math.round(120 - f * 108)} cm`, c1, h - 20);
+        }
+
+        // --- Stage 2: Transducer (resistance / energy shift) ---
+        const c2 = slotW * 1.5;
+        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(c2 - 34, cy - 22, 68, 44, 8); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = anMode === 'heat' ? '#fb923c' : (anMode === 'light' ? '#fde047' : '#38bdf8');
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let i = 0; i <= 24; i++) {
+          const xx = c2 - 26 + (i / 24) * 52;
+          const yy = cy + Math.sin(i * 0.9 - t * (3 + f * 5)) * (5 + f * 9);
+          if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+        }
+        ctx.stroke();
+        ctx.fillStyle = '#7dd3fc'; ctx.font = '700 10px "JetBrains Mono", monospace';
+        const rawUnit = anMode === 'light' ? `${(10 - f * 9.2).toFixed(1)} kΩ` : (anMode === 'heat' ? `${(f * 3300).toFixed(0)} mV` : `${Math.round(6000 - f * 5200)} µs`);
+        ctx.fillText(rawUnit, c2, h - 20);
+
+        // --- Stage 3: Signal Conditioning (Noisy → Clean Scaled Voltage) ---
+        const c3 = slotW * 2.5;
+        ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        for (let x = -38; x <= -8; x += 3) {
+          const yy = cy + Math.sin(x * 0.5 + t * 8) * 10 + Math.cos(x * 1.4 - t * 11) * 5;
+          if (x === -38) ctx.moveTo(c3 + x, yy); else ctx.lineTo(c3 + x, yy);
+        }
+        ctx.stroke();
+        // Op-amp triangle
+        ctx.fillStyle = '#2e1065'; ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(c3 - 8, cy - 18); ctx.lineTo(c3 - 8, cy + 18); ctx.lineTo(c3 + 18, cy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let x = 18; x <= 42; x += 3) {
+          const yy = cy - (f - 0.5) * 20 + Math.sin(x * 0.25 - t * 4) * 2;
+          if (x === 18) ctx.moveTo(c3 + x, yy); else ctx.lineTo(c3 + x, yy);
+        }
+        ctx.stroke();
+        ctx.fillStyle = '#d8b4fe'; ctx.font = '700 10px "JetBrains Mono", monospace';
+        ctx.fillText(`${volts} V clean`, c3, h - 20);
+
+        // --- Stage 4: ADC / Digital Bits Streaming ---
+        const c4 = slotW * 3.5;
+        const bin = (adc >> 10).toString(2).padStart(6, '0');
+        ctx.fillStyle = '#052e16'; ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(c4 - 38, cy - 18, 76, 36, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#4ade80'; ctx.font = '800 12px "JetBrains Mono", monospace';
+        const scrollShift = Math.floor(t * 3) % bin.length;
+        ctx.fillText(bin.slice(scrollShift) + bin.slice(0, scrollShift), c4, cy + 4);
+        ctx.fillStyle = '#86efac'; ctx.font = '700 10px "JetBrains Mono", monospace';
+        ctx.fillText(`ADC ${adc}`, c4, h - 20);
+
+        // --- Stage 5: Your Code Decision + Indicator Output Lamp ---
+        const c5 = slotW * 4.5;
+        const lampGlow = triggered ? 0.55 + Math.sin(t * 6) * 0.2 : 0;
+        if (lampGlow > 0) {
+          const lg = ctx.createRadialGradient(c5, cy - 4, 4, c5, cy - 4, 28);
+          lg.addColorStop(0, `rgba(74,222,128,${lampGlow})`);
+          lg.addColorStop(1, 'rgba(34,197,94,0)');
+          ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(c5, cy - 4, 28, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = triggered ? '#22c55e' : '#334155';
+        ctx.strokeStyle = triggered ? '#bbf7d0' : '#64748b';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(c5, cy - 4, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = triggered ? '#052e16' : '#cbd5e1';
+        ctx.font = '800 10px "JetBrains Mono", monospace';
+        ctx.fillText(triggered ? 'ON' : 'OFF', c5, cy);
+        ctx.fillStyle = triggered ? '#86efac' : '#94a3b8';
+        ctx.font = '700 10px "JetBrains Mono", monospace';
+        ctx.fillText(triggered ? 'val >= 50%!' : 'val < 50%', c5, h - 20);
+
+        if (!reduced) rafId = requestAnimationFrame(draw);
+      };
+      draw();
+      addCleanup(() => { dead = true; cancelAnimationFrame(rafId); });
+    }
     return;
   }
 
@@ -98,6 +316,7 @@ export function initSlideInteractions(slide, root, router, { onToast, addCleanup
       analog:  'ANALOG (0–3.3V → 0–65535) — Smooth continuous voltage. Examples: LDR, MQ-135 AO, Soil probe.',
       i2c:     'I2C (SDA + SCL) — 2 wires share up to 127 devices by address! Examples: MPU-6050 (0x68), BMP280 (0x76).',
       spi:     'SPI (SCK / MOSI / MISO / CS) — Faster full-duplex bus for high-speed sensors & displays.',
+      i2s:     'I2S (SCK / WS / SD) — 3-wire digital audio bus streaming crisp 24-bit L/R PCM samples with NO ADC! Example: INMP441 MEMS mic.',
     };
     root.querySelectorAll('[data-sig]').forEach((b) => b.addEventListener('click', () => {
       sigMode = b.dataset.sig;
@@ -116,7 +335,7 @@ export function initSlideInteractions(slide, root, router, { onToast, addCleanup
     const render = () => {
       const q = (search?.value || '').trim().toLowerCase();
       const rows = SENSOR_LIST.filter((s) =>
-        (fType === 'All' || s.signal.toLowerCase().includes(fType.toLowerCase())) &&
+        (fType === 'All' || s.signal.toLowerCase().includes(fType.toLowerCase()) || s.bus.toLowerCase().includes(fType.toLowerCase())) &&
         (!q || [s.name, s.full, s.signal, s.bus, s.bestFor, s.range].some((x) => x.toLowerCase().includes(q)))
       );
       tbody.innerHTML = rows.map((s) => {
@@ -679,6 +898,275 @@ export function initSlideInteractions(slide, root, router, { onToast, addCleanup
       latched = false;
       e.currentTarget.textContent = `Jumper B: ${mode}`;
       e.currentTarget.classList.toggle('is-active', mode === 'Toggle');
+      render();
+    });
+    stage.setTick(api.tick);
+    render();
+  } else if (sensor.id === 'tilt') {
+    const api = buildTilt(stage.scene, stage.hotspots);
+    const tIn = root.querySelector('#stim-tilt');
+    let cut = false;
+    const update = () => {
+      const deg = parseInt(tIn.value, 10);
+      const tilted = deg >= 15;
+      api.setTilt(deg);
+      setText(root.querySelector('#stim-tilt-v'), `${deg}°`);
+      setText(readVal, tilted ? 'DO = 0 (TILTED!)' : 'DO = 1 (LEVEL)');
+      setText(readSub, tilted ? `Balls bridging pins at ${deg}° · Triggered!` : `Balls rolled away (${deg}°) · Tilt ≥ +15° to close`);
+      if (meter) meter.style.width = `${Math.max(4, Math.min(100, ((deg + 60) / 120) * 100))}%`;
+      if (liveChip) { liveChip.textContent = tilted ? 'TILTED!' : 'LEVEL'; liveChip.className = `crt-chip ${tilted ? 'is-alert' : 'is-live'}`; }
+      setText(codeEl, sensor.code(deg, tilted));
+    };
+    tIn?.addEventListener('input', update);
+    root.querySelector('#lvl-btn')?.addEventListener('click', () => { tIn.value = '0'; update(); });
+    root.querySelector('#tilt-btn')?.addEventListener('click', () => { tIn.value = '45'; update(); });
+    root.querySelector('#cutaway-btn')?.addEventListener('click', (e) => {
+      cut = !cut; api.setCutaway(cut);
+      e.currentTarget.classList.toggle('is-active', cut);
+      e.currentTarget.textContent = cut ? 'Tube: Cutaway' : 'Cutaway Tube';
+    });
+    stage.setTick(api.tick);
+    update();
+  } else if (sensor.id === 'ecg') {
+    const api = buildEcg(stage.scene, stage.hotspots);
+    const bIn = root.querySelector('#stim-bpm');
+    const scope = root.querySelector('#ecg-scope');
+    let leadOff = false;
+    let bpm = parseInt(bIn?.value || '72', 10);
+    const update = () => {
+      bpm = parseInt(bIn.value, 10);
+      api.setEcg(bpm, leadOff);
+      setText(root.querySelector('#stim-bpm-v'), `${bpm} BPM`);
+      const zone = bpm < 60 ? 'BRADY / REST' : (bpm <= 100 ? 'NORMAL REST' : (bpm <= 135 ? 'ACTIVE / CARDIO' : 'HIGH EXERTION!'));
+      setText(readVal, leadOff ? 'LEAD OFF!' : `${bpm} BPM`);
+      setText(readSub, leadOff ? 'LO+ / LO- = HIGH · Re-attach RA pad!' : `${zone} · ${(60 / bpm * 1000).toFixed(0)} ms beat interval`);
+      if (meter) meter.style.width = leadOff ? '100%' : `${Math.max(5, Math.min(100, ((bpm - 40) / 140) * 100))}%`;
+      if (liveChip) { liveChip.textContent = leadOff ? 'LEAD OFF!' : `${bpm} BPM`; liveChip.className = `crt-chip ${leadOff || bpm > 135 ? 'is-alert' : 'is-live'}`; }
+      setText(codeEl, sensor.code(bpm, leadOff));
+    };
+    bIn?.addEventListener('input', () => { leadOff = false; root.querySelector('#leadoff-btn')?.classList.remove('is-active'); update(); });
+    root.querySelectorAll('[data-bpm]').forEach((b) => b.addEventListener('click', () => {
+      leadOff = false;
+      root.querySelector('#leadoff-btn')?.classList.remove('is-active');
+      bIn.value = b.dataset.bpm;
+      update();
+    }));
+    root.querySelector('#leadoff-btn')?.addEventListener('click', (e) => {
+      leadOff = !leadOff;
+      e.currentTarget.classList.toggle('is-active', leadOff);
+      e.currentTarget.textContent = leadOff ? 'Re-Attach Pad' : 'Lead-Off Test';
+      update();
+    });
+    if (scope) addCleanup(startOscilloscope(scope, () => ({ mode: 'ecg', bpm, leadOff })));
+    stage.setTick(api.tick);
+    update();
+  } else if (sensor.id === 'piezo') {
+    const api = buildPiezo(stage.scene, stage.hotspots);
+    const fIn = root.querySelector('#stim-piezo');
+    const scope = root.querySelector('#piezo-scope');
+    let impulse = 0.04;
+    const render = () => {
+      const v = Math.min(3.3, impulse * 3.3);
+      const raw = Math.round((v / 3.3) * 65535);
+      const hit = impulse > 0.25;
+      setText(readVal, `${v.toFixed(2)} V`);
+      setText(readSub, hit ? `KNOCK / FORCE SPIKE! ADC ≈ ${raw}` : `Idle (1MΩ bleed keeping baseline near 0 V)`);
+      if (meter) meter.style.width = `${Math.max(3, Math.min(100, impulse * 100))}%`;
+      if (liveChip) { liveChip.textContent = hit ? 'SPIKE!' : 'IDLE'; liveChip.className = `crt-chip ${hit ? 'is-alert' : 'is-live'}`; }
+      setText(codeEl, sensor.code(v, raw));
+    };
+    const trigger = (pwr) => {
+      impulse = pwr;
+      api.strike(pwr);
+      if (fIn) { fIn.value = String(Math.round(pwr * 100)); setText(root.querySelector('#stim-piezo-v'), `${Math.round(pwr * 100)}%`); }
+      render();
+    };
+    root.querySelector('#tap-btn')?.addEventListener('click', () => trigger(0.55));
+    root.querySelector('#knock-btn')?.addEventListener('click', () => trigger(1.0));
+    fIn?.addEventListener('input', () => {
+      const pct = parseInt(fIn.value, 10);
+      impulse = pct / 100;
+      api.setForce(pct);
+      setText(root.querySelector('#stim-piezo-v'), `${pct}%`);
+      render();
+    });
+    if (scope) addCleanup(startOscilloscope(scope, () => ({ mode: 'piezo', impulse })));
+    stage.setTick((t, dt, reduced) => {
+      api.tick(t, dt, reduced);
+      if (impulse > 0.04 && parseInt(fIn?.value || '0', 10) === 0) {
+        impulse = Math.max(0.04, impulse - dt * 0.9);
+        render();
+      } else if (impulse > 0.04) {
+        impulse = Math.max(0.04, impulse - dt * 0.72);
+        if (fIn && impulse < 0.06) { fIn.value = '0'; setText(root.querySelector('#stim-piezo-v'), '0%'); }
+        render();
+      }
+    });
+    render();
+  } else if (sensor.id === 'voltage') {
+    const api = buildVoltage(stage.scene, stage.hotspots);
+    const vIn = root.querySelector('#stim-volt');
+    const update = () => {
+      const vin = parseFloat(vIn.value);
+      const vout = vin / 5.0;
+      const unsafePico = vin > 16.5;
+      api.setVoltage(vin);
+      setText(root.querySelector('#stim-volt-v'), `${vin.toFixed(1)} V`);
+      setText(readVal, `${vin.toFixed(1)} V → ${vout.toFixed(2)} V`);
+      setText(readSub, unsafePico ? `OVER 3.3V! (${vout.toFixed(2)} V exceeds Pico ADC limit!)` : `5:1 Divider (30kΩ / 7.5kΩ) · Safe for Pico 2 W`);
+      if (meter) meter.style.width = `${Math.max(2, (vin / 25) * 100)}%`;
+      if (liveChip) { liveChip.textContent = unsafePico ? 'OVER 3.3V!' : `${vout.toFixed(2)}V OUT`; liveChip.className = `crt-chip ${unsafePico ? 'is-alert' : 'is-live'}`; }
+      setText(codeEl, sensor.code(vin, vout));
+    };
+    vIn?.addEventListener('input', update);
+    root.querySelectorAll('[data-volt]').forEach((b) => b.addEventListener('click', () => {
+      vIn.value = b.dataset.volt;
+      update();
+    }));
+    stage.setTick(api.tick);
+    update();
+  } else if (sensor.id === 'current') {
+    const api = buildCurrent(stage.scene, stage.hotspots);
+    const aIn = root.querySelector('#stim-curr');
+    const update = () => {
+      const a = parseFloat(aIn.value);
+      const vout = 2.50 + a * 0.066;
+      const hi = Math.abs(a) > 20;
+      api.setAmps(a);
+      setText(root.querySelector('#stim-curr-v'), `${a >= 0 ? '+' : ''}${a.toFixed(1)} A`);
+      setText(readVal, `${a >= 0 ? '+' : ''}${a.toFixed(1)} A → ${vout.toFixed(2)} V`);
+      setText(readSub, hi ? `HIGH CURRENT! (${Math.abs(a).toFixed(1)} A) · 66 mV/A` : (Math.abs(a) < 0.2 ? 'Zero-current bias midpoint (2.50 V)' : `${a > 0 ? 'Forward' : 'Reverse'} flow · 66 mV/A`));
+      if (meter) meter.style.width = `${Math.max(2, Math.min(100, ((a + 30) / 60) * 100))}%`;
+      if (liveChip) { liveChip.textContent = hi ? 'HIGH AMP!' : `${a >= 0 ? '+' : ''}${a.toFixed(1)} A`; liveChip.className = `crt-chip ${hi ? 'is-alert' : 'is-live'}`; }
+      setText(codeEl, sensor.code(a, vout));
+    };
+    aIn?.addEventListener('input', update);
+    root.querySelectorAll('[data-amps]').forEach((b) => b.addEventListener('click', () => {
+      aIn.value = b.dataset.amps;
+      update();
+    }));
+    stage.setTick(api.tick);
+    update();
+  } else if (sensor.id === 'pot') {
+    const api = buildPot(stage.scene, stage.hotspots);
+    const pIn = root.querySelector('#stim-pot');
+    let cut = false;
+    const update = () => {
+      const pct = parseInt(pIn.value, 10);
+      const v = (pct / 100) * 3.3;
+      const raw = Math.round((pct / 100) * 65535);
+      const rLow = (pct / 100) * 10;
+      const rHigh = 10 - rLow;
+      api.setPct(pct);
+      setText(root.querySelector('#stim-pot-v'), `${pct}%`);
+      setText(readVal, `${v.toFixed(2)} V (${pct}%)`);
+      setText(readSub, `R1=${rHigh.toFixed(1)}kΩ · R2=${rLow.toFixed(1)}kΩ · ADC ${raw}`);
+      if (meter) meter.style.width = `${Math.max(2, pct)}%`;
+      if (liveChip) { liveChip.textContent = `${Math.round(-135 + pct * 2.7)}°`; liveChip.className = 'crt-chip is-live'; }
+      setText(codeEl, sensor.code(pct, raw, v));
+    };
+    pIn?.addEventListener('input', update);
+    root.querySelectorAll('[data-pot]').forEach((b) => b.addEventListener('click', () => {
+      pIn.value = b.dataset.pot; update();
+    }));
+    root.querySelector('#cutaway-btn')?.addEventListener('click', (e) => {
+      cut = !cut; api.setCutaway(cut);
+      e.currentTarget.classList.toggle('is-active', cut);
+      e.currentTarget.textContent = cut ? 'Housing: Cutaway' : 'Cutaway Housing';
+    });
+    stage.setTick(api.tick);
+    update();
+  } else if (sensor.id === 'joystick') {
+    const api = buildJoystick(stage.scene, stage.hotspots);
+    const xIn = root.querySelector('#stim-jx');
+    const yIn = root.querySelector('#stim-jy');
+    const dot = root.querySelector('#joy-dot');
+    let pressed = false;
+    let cut = false;
+    const update = () => {
+      const x = parseInt(xIn?.value || '0', 10);
+      const y = parseInt(yIn?.value || '0', 10);
+      const rx = Math.round(((x + 100) / 200) * 65535);
+      const ry = Math.round(((y + 100) / 200) * 65535);
+      api.setAxes(x / 100, y / 100, pressed);
+      setText(root.querySelector('#stim-jx-v'), `${x}%`);
+      setText(root.querySelector('#stim-jy-v'), `${y}%`);
+      setText(readVal, `X:${x}% · Y:${y}%`);
+      setText(readSub, `VRx=${rx} · VRy=${ry} · SW=${pressed ? '0 (PRESSED!)' : '1 (OPEN)'}`);
+      if (dot) {
+        dot.style.left = `${50 + x * 0.42}%`;
+        dot.style.top = `${50 - y * 0.42}%`;
+        dot.style.background = pressed ? '#ef4444' : '#f59e0b';
+      }
+      if (liveChip) { liveChip.textContent = pressed ? 'CLICKED!' : (Math.abs(x) < 10 && Math.abs(y) < 10 ? 'CENTER' : 'MOVING'); liveChip.className = `crt-chip ${pressed ? 'is-alert' : 'is-live'}`; }
+      setText(codeEl, sensor.code(rx, ry, pressed));
+    };
+    xIn?.addEventListener('input', update);
+    yIn?.addEventListener('input', update);
+    root.querySelector('#center-btn')?.addEventListener('click', () => { xIn.value = '0'; yIn.value = '0'; update(); });
+    const swBtn = root.querySelector('#sw-btn');
+    swBtn?.addEventListener('pointerdown', () => { pressed = true; update(); });
+    const rel = () => { if (pressed) { pressed = false; update(); } };
+    swBtn?.addEventListener('pointerup', rel);
+    swBtn?.addEventListener('pointerleave', rel);
+    root.querySelector('#cutaway-btn')?.addEventListener('click', (e) => {
+      cut = !cut; api.setCutaway(cut);
+      e.currentTarget.classList.toggle('is-active', cut);
+      e.currentTarget.textContent = cut ? 'Cap: Cutaway' : 'Cutaway Cap';
+    });
+    stage.setTick(api.tick);
+    update();
+  } else if (sensor.id === 'button') {
+    const api = buildButton(stage.scene, stage.hotspots);
+    let down = false;
+    let count = 0;
+    let cut = false;
+    const render = () => {
+      api.setPressed(down);
+      setText(readVal, down ? 'GPIO = 0 (CLOSED!)' : 'GPIO = 1 (OPEN)');
+      setText(readSub, down ? `Snap dome flattened · Presses: ${count}` : `PULL_UP keeps pin HIGH · Presses: ${count}`);
+      if (meter) meter.style.width = down ? '100%' : '8%';
+      if (liveChip) { liveChip.textContent = down ? 'PRESSED!' : 'OPEN'; liveChip.className = `crt-chip ${down ? 'is-alert' : 'is-live'}`; }
+      setText(codeEl, sensor.code(down, count));
+    };
+    const btn = root.querySelector('#press-btn');
+    btn?.addEventListener('pointerdown', () => { down = true; count += 1; render(); });
+    const rel = () => { if (down) { down = false; render(); } };
+    btn?.addEventListener('pointerup', rel);
+    btn?.addEventListener('pointerleave', rel);
+    root.querySelector('#clr-cnt-btn')?.addEventListener('click', () => { count = 0; render(); });
+    root.querySelector('#cutaway-btn')?.addEventListener('click', (e) => {
+      cut = !cut; api.setCutaway(cut);
+      e.currentTarget.classList.toggle('is-active', cut);
+      e.currentTarget.textContent = cut ? 'Cover: Cutaway' : 'Cutaway Cover';
+    });
+    stage.setTick(api.tick);
+    render();
+  } else if (sensor.id === 'camera') {
+    const api = buildCamera(stage.scene, stage.hotspots);
+    let mode = '1080p @ 30fps';
+    let shots = 0;
+    let fov = false;
+    const render = () => {
+      setText(readVal, mode);
+      setText(readSub, `IMX219 8MP · FOV 62.2°×48.8° · Captures: ${shots}`);
+      if (liveChip) { liveChip.textContent = fov ? 'FOV ON' : mode; liveChip.className = 'crt-chip is-live'; }
+      setText(codeEl, sensor.code(mode, shots));
+    };
+    root.querySelectorAll('[data-cam]').forEach((b) => b.addEventListener('click', () => {
+      mode = b.dataset.cam;
+      root.querySelectorAll('[data-cam]').forEach((x) => x.classList.toggle('is-active', x === b));
+      render();
+    }));
+    root.querySelector('#snap-btn')?.addEventListener('click', () => {
+      shots += 1; api.capture();
+      if (meter) { meter.style.width = '100%'; setTimeout(() => { if (meter) meter.style.width = '30%'; }, 220); }
+      render();
+    });
+    root.querySelector('#fov-btn')?.addEventListener('click', (e) => {
+      fov = !fov; api.setFov(fov);
+      e.currentTarget.classList.toggle('is-active', fov);
+      e.currentTarget.textContent = fov ? 'FOV Cone: ON' : 'Show FOV Cone';
       render();
     });
     stage.setTick(api.tick);

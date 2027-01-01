@@ -11,7 +11,25 @@
     </div>
   </div>
 
-  <div style="flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:14px;">
+  <div style="flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:10px;">
+    <!-- Live Animated 5-Stage Signal Pipeline Illustration -->
+    <div style="background:#06101c;border:3px solid #18181b;border-radius:14px;box-shadow:4px 4px 0 #18181b;padding:8px 10px;display:flex;flex-direction:column;gap:6px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span class="crt-chip is-live" style="font-size:0.62rem;">LIVE PIPELINE</span>
+          <button type="button" class="arc-btn is-yellow is-active" data-an-mode="light" style="padding:3px 8px;font-size:0.62rem;">☀ Light</button>
+          <button type="button" class="arc-btn" data-an-mode="heat" style="padding:3px 8px;font-size:0.62rem;">🔥 Heat</button>
+          <button type="button" class="arc-btn" data-an-mode="dist" style="padding:3px 8px;font-size:0.62rem;">📏 Distance</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <label for="an-stim" style="color:#cbd5e1;font-family:'JetBrains Mono',monospace;font-size:0.66rem;font-weight:700;">Input:</label>
+          <input id="an-stim" class="arc-range" type="range" min="0" max="100" value="68" step="1" style="width:130px;">
+          <span id="an-stim-v" style="color:#fde047;font-family:'JetBrains Mono',monospace;font-size:0.68rem;font-weight:800;min-width:34px;text-align:right;">68%</span>
+        </div>
+      </div>
+      <canvas id="anatomy-canvas" style="width:100%;height:142px;display:block;border-radius:8px;cursor:pointer;"></canvas>
+    </div>
+
     <div class="chain-row">
       <button type="button" class="chain-node is-active" data-chain="0">
         <span class="chain-num">STEP 1</span>
@@ -46,7 +64,7 @@
           <rect x="7" y="4" width="10" height="16" rx="2"/><path d="M4 8h3M4 12h3M4 16h3M17 8h3M17 12h3M17 16h3"/>
         </svg>
         <h3>ADC / Bus</h3>
-        <small>GPIO 0/1, 16-bit ADC, I2C or SPI</small>
+        <small>GPIO 0/1, ADC, I2C, SPI or I2S</small>
       </button>
 
       <button type="button" class="chain-node" data-chain="4">

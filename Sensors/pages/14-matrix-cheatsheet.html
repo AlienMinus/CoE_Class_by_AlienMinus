@@ -1,7 +1,7 @@
 <div class="slide-frame">
   <div class="s-head">
     <div>
-      <span class="s-eyebrow">Reference · All 25 Sensors Side by Side</span>
+      <span class="s-eyebrow">Reference · All 34 Sensors Side by Side</span>
       <h2 class="s-title">Comparison Matrix &amp; Cheat Sheet</h2>
       <p class="s-sub">Filter by signal type or search a project use case. Click any row to jump straight to its 3D lab.</p>
     </div>
@@ -11,6 +11,7 @@
       <button type="button" class="arc-btn" data-mf="Digital">Digital</button>
       <button type="button" class="arc-btn" data-mf="Analog">Analog</button>
       <button type="button" class="arc-btn" data-mf="I2C">I2C</button>
+      <button type="button" class="arc-btn" data-mf="I2S">I2S</button>
     </div>
   </div>
 
@@ -36,8 +37,8 @@
       <p class="analogy-text">Use a <strong>1kΩ / 2kΩ voltage divider</strong> when wiring 5V outputs (HC-SR04 <code>ECHO</code>, MQ-135 <code>AO</code>) to Raspberry Pi Pico.</p>
     </div>
     <div class="card-box is-yellow">
-      <span class="box-lbl">Quick I2C Check</span>
-      <p class="analogy-text">Run <code>i2c.scan()</code> first! You should see <code>['0x68']</code> for MPU-6050 or <code>['0x76']</code> for BMP280.</p>
+      <span class="box-lbl">Quick I2C &amp; I2S Check</span>
+      <p class="analogy-text">Run <code>i2c.scan()</code> for I2C (<code>0x68</code> MPU-6050, <code>0x76</code> BMP280). For <strong>I2S</strong> audio (<code>INMP441</code>), wire <code>SCK/WS/SD</code> directly — no ADC needed!</p>
     </div>
     <div class="card-box is-mint">
       <span class="box-lbl">Next Step → Module 06</span>

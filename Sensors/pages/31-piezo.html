@@ -1,0 +1,71 @@
+<div class="slide-frame">
+  <div class="s-head">
+    <div>
+      <span class="s-eyebrow">Sensor 28 / 34 · Force / Vibration</span>
+      <h2 class="s-title">Piezoelectric Force Sensor</h2>
+      <p class="s-sub">Self-powered ceramic knock disc — click <strong>Gentle Tap</strong> or <strong>Hard Knock</strong> to watch the voltage spike!</p>
+    </div>
+    <div class="s-pills">
+      <span class="pill is-amber">Analog Spike</span>
+      <span class="pill is-ok">Self-Powered</span>
+      <span class="pill is-sky">1MΩ + Zener Safe</span>
+    </div>
+  </div>
+
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box">
+        <div id="sensor-3d-host" class="crt-host"></div>
+        <div class="crt-hud">
+          <span id="live-chip" class="crt-chip is-live">IDLE</span>
+          <span class="crt-chip">PIEZO · 27mm DISC</span>
+        </div>
+        <div class="crt-actions">
+          <button type="button" id="reset-cam" class="arc-btn" style="padding:4px 9px;font-size:0.6rem;">Reset View</button>
+        </div>
+        <div id="pin-toast" class="pin-toast">Zener diode clamps high piezo spikes so they never damage your Pico ADC!</div>
+        <span class="crt-hint">Drag 360° · Scroll to zoom</span>
+      </div>
+
+      <div class="stim-bar" style="gap:8px;flex-wrap:wrap;">
+        <button type="button" id="tap-btn" class="arc-btn is-sky" style="padding:6px 10px;font-size:0.68rem;">Gentle Tap</button>
+        <button type="button" id="knock-btn" class="arc-btn is-rose" style="padding:6px 10px;font-size:0.68rem;">Hard Knock!</button>
+        <div class="stim-grp" style="flex:1;min-width:155px;">
+          <label class="stim-lbl" for="stim-piezo">Force</label>
+          <input id="stim-piezo" class="arc-range" type="range" min="0" max="100" value="0" step="1">
+          <span id="stim-piezo-v" class="stim-val">0%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-col">
+      <div class="card-box is-mint" style="padding:8px;">
+        <span class="box-lbl"><span>Live Ring-Down Voltage Spike</span><span class="mono" id="read-val">0.00 V</span></span>
+        <canvas id="piezo-scope" style="width:100%;height:96px;border-radius:8px;display:block;border:2px solid #18181b;"></canvas>
+        <div style="margin-top:5px;"><span id="read-sub" class="reading-sub">Idle (1MΩ bleed keeping baseline near 0 V)</span></div>
+        <div class="meter-track" style="margin-top:4px;"><div id="read-meter" class="meter-fill" style="width:3%;"></div></div>
+      </div>
+
+      <div class="card-box is-sky">
+        <span class="box-lbl">Pinout &amp; Pico 2 W Wiring</span>
+        <div id="pin-pills" class="pin-pills"></div>
+        <table class="wire-table">
+          <thead><tr><th>Pin</th><th>Pico 2 W</th><th>Note</th></tr></thead>
+          <tbody>
+            <tr><td><span class="wire-dot" style="background:#f59e0b;"></span>S (Signal)</td><td>GP26 (ADC0)</td><td>Voltage spike output</td></tr>
+            <tr><td><span class="wire-dot" style="background:#ef4444;"></span>+ (VCC)</td><td>3V3 / NC</td><td>Passive disc (no power)</td></tr>
+            <tr><td><span class="wire-dot" style="background:#334155;"></span>- (GND)</td><td>GND</td><td>Common ground</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-card">
+        <div class="code-top">
+          <span>MicroPython · Pico 2 W</span>
+          <button type="button" class="copy-mini" data-copy-target="#live-code">Copy</button>
+        </div>
+        <pre id="live-code" class="code-pre"></pre>
+      </div>
+    </div>
+  </div>
+</div>

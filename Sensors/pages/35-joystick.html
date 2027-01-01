@@ -1,0 +1,83 @@
+<div class="slide-frame">
+  <div class="s-head">
+    <div>
+      <span class="s-eyebrow">Sensor 32 / 34 · Analog / 2-Axis</span>
+      <h2 class="s-title">Dual-Axis Thumb Joystick (KY-023)</h2>
+      <p class="s-sub">Two 10kΩ potentiometers at 90° + push switch — orbit behind to see <strong>SW</strong> or click <strong>Cutaway Cap</strong>!</p>
+    </div>
+    <div class="s-pills">
+      <span class="pill is-amber">2× Analog + SW</span>
+      <span class="pill is-ok">3.3V Pico Safe</span>
+      <span class="pill is-sky">X/Y ±28° Gimbal</span>
+    </div>
+  </div>
+
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box">
+        <div id="sensor-3d-host" class="crt-host"></div>
+        <div class="crt-hud">
+          <span id="live-chip" class="crt-chip is-live">CENTER</span>
+          <span class="crt-chip">HW-504 · KY-023</span>
+        </div>
+        <div class="crt-actions">
+          <button type="button" id="cutaway-btn" class="arc-btn is-yellow" style="padding:4px 9px;font-size:0.6rem;">Cutaway Cap</button>
+          <button type="button" id="reset-cam" class="arc-btn" style="padding:4px 9px;font-size:0.6rem;">Reset View</button>
+        </div>
+        <div id="pin-toast" class="pin-toast">Orbit behind the gimbal to see the seafoam bracket &amp; tactile SW push button!</div>
+        <span class="crt-hint">Drag 360° · Scroll to zoom</span>
+      </div>
+
+      <div class="stim-bar" style="gap:7px;flex-wrap:wrap;">
+        <div class="stim-grp" style="flex:1;min-width:125px;">
+          <label class="stim-lbl" for="stim-jx">X</label>
+          <input id="stim-jx" class="arc-range" type="range" min="-100" max="100" value="0" step="1">
+          <span id="stim-jx-v" class="stim-val">0%</span>
+        </div>
+        <div class="stim-grp" style="flex:1;min-width:125px;">
+          <label class="stim-lbl" for="stim-jy">Y</label>
+          <input id="stim-jy" class="arc-range" type="range" min="-100" max="100" value="0" step="1">
+          <span id="stim-jy-v" class="stim-val">0%</span>
+        </div>
+        <button type="button" id="sw-btn" class="arc-btn is-rose" style="padding:5px 8px;font-size:0.64rem;">Hold Click (SW)</button>
+        <button type="button" id="center-btn" class="arc-btn" style="padding:5px 8px;font-size:0.64rem;">Center</button>
+      </div>
+    </div>
+
+    <div class="info-col">
+      <div class="card-box is-mint" style="display:flex;align-items:center;gap:12px;">
+        <div style="position:relative;width:74px;height:74px;flex-shrink:0;border-radius:50%;background:#06101c;border:2px solid #18181b;">
+          <div style="position:absolute;left:50%;top:4px;bottom:4px;width:1px;background:rgba(56,189,248,0.28);"></div>
+          <div style="position:absolute;top:50%;left:4px;right:4px;height:1px;background:rgba(56,189,248,0.28);"></div>
+          <div id="joy-dot" style="position:absolute;left:50%;top:50%;width:14px;height:14px;border-radius:50%;background:#f59e0b;transform:translate(-50%,-50%);border:2px solid #fff;"></div>
+        </div>
+        <div style="min-width:0;flex:1;">
+          <span class="box-lbl">Live X/Y &amp; Click Readout</span>
+          <div id="read-val" class="reading-val" style="font-size:1.05rem;">X:0% · Y:0%</div>
+          <div id="read-sub" class="reading-sub">VRx=32768 · VRy=32768 · SW=1 (OPEN)</div>
+        </div>
+      </div>
+
+      <div class="card-box is-sky">
+        <span class="box-lbl">5-Pin Header &amp; Pico 2 W Wiring</span>
+        <div id="pin-pills" class="pin-pills"></div>
+        <table class="wire-table">
+          <thead><tr><th>Pin</th><th>Pico 2 W</th><th>Note</th></tr></thead>
+          <tbody>
+            <tr><td><span class="wire-dot" style="background:#ef4444;"></span>+5V</td><td>3V3</td><td>Use 3.3V for Pico ADC!</td></tr>
+            <tr><td><span class="wire-dot" style="background:#f59e0b;"></span>VRx / VRy</td><td>GP26 / GP27</td><td>X &amp; Y analog wipers</td></tr>
+            <tr><td><span class="wire-dot" style="background:#22c55e;"></span>SW</td><td>GP22 (PULL_UP)</td><td>LOW (0) when pressed</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-card">
+        <div class="code-top">
+          <span>MicroPython · Pico 2 W</span>
+          <button type="button" class="copy-mini" data-copy-target="#live-code">Copy</button>
+        </div>
+        <pre id="live-code" class="code-pre"></pre>
+      </div>
+    </div>
+  </div>
+</div>

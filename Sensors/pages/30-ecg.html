@@ -1,0 +1,75 @@
+<div class="slide-frame">
+  <div class="s-head">
+    <div>
+      <span class="s-eyebrow">Sensor 27 / 34 · Biomedical / Analog</span>
+      <h2 class="s-title">Pulse Heart Rate ECG Sensor (AD8232)</h2>
+      <p class="s-sub">Single-lead biopotential monitor — adjust <strong>BPM</strong> or trigger <strong>Lead-Off Test</strong> to watch the live ECG trace!</p>
+    </div>
+    <div class="s-pills">
+      <span class="pill is-amber">Analog + LO+/LO-</span>
+      <span class="pill is-violet">3.3V ONLY</span>
+      <span class="pill is-ok">40–180 BPM</span>
+    </div>
+  </div>
+
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box">
+        <div id="sensor-3d-host" class="crt-host"></div>
+        <div class="crt-hud">
+          <span id="live-chip" class="crt-chip is-live">72 BPM</span>
+          <span class="crt-chip">AD8232 · ECG</span>
+        </div>
+        <div class="crt-actions">
+          <button type="button" id="leadoff-btn" class="arc-btn is-yellow" style="padding:4px 9px;font-size:0.6rem;">Lead-Off Test</button>
+          <button type="button" id="reset-cam" class="arc-btn" style="padding:4px 9px;font-size:0.6rem;">Reset View</button>
+        </div>
+        <div id="pin-toast" class="pin-toast">Educational hobby module only — never use for medical diagnosis!</div>
+        <span class="crt-hint">Drag 360° · Scroll to zoom</span>
+      </div>
+
+      <div class="stim-bar" style="gap:8px;flex-wrap:wrap;">
+        <div class="stim-grp" style="flex:1;min-width:170px;">
+          <label class="stim-lbl" for="stim-bpm">Heart Rate</label>
+          <input id="stim-bpm" class="arc-range" type="range" min="45" max="180" value="72" step="1">
+          <span id="stim-bpm-v" class="stim-val">72 BPM</span>
+        </div>
+        <button type="button" class="arc-btn" data-bpm="65" style="padding:5px 8px;font-size:0.65rem;">Rest 65</button>
+        <button type="button" class="arc-btn is-sky" data-bpm="105" style="padding:5px 8px;font-size:0.65rem;">Walk 105</button>
+        <button type="button" class="arc-btn is-rose" data-bpm="155" style="padding:5px 8px;font-size:0.65rem;">Sprint 155</button>
+      </div>
+    </div>
+
+    <div class="info-col">
+      <div class="card-box is-mint" style="padding:8px;">
+        <span class="box-lbl"><span>Live P-Q-R-S-T Waveform</span><span class="mono" id="read-val">72 BPM</span></span>
+        <canvas id="ecg-scope" style="width:100%;height:96px;border-radius:8px;display:block;border:2px solid #18181b;"></canvas>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px;">
+          <span id="read-sub" class="reading-sub">NORMAL REST · 833 ms beat interval</span>
+        </div>
+        <div class="meter-track" style="margin-top:4px;"><div id="read-meter" class="meter-fill" style="width:23%;"></div></div>
+      </div>
+
+      <div class="card-box is-sky">
+        <span class="box-lbl">Pinout &amp; Pico 2 W Wiring (3.3V ONLY)</span>
+        <div id="pin-pills" class="pin-pills"></div>
+        <table class="wire-table">
+          <thead><tr><th>Pin</th><th>Pico 2 W</th><th>Note</th></tr></thead>
+          <tbody>
+            <tr><td><span class="wire-dot" style="background:#ef4444;"></span>3.3V</td><td>3V3</td><td>NEVER connect 5V!</td></tr>
+            <tr><td><span class="wire-dot" style="background:#22c55e;"></span>OUTPUT</td><td>GP26 (ADC0)</td><td>Analog ECG wave</td></tr>
+            <tr><td><span class="wire-dot" style="background:#f59e0b;"></span>LO- / LO+</td><td>GP18 / GP19</td><td>Lead-off detect</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-card">
+        <div class="code-top">
+          <span>MicroPython · Pico 2 W</span>
+          <button type="button" class="copy-mini" data-copy-target="#live-code">Copy</button>
+        </div>
+        <pre id="live-code" class="code-pre"></pre>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,8 +1,8 @@
-/* Single source of truth for the 14-slide Sensors 3D Module */
+/* Single source of truth for the Sensors 3D Module */
 export const SLIDES = [
   { id: '01-hero', file: 'pages/01-hero.html', cat: 'INTRO', title: 'Sensors: Machines Sense the World', notes: 'Kick off by comparing human senses (eyes, ears, nose, skin, inner ear) to electronic sensors. Spin the 3D cluster to show students how varied real hardware packages look.' },
   { id: '02-anatomy', file: 'pages/02-how-sensors-work.html', cat: 'CONCEPT', title: 'How a Sensor Works', notes: 'Walk step-by-step from physical phenomenon through transducer, conditioning, ADC/digital bus, and code. Emphasize that sensors ONLY measure — actuators move.' },
-  { id: '03-signals', file: 'pages/03-signal-types.html', cat: 'SIGNALS', title: 'Digital vs Analog vs I2C / SPI', notes: 'Switch waveforms live on the oscilloscope. Remind beginners that Raspberry Pi Pico has 3 ADC pins (GP26–28) while full Raspberry Pi SBCs have NO built-in analog input.' },
+  { id: '03-signals', file: 'pages/03-signal-types.html', cat: 'SIGNALS', title: 'Digital vs Analog vs I2C / SPI / I2S', notes: 'Switch waveforms live on the oscilloscope (including 3-wire I2S audio: SCK, WS, SD). Remind beginners that Raspberry Pi Pico has 3 ADC pins (GP26–28) while full Raspberry Pi SBCs have NO built-in analog input — and digital I2S mics like INMP441 bypass the ADC completely!' },
   { id: '04-hcsr04', file: 'pages/04-hcsr04.html', cat: 'DISTANCE', title: 'HC-SR04 Ultrasonic Sensor', sensorId: 'hcsr04', notes: 'Explain bat echolocation: 40 kHz sound burst travels to the obstacle and bounces back. Divide total round-trip time by 2!' },
   { id: '05-dht22', file: 'pages/05-dht22.html', cat: 'ENVIRONMENT', title: 'DHT22 Temp & Humidity', sensorId: 'dht22', notes: 'Toggle Cutaway to show the thermistor + humidity-sensitive polymer capacitor inside. Warn students to wait 2 seconds between DHT22 reads.' },
   { id: '06-pir', file: 'pages/06-pir.html', cat: 'MOTION', title: 'PIR HC-SR501 Motion Sensor', sensorId: 'pir', notes: 'Toggle Cutaway to lift the white Fresnel dome! Explain that it detects CHANGING infrared heat from moving warm bodies, not static objects.' },
@@ -28,7 +28,16 @@ export const SLIDES = [
   { id: '26-gps', file: 'pages/26-gps.html', cat: 'NAVIGATION / UART', title: 'GPS Receiver (u-blox NEO-6M)', sensorId: 'gps', notes: 'Highlight UART TX/RX crossover wiring (GPS TX → Pico RX!). Show students the live $GPGGA NMEA sentence — remind them GPS works outdoors with clear sky view, rarely deep indoors.' },
   { id: '27-dust', file: 'pages/27-dust.html', cat: 'PM2.5 / AIR', title: 'Optical Dust Sensor (GP2Y1014AU0F)', sensorId: 'dust', notes: 'Click Cutaway Shield to reveal the angled IR LED & photodiode! Explain Mie/Tyndall light scattering: dust drifting through the center chimney flashes IR light into the detector.' },
   { id: '28-touch', file: 'pages/28-touch.html', cat: 'TOUCH / HUMAN INPUT', title: 'Capacitive Touch (TTP223)', sensorId: 'touch', notes: 'Show students how the solder pads A & B on the back configure Active-HIGH/LOW and Momentary vs Toggle Latch modes! Explain how finger capacitance shifts the oscillator inside TTP223 even through thin plastic or glass.' },
-  { id: '14-matrix', file: 'pages/14-matrix-cheatsheet.html', cat: 'REFERENCE', title: 'Comparison Matrix & Cheat Sheet', notes: 'Use filters (Digital, Analog, I2C) to help students pick the right sensor for their CoE project and copy wiring/code specs quickly.' },
+  { id: '29-tilt', file: 'pages/29-tilt.html', cat: 'ORIENTATION / SWITCH', title: 'Tilt Sensor (SW-520D)', sensorId: 'tilt', notes: 'Toggle Cutaway Tube and sweep the Tilt Angle slider! Show students how two tiny metallic balls roll by gravity inside the brass cylinder to bridge the contact pins — zero mercury, completely safe & digital!' },
+  { id: '30-ecg', file: 'pages/30-ecg.html', cat: 'BIOMEDICAL / ANALOG', title: 'Heart Rate ECG (AD8232)', sensorId: 'ecg', notes: 'Demo the live P-Q-R-S-T electrocardiogram wave and click Lead-Off Test to show how LO+ and LO- warn the microcontroller if an electrode patch slips off the skin! Remind students: hobby educational sensor only, NOT a medical diagnostic device.' },
+  { id: '31-piezo', file: 'pages/31-piezo.html', cat: 'FORCE / VIBRATION', title: 'Piezoelectric Force Sensor', sensorId: 'piezo', notes: 'Click Gentle Tap or Hard Knock! Explain the piezoelectric effect: flexing the ceramic crystal generates an instant AC voltage spike — that is why the board includes a 1MΩ bleed resistor and Zener clamp diode.' },
+  { id: '32-voltage', file: 'pages/32-voltage.html', cat: 'POWER / DIVIDER', title: 'Voltage Sensor (0–25V DC)', sensorId: 'voltage', notes: 'Show the 5:1 resistor voltage divider math right on the PCB (3002 = 30kΩ, 7501 = 7.5kΩ). CRITICAL WARNING for Pico 2 W (3.3V ADC): never exceed 16.5V input directly without extra clamping!' },
+  { id: '33-current', file: 'pages/33-current.html', cat: 'POWER / HALL', title: 'Current Sensor (ACS712-30A)', sensorId: 'current', notes: 'Explain the Hall-effect isolation inside ACS712T: high current flows through an internal copper strip while a magnetic sensor reads it safely! Zero amps = 2.50 V midpoint (66 mV/A sensitivity on 30A variant).' },
+  { id: '34-pot', file: 'pages/34-pot.html', cat: 'ANALOG / DIAL', title: 'Potentiometer (WH148 B10K)', sensorId: 'pot', notes: 'Click Cutaway Housing and sweep the knob! Show how a rotating brass wiper slides across the 270° carbon horseshoe track to form a smooth adjustable voltage divider (0–3.3V -> 0–65535 ADC).' },
+  { id: '35-joystick', file: 'pages/35-joystick.html', cat: 'ANALOG / 2-AXIS', title: 'Thumb Joystick (KY-023)', sensorId: 'joystick', notes: 'Orbit around all 3 faces! Show students the front X-axis B103 pot, the left Y-axis B103 pot, and the rear tactile push button switch (SW). A thumb joystick is literally two potentiometers at 90° + one button!' },
+  { id: '36-button', file: 'pages/36-button.html', cat: 'DIGITAL / INPUT', title: 'Tactile Push Button (6×6mm)', sensorId: 'button', notes: 'Click Cutaway Cover & Hold to Press! Show students WHY it has 4 legs: 1A↔2A are always bridged internally, 1B↔2B are always bridged internally — pressing flattens the stainless snap dome to bridge Pair A ↔ Pair B! Always wire diagonal legs or enable Pin.PULL_UP.' },
+  { id: '37-camera', file: 'pages/37-camera.html', cat: 'VISION / CSI-2', title: 'Raspberry Pi Camera V2 (IMX219)', sensorId: 'camera', notes: 'Toggle Show FOV Cone and click Capture Snapshot! Explain why cameras use a flat high-speed 15-pin MIPI CSI-2 differential ribbon instead of GPIO/I2C: pushing 1080p@30fps video needs gigabit differential lanes!' },
+  { id: '14-matrix', file: 'pages/14-matrix-cheatsheet.html', cat: 'REFERENCE', title: 'Comparison Matrix & Cheat Sheet', notes: 'Use filters (Digital, Analog, I2C, I2S) to help students pick the right sensor for their CoE project and copy wiring/code specs quickly.' },
 ];
 
 export const SENSORS = {
@@ -327,6 +336,112 @@ export const SENSORS = {
       { n: 'VCC', pico: '3V3', col: '#ef4444', info: '2.0V–5.5V supply (use 3.3V for Pico).' },
     ],
     code: (mode, on) => `from machine import Pin\nimport time\n\ntouch = Pin(20, Pin.IN)  # Mode: ${mode}\nwhile True:\n    if touch.value() == 1 or ${on ? 'True' : 'False'}:\n        print("TOUCHED!")\n    time.sleep(0.05)`,
+  },
+  tilt: {
+    id: 'tilt', name: 'SW-520D Tilt', full: 'Digital Ball Tilt Switch Module',
+    signal: 'Digital (LM393)', voltage: '3.3V–5V', range: '±15° trigger threshold', bus: 'GPIO DO', bestFor: 'Anti-theft, fall & tip-over alarms',
+    analogy: 'Works like a <strong>tiny marble inside a brass tube</strong> — tilt the board up and two steel balls roll down onto the gold pins to close the circuit!',
+    pins: [
+      { n: 'VCC', pico: '3V3', col: '#ef4444', info: '3.3V power (keeps DO safe for Pico GPIO).' },
+      { n: 'GND', pico: 'GND', col: '#334155', info: 'Common ground.' },
+      { n: 'DO', pico: 'GP21', col: '#38bdf8', info: 'Digital output from LM393 comparator (LOW when tilted!).' },
+    ],
+    code: (deg, tilted) => `from machine import Pin\nimport time\n\ntilt = Pin(21, Pin.IN)  # Angle: ${deg}°\nwhile True:\n    if tilt.value() == 0 or ${tilted ? 'True' : 'False'}:\n        print("TILTED! Alarm!")\n    time.sleep(0.1)`,
+  },
+  ecg: {
+    id: 'ecg', name: 'AD8232 ECG', full: 'Single-Lead Heart Rate Monitor',
+    signal: 'Analog + Lead-Off', voltage: '3.3V ONLY', range: '40–180 BPM (ECG mV)', bus: 'ADC + LO+/LO-', bestFor: 'Wearables, bio-signal labs',
+    analogy: 'Acts like a <strong>tiny stethoscope for electricity</strong> — three Ag/AgCl sticky pads listen to millivolt heartbeats while the AD8232 filters out body noise!',
+    pins: [
+      { n: 'GND', pico: 'GND', col: '#334155', info: 'Common ground with Pico.' },
+      { n: '3.3V', pico: '3V3', col: '#ef4444', info: '3.3V ONLY — never power AD8232 with 5V!' },
+      { n: 'OUTPUT', pico: 'GP26 (ADC0)', col: '#22c55e', info: 'Filtered analog ECG waveform output.' },
+      { n: 'LO-', pico: 'GP18', col: '#f59e0b', info: 'Lead-Off minus detect (HIGH if RA/LA pad detaches).' },
+      { n: 'LO+', pico: 'GP19', col: '#38bdf8', info: 'Lead-Off plus detect (HIGH if electrode slips off).' },
+      { n: 'SDN', pico: 'NC / GP20', col: '#a855f7', info: 'Shutdown control (leave floating or HIGH to run).' },
+    ],
+    code: (bpm, leadOff) => `from machine import ADC, Pin\nimport time\n\necg = ADC(Pin(26))\nlo_p = Pin(19, Pin.IN); lo_m = Pin(18, Pin.IN)\n\nif lo_p.value() or lo_m.value() or ${leadOff ? 'True' : 'False'}:\n    print("LEAD OFF! Check pads!")\nelse:\n    print("ECG raw:", ecg.read_u16(), "| BPM:", ${bpm})`,
+  },
+  piezo: {
+    id: 'piezo', name: 'Piezo Sensor', full: 'Piezoelectric Force & Knock Disc',
+    signal: 'Analog Spike', voltage: '3.3V–5V (Zener safe)', range: 'Tap / Knock / Vibration', bus: 'ADC (GP26)', bestFor: 'Electronic drums, knock locks',
+    analogy: 'Works like a <strong>BBQ spark igniter</strong> — squeezing or tapping the white ceramic crystal squeezes out a real burst of electricity with zero battery needed!',
+    pins: [
+      { n: 'S (Signal)', pico: 'GP26 (ADC0)', col: '#f59e0b', info: 'Analog voltage spike when tapped/flexed (clamped by Zener).' },
+      { n: '+ (VCC)', pico: '3V3', col: '#ef4444', info: 'Optional module rail (often NC on passive piezo boards).' },
+      { n: '- (GND)', pico: 'GND', col: '#334155', info: 'Common ground.' },
+    ],
+    code: (v, raw) => `from machine import ADC, Pin\nimport time\n\npiezo = ADC(Pin(26))\nwhile True:\n    raw = piezo.read_u16()  # ≈ ${raw} (${v.toFixed(2)} V)\n    if raw > 15000:\n        print("KNOCK DETECTED!")\n    time.sleep(0.01)`,
+  },
+  voltage: {
+    id: 'voltage', name: 'Voltage 0–25V', full: 'DC Voltage Divider Module (5:1)',
+    signal: 'Analog (5:1 Div)', voltage: '0–25V (16.5V max Pico!)', range: '0–25 V DC', bus: 'ADC (GP26)', bestFor: 'Battery monitors, solar panels',
+    analogy: 'Works like a <strong>5-slice pizza cutter</strong> — the <code>30kΩ</code> + <code>7.5kΩ</code> resistors divide any high DC voltage by <strong>5</strong> so your microcontroller can safely measure it!',
+    pins: [
+      { n: 'S (Signal)', pico: 'GP26 (ADC0)', col: '#38bdf8', info: 'Divided voltage output (Vin ÷ 5). Max 16.5V in for 3.3V Pico!' },
+      { n: '+ (NC/VCC)', pico: 'Not Used', col: '#94a3b8', info: 'Not connected on passive divider modules (leave floating).' },
+      { n: '- (GND)', pico: 'GND', col: '#334155', info: 'Common ground with measured battery/supply.' },
+    ],
+    code: (vin, vout) => `from machine import ADC, Pin\n\nsense = ADC(Pin(26))  # S pin (Vin / 5)\nraw = sense.read_u16()\nv_out = (raw / 65535) * 3.3  # ≈ ${vout.toFixed(2)} V\nv_in = v_out * 5.0           # ≈ ${vin.toFixed(2)} V\nprint("Battery:", round(v_in, 2), "V")`,
+  },
+  current: {
+    id: 'current', name: 'ACS712-30A', full: 'Hall-Effect Current Sensor (±30A)',
+    signal: 'Analog (Hall)', voltage: '5V (divider on OUT!)', range: '-30A to +30A (66mV/A)', bus: 'ADC (GP26*)', bestFor: 'Motor stall, solar & power meters',
+    analogy: 'Works like a <strong>compass next to a power cord</strong> — heavy current through the copper bar creates a magnetic field that the chip measures with full electrical isolation!',
+    pins: [
+      { n: 'GND', pico: 'GND', col: '#334155', info: 'Common ground with Pico.' },
+      { n: 'OUT', pico: 'GP26*', col: '#38bdf8', info: '2.50V at 0A, ±66 mV/A! Use divider for 3.3V Pico ADC.' },
+      { n: 'VCC', pico: 'VBUS (5V)', col: '#ef4444', info: '5V power required for ACS712 bias & midpoint.' },
+    ],
+    code: (a, v) => `from machine import ADC, Pin\n\nadc = ADC(Pin(26))  # OUT via divider!\nv_out = ${v.toFixed(2)}  # V (2.50V = 0A midpoint)\namps = (v_out - 2.50) / 0.066  # ≈ ${a.toFixed(1)} A\nprint("Current:", round(amps, 2), "A")`,
+  },
+  pot: {
+    id: 'pot', name: 'B10K Pot', full: 'WH148 Rotary Potentiometer (10kΩ)',
+    signal: 'Analog Divider', voltage: '3.3V (direct safe!)', range: '0–10 kΩ · 270° turn', bus: 'ADC (GP26)', bestFor: 'Volume knobs, servo steering, tuning',
+    analogy: 'Works like a <strong>sliding dimmer dial</strong> — turning the grooved shaft sweeps a brass wiper around a horseshoe carbon track to blend smoothly between 0V and 3.3V!',
+    pins: [
+      { n: 'GND (1)', pico: 'GND', col: '#334155', info: 'Left pin — connects to 0V ground end of carbon track.' },
+      { n: 'OUT (2)', pico: 'GP26 (ADC0)', col: '#f59e0b', info: 'Middle wiper pin — variable 0.00V to 3.30V output.' },
+      { n: 'VCC (3)', pico: '3V3', col: '#ef4444', info: 'Right pin — 3.3V reference (Pico ADC safe!).' },
+    ],
+    code: (pct, raw, v) => `from machine import ADC, Pin\n\npot = ADC(Pin(26))  # Middle wiper pin\nraw = pot.read_u16()  # ≈ ${raw} (${pct}%)\nvolts = (raw / 65535) * 3.3  # ≈ ${v.toFixed(2)} V\nprint("Dial:", round(raw / 655.35, 1), "%")`,
+  },
+  joystick: {
+    id: 'joystick', name: 'KY-023 Joystick', full: 'Dual-Axis Thumb Joystick (HW-504)',
+    signal: '2× Analog + Button', voltage: '3.3V (Pico safe!)', range: 'X/Y ±28° · Click SW', bus: '2× ADC + GPIO', bestFor: 'RC rovers, pan-tilt servos, games',
+    analogy: 'Literally <strong>two tiny 10kΩ potentiometers at 90°</strong> (one for Left/Right, one for Up/Down) plus a <strong>clicky push button</strong> tucked behind the gimbal!',
+    pins: [
+      { n: 'GND', pico: 'GND', col: '#334155', info: 'Common ground.' },
+      { n: '+5V', pico: '3V3', col: '#ef4444', info: 'Connect to 3.3V on Pico so VRx/VRy stay ADC-safe!' },
+      { n: 'VRx', pico: 'GP26 (ADC0)', col: '#f59e0b', info: 'Horizontal X-axis potentiometer output (≈1.65V center).' },
+      { n: 'VRy', pico: 'GP27 (ADC1)', col: '#38bdf8', info: 'Vertical Y-axis potentiometer output (≈1.65V center).' },
+      { n: 'SW', pico: 'GP22 (PULL_UP)', col: '#22c55e', info: 'Active-LOW click button switch (0 when pressed!).' },
+    ],
+    code: (rx, ry, sw) => `from machine import ADC, Pin\n\nvrx = ADC(Pin(26)); vry = ADC(Pin(27))\nsw = Pin(22, Pin.IN, Pin.PULL_UP)\nx = vrx.read_u16()  # ≈ ${rx}\ny = vry.read_u16()  # ≈ ${ry}\nprint("X:", x, "Y:", y, "Click:", ${sw ? 'True' : 'False'})`,
+  },
+  button: {
+    id: 'button', name: 'Push Button', full: '6×6×5mm 4-Pin Tactile Switch',
+    signal: 'Digital (Momentary)', voltage: 'Any (Passive Switch)', range: 'Press = Closed · ~100k clicks', bus: 'GPIO (PULL_UP)', bestFor: 'Reset keys, menu triggers, counters',
+    analogy: 'Works like a <strong>tiny springy metal click-lid</strong> inside a box — pressing snaps the curved dome flat to connect two copper rails together!',
+    pins: [
+      { n: '1A (GND)', pico: 'GND', col: '#334155', info: 'Pair A left — permanently bridged to 2A internally.' },
+      { n: '2A (GND)', pico: 'GND', col: '#334155', info: 'Pair A right — permanently bridged to 1A internally.' },
+      { n: '1B (SIG)', pico: 'GP15 (PULL_UP)', col: '#38bdf8', info: 'Pair B left — connects to Pair A when pressed (LOW=0).' },
+      { n: '2B (SIG)', pico: 'GP15 (PULL_UP)', col: '#38bdf8', info: 'Pair B right — permanently bridged to 1B internally.' },
+    ],
+    code: (down, count) => `from machine import Pin\nimport time\n\nbtn = Pin(15, Pin.IN, Pin.PULL_UP)\nif btn.value() == 0 or ${down ? 'True' : 'False'}:\n    print("PRESSED! Count:", ${count})\n    time.sleep_ms(200)  # debounce!`,
+  },
+  camera: {
+    id: 'camera', name: 'Pi Camera V2', full: 'Sony IMX219 8MP CSI-2 Module',
+    signal: 'MIPI CSI-2 (15-pin)', voltage: '3.3V (via Ribbon)', range: '8 MP · 62.2° × 48.8° FOV', bus: 'CSI-2 + I2C', bestFor: 'Computer vision, OpenCV, AI detection',
+    analogy: 'Works like a <strong>digital retina</strong> — millions of microscopic light buckets on the Sony IMX219 chip turn photons into HD frames streamed down the white ribbon!',
+    pins: [
+      { n: 'CAM_D0±', pico: 'RPi CSI Pin 2/3', col: '#38bdf8', info: 'High-speed MIPI data lane 0 differential pair.' },
+      { n: 'CAM_D1±', pico: 'RPi CSI Pin 5/6', col: '#a855f7', info: 'High-speed MIPI data lane 1 differential pair.' },
+      { n: 'CAM_CLK±', pico: 'RPi CSI Pin 8/9', col: '#f59e0b', info: 'Differential pixel clock syncing frames.' },
+      { n: 'I2C / 3V3', pico: 'RPi CSI 13–15', col: '#ef4444', info: 'I2C controls exposure/focus + 3.3V power (Pi SBC only!).' },
+    ],
+    code: (mode, shot) => `from picamera2 import Picamera2\nimport time\n\npicam = Picamera2()  # Mode: ${mode}\npicam.start()\ntime.sleep(0.5)\npicam.capture_file("shot_${shot}.jpg")\nprint("Saved shot_${shot}.jpg!")`,
   },
 };
 

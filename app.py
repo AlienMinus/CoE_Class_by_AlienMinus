@@ -62,8 +62,8 @@ MODULES = [
         "title": "Sensors",
         "subtitle": "How microcontrollers perceive the physical world — ultrasonic, IR, DHT, LDR, gas, IMU & analog/digital reading.",
         "accent": "#f59e0b",
-        "slides": "29 Slides",
-        "tags": ["25 3D Models", "Live Sim", "Wiring"],
+        "slides": "38 Slides",
+        "tags": ["34 3D Models", "Live Sim", "Wiring"],
         "icon": "S",
         "svg": '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="2"/><circle cx="8" cy="12" r="2.6"/><circle cx="16" cy="12" r="2.6"/><path d="M8 4.2a6.5 6.5 0 0 1 8 0"/></svg>',
     },
@@ -673,50 +673,126 @@ INDEX_HTML = """<!DOCTYPE html>
         };
 
         const buildSensorHC = () => {
-          // Iconic HC-SR04 Ultrasonic Distance Sensor
+          // Hyper-realistic HC-SR04 Ultrasonic Sensor matching the Sensors 3D Lab
           const g = new THREE.Group();
-          const pcbMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.36, metalness: 0.18 });
-          const silverMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.2, metalness: 0.92 });
-          const meshDark = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.65 });
-          const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.22, metalness: 0.92 });
+          const makeTex = (w, h, fn) => {
+            const c = document.createElement('canvas'); c.width = w; c.height = h;
+            fn(c.getContext('2d'), w, h);
+            const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+            return t;
+          };
 
-          const pcb = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.15, 0.12), pcbMat);
+          const frontTex = makeTex(512, 232, (ctx, w, h) => {
+            ctx.fillStyle = '#1e4ed8'; ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = 'rgba(186,230,253,0.18)'; ctx.lineWidth = 3;
+            for (let y = 26; y < h; y += 34) {
+              ctx.beginPath(); ctx.moveTo(20, y); ctx.lineTo(w * 0.3, y); ctx.lineTo(w * 0.35, y + 12); ctx.lineTo(w - 20, y + 12); ctx.stroke();
+            }
+            ctx.strokeStyle = 'rgba(248,250,252,0.72)'; ctx.lineWidth = 5;
+            ctx.beginPath(); ctx.arc(w * 0.21, h * 0.46, 86, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(w * 0.79, h * 0.46, 86, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = '#fef9c3'; ctx.font = '800 30px monospace'; ctx.textAlign = 'center';
+            ctx.fillText('T', w * 0.10, h * 0.88); ctx.fillText('R', w * 0.90, h * 0.88);
+            ctx.fillStyle = '#f8fafc'; ctx.font = '800 28px monospace';
+            ctx.fillText('HC-SR04', w * 0.5, h * 0.24);
+            ctx.fillStyle = '#fef9c3'; ctx.font = '800 18px monospace';
+            ctx.fillText('VCC  TRIG  ECHO  GND', w * 0.5, h * 0.90);
+          });
+          const backTex = makeTex(512, 232, (ctx, w, h) => {
+            ctx.fillStyle = '#1b45be'; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = 'rgba(248,250,252,0.85)'; ctx.font = '700 20px monospace'; ctx.textAlign = 'center';
+            ctx.fillText('Y1 4.000MHz', w * 0.5, h * 0.22);
+            ctx.fillText('LM324    STC11    MAX232', w * 0.5, h * 0.78);
+          });
+          const meshTex = makeTex(256, 256, (ctx, w, h) => {
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#090d14';
+            for (let y = 12; y < h; y += 16) {
+              for (let x = ((y / 16) % 2) * 8 + 8; x < w; x += 16) {
+                ctx.beginPath(); ctx.arc(x, y, 5.2, 0, Math.PI * 2); ctx.fill();
+              }
+            }
+            ctx.strokeStyle = 'rgba(226,232,240,0.28)'; ctx.lineWidth = 2;
+            for (let y = 4; y < h; y += 16) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+          });
+          const brushTex = makeTex(256, 128, (ctx, w, h) => {
+            const gr = ctx.createLinearGradient(0, 0, w, 0);
+            gr.addColorStop(0, '#cbd5e1'); gr.addColorStop(0.32, '#f1f5f9'); gr.addColorStop(0.68, '#cfd8e3'); gr.addColorStop(1, '#94a3b8');
+            ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h);
+            for (let i = 0; i < 240; i++) {
+              ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.06)';
+              ctx.fillRect(0, Math.random() * h, w, 1);
+            }
+          });
+
+          const edgeMat = new THREE.MeshStandardMaterial({ color: 0x9b8c59, roughness: 0.65 });
+          const pcb = new THREE.Mesh(new THREE.BoxGeometry(3.26, 1.46, 0.14), [
+            edgeMat, edgeMat, edgeMat, edgeMat,
+            new THREE.MeshStandardMaterial({ map: frontTex, roughness: 0.30, metalness: 0.14 }),
+            new THREE.MeshStandardMaterial({ map: backTex, roughness: 0.34, metalness: 0.12 }),
+          ]);
           g.add(pcb);
 
-          [-0.74, 0.74].forEach((tx) => {
-            const can = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.68, 28), silverMat);
-            can.rotation.x = Math.PI / 2;
-            can.position.set(tx, 0.04, 0.4);
-            g.add(can);
-            const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.04, 24), meshDark);
-            inner.rotation.x = Math.PI / 2;
-            inner.position.set(tx, 0.04, 0.74);
-            g.add(inner);
+          const brushed = new THREE.MeshStandardMaterial({ map: brushTex, roughness: 0.20, metalness: 0.94 });
+          const grilleMat = new THREE.MeshStandardMaterial({ map: meshTex, roughness: 0.55, metalness: 0.38 });
+          const goldM = new THREE.MeshStandardMaterial({ color: 0xf5c542, roughness: 0.2, metalness: 0.94 });
+          const darkM = new THREE.MeshStandardMaterial({ color: 0x16181d, roughness: 0.45 });
+          const holeM = new THREE.MeshBasicMaterial({ color: 0x05080f });
+
+          // 4 ENIG corner mounting holes
+          [[-1.42, 0.56], [1.42, 0.56], [-1.42, -0.56], [1.42, -0.56]].forEach(([mx, my]) => {
+            const pad = new THREE.Mesh(new THREE.RingGeometry(0.068, 0.12, 18), goldM);
+            pad.material.side = THREE.DoubleSide; pad.position.set(mx, my, 0.074); g.add(pad);
+            const bore = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.15, 16), holeM);
+            bore.rotation.x = Math.PI / 2; bore.position.set(mx, my, 0); g.add(bore);
           });
 
-          const xtal = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.18, 0.22), silverMat);
-          xtal.position.set(0, -0.32, 0.16);
-          g.add(xtal);
-          const ic = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.22, 0.08), meshDark);
-          ic.position.set(0, 0.16, 0.1);
-          g.add(ic);
-
-          [-0.24, -0.08, 0.08, 0.24].forEach((px) => {
-            const pin = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.38, 0.05), goldMat);
-            pin.position.set(px, -0.74, -0.02);
-            g.add(pin);
+          // Dual brushed-aluminum 40kHz cans w/ machined bezel lips & perforated grilles
+          [-0.92, 0.92].forEach((tx) => {
+            const can = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.80, 40), brushed);
+            can.rotation.x = Math.PI / 2; can.position.set(tx, 0.05, 0.47); g.add(can);
+            const lip = new THREE.Mesh(new THREE.TorusGeometry(0.515, 0.046, 14, 40), brushed);
+            lip.position.set(tx, 0.05, 0.86); g.add(lip);
+            const grille = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.47, 0.045, 36), grilleMat);
+            grille.rotation.x = Math.PI / 2; grille.position.set(tx, 0.05, 0.84); g.add(grille);
+            const collar = new THREE.Mesh(new THREE.TorusGeometry(0.565, 0.018, 8, 36), darkM);
+            collar.position.set(tx, 0.05, 0.09); g.add(collar);
           });
 
-          const waves = [0.95, 1.25].map((wz, i) => {
-            const wMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.55 - i * 0.2, side: THREE.DoubleSide });
-            const ring = new THREE.Mesh(new THREE.RingGeometry(0.26 + i * 0.12, 0.31 + i * 0.12, 28), wMat);
-            ring.position.set(0.74, 0.04, wz);
-            ring.userData = { baseZ: wz, mat: wMat, phase: i * 0.5 };
+          // Rounded HC-49S 4.000 MHz crystal oscillator between transducers
+          const xBase = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.24, 0.06), brushed);
+          xBase.position.set(0, -0.32, 0.09); g.add(xBase);
+          const xCan = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.36, 8, 16), brushed);
+          xCan.rotation.z = Math.PI / 2; xCan.position.set(0, -0.32, 0.16); g.add(xCan);
+
+          // Rear SOIC ICs
+          [-0.78, 0, 0.80].forEach((ix) => {
+            const ic = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.30, 0.10), darkM);
+            ic.position.set(ix, 0, -0.11); g.add(ic);
+          });
+
+          // 4-pin gold header + black shroud housing
+          const shroud = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.18, 0.18), darkM);
+          shroud.position.set(0, -0.78, 0.0); g.add(shroud);
+          [-0.36, -0.12, 0.12, 0.36].forEach((px) => {
+            const pin = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.44, 0.048), goldM);
+            pin.position.set(px, -0.96, 0.0); g.add(pin);
+          });
+
+          // Dual cyan TX & emerald Echo wavefront rings
+          const waves = [0, 1, 2, 3].map((i) => {
+            const isEcho = i >= 2;
+            const wMat = new THREE.MeshBasicMaterial({
+              color: isEcho ? 0x4ade80 : 0x38bdf8, transparent: true, opacity: 0.65, side: THREE.DoubleSide
+            });
+            const ring = new THREE.Mesh(new THREE.RingGeometry(0.24 + (i % 2) * 0.11, 0.30 + (i % 2) * 0.11, 32), wMat);
+            ring.position.set(isEcho ? 0.92 : -0.92, 0.05, 0.98 + (i % 2) * 0.30);
+            ring.userData = { baseZ: 0.98, mat: wMat, phase: (i % 2) * 0.5, isEcho };
             g.add(ring);
             return ring;
           });
 
-          const wrap = fitGroup(g, 2.75);
+          const wrap = fitGroup(g, 2.85);
           wrap.rotation.x = 0.08;
           wrap.userData.waves = waves;
           return wrap;
@@ -878,9 +954,9 @@ INDEX_HTML = """<!DOCTYPE html>
             if (it.model.userData.waves && !reduced) {
               it.model.userData.waves.forEach((rg) => {
                 const p = (elapsed * 0.75 + rg.userData.phase) % 1;
-                rg.position.z = 0.78 + p * 0.85;
-                rg.scale.setScalar(0.85 + p * 0.85);
-                rg.userData.mat.opacity = (1 - p) * 0.65;
+                rg.position.z = rg.userData.isEcho ? (1.76 - p * 0.82) : (0.94 + p * 0.82);
+                rg.scale.setScalar(0.82 + p * 0.82);
+                rg.userData.mat.opacity = Math.sin(p * Math.PI) * 0.72;
               });
             }
             renderer.render(it.scene, it.camera);

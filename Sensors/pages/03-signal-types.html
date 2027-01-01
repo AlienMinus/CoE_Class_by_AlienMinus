@@ -2,7 +2,7 @@
   <div class="s-head">
     <div>
       <span class="s-eyebrow">Signals · Live Virtual Oscilloscope</span>
-      <h2 class="s-title">Digital vs Analog vs I2C / SPI</h2>
+      <h2 class="s-title">Digital vs Analog vs I2C / SPI / I2S</h2>
       <p class="s-sub">Switch modes to inspect how each electrical signal travels into your Raspberry Pi Pico 2 W.</p>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;">
@@ -10,6 +10,7 @@
       <button type="button" class="arc-btn" data-sig="analog">Analog (ADC)</button>
       <button type="button" class="arc-btn" data-sig="i2c">I2C (2-Wire)</button>
       <button type="button" class="arc-btn" data-sig="spi">SPI (4-Wire)</button>
+      <button type="button" class="arc-btn" data-sig="i2s">I2S (Audio)</button>
     </div>
   </div>
 
@@ -33,8 +34,8 @@
       <p class="analogy-text">Pico has <strong>3 ADC pins (GP26–28)</strong> reading <code>0–65535</code>. Full Raspberry Pi SBCs have <strong>no built-in ADC</strong>.</p>
     </div>
     <div class="card-box is-sky">
-      <span class="box-lbl">I2C &amp; SPI Buses</span>
-      <p class="analogy-text"><strong>I2C</strong> shares 2 wires (<code>SDA/SCL</code>) using addresses like <code>0x68</code> &amp; <code>0x76</code>. <strong>SPI</strong> uses 4 wires for high speed.</p>
+      <span class="box-lbl">I2C, SPI &amp; I2S Buses</span>
+      <p class="analogy-text"><strong>I2C</strong> shares 2 wires (<code>SDA/SCL</code>, e.g. <code>0x68</code>). <strong>SPI</strong> uses 4 wires for speed. <strong>I2S</strong> streams 24-bit digital audio (<code>SCK/WS/SD</code>, e.g. INMP441) with <strong>no ADC</strong>.</p>
     </div>
   </div>
 </div>

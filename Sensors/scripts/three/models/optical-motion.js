@@ -1081,21 +1081,30 @@ export function buildTouch(scene, hotspots) {
     edgeBorder: false,
     traceHex: 'rgba(254,202,202,0.14)',
     extraDraw: (ctx, w, h) => {
+      // Pin labels directly BELOW each through-hole on the FRONT side (GND, I/O, VCC)
+      ctx.fillStyle = '#f8fafc';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '800 34px "JetBrains Mono", monospace';
+      ctx.fillText('GND', w * 0.255, h * 0.212);
+      ctx.fillText('I/O', w * 0.500, h * 0.212);
+      ctx.fillText('VCC', w * 0.745, h * 0.212);
+
       // Subtle square internal copper capacitive sense pad glow beneath solder mask
       ctx.fillStyle = '#c81e1e';
-      ctx.fillRect(w * 0.08, h * 0.22, w * 0.84, h * 0.68);
+      ctx.fillRect(w * 0.08, h * 0.27, w * 0.84, h * 0.66);
       // Iconic bold white circular TOUCH ring!
       ctx.strokeStyle = '#f8fafc';
       ctx.lineWidth = 14;
       ctx.beginPath();
-      ctx.arc(w * 0.5, h * 0.56, w * 0.36, 0, Math.PI * 2);
+      ctx.arc(w * 0.5, h * 0.60, w * 0.35, 0, Math.PI * 2);
       ctx.stroke();
       ctx.fillStyle = '#f8fafc';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.font = '800 58px "JetBrains Mono", monospace';
       ctx.save();
-      ctx.translate(w * 0.5, h * 0.56);
+      ctx.translate(w * 0.5, h * 0.60);
       ctx.rotate(-Math.PI / 4);
       ctx.fillText('TOUCH', 0, 0);
       ctx.restore();
@@ -1107,17 +1116,13 @@ export function buildTouch(scene, hotspots) {
     edgeBorder: false,
     traceHex: 'rgba(254,202,202,0.22)',
     extraDraw: (ctx, w, h) => {
+      // Keep only A & B jumper labels cleanly above their twin pad pairs (pin labels live on front!)
       ctx.fillStyle = '#f8fafc';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.font = '800 42px "JetBrains Mono", monospace';
-      ctx.fillText('GND', w * 0.14, h * 0.28);
-      ctx.fillText('I/O', w * 0.14, h * 0.44);
-      ctx.fillText('VCC', w * 0.14, h * 0.60);
       ctx.textAlign = 'center';
-      ctx.font = '800 46px "JetBrains Mono", monospace';
-      ctx.fillText('A', w * 0.52, h * 0.32);
-      ctx.fillText('B', w * 0.52, h * 0.54);
+      ctx.textBaseline = 'middle';
+      ctx.font = '800 44px "JetBrains Mono", monospace';
+      ctx.fillText('A', w * 0.50, h * 0.315);
+      ctx.fillText('B', w * 0.50, h * 0.465);
     },
   });
 
@@ -1147,9 +1152,9 @@ export function buildTouch(scene, hotspots) {
     if (p) hotspots.push(addPinHotspot(pcb, [x, 1.24, 0.08], p, p.col));
   });
 
-  // --- POPULATED BACK SIDE (matches upper-right inset of user's photo!) ---
+  // --- POPULATED BACK SIDE (matches upper-right inset of user's photo, zero overlap with A/B jumpers!) ---
   const ttp = makeSmdIc(0.42, 0.30, 0.10, 3, 'T223', '');
-  ttp.rotation.y = Math.PI; ttp.position.set(-0.34, -0.18, -0.105); pcb.add(ttp);
+  ttp.rotation.y = Math.PI; ttp.position.set(-0.50, -0.32, -0.105); pcb.add(ttp);
 
   const bCap = makeSmdPart('cap', 1.45);
   bCap.position.set(-0.46, 0.56, -0.095); pcb.add(bCap);
@@ -1174,7 +1179,7 @@ export function buildTouch(scene, hotspots) {
   // --- Front Capacitive Field Ripple Ring + Sculpted Hovering Touch Finger! ---
   const ripMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.0, side: THREE.DoubleSide });
   const ripple = new THREE.Mesh(new THREE.RingGeometry(0.54, 0.64, 40), ripMat);
-  ripple.position.set(0, -0.16, 0.085);
+  ripple.position.set(0, -0.24, 0.085);
   pcb.add(ripple);
 
   const finger = new THREE.Group();
@@ -1191,7 +1196,7 @@ export function buildTouch(scene, hotspots) {
   nail.scale.set(0.85, 0.35, 1.15);
   nail.position.set(0, 0.13, 0.08);
   finger.add(nail);
-  finger.position.set(0, -0.18, 1.25);
+  finger.position.set(0, -0.24, 1.25);
   pcb.add(finger);
 
   g.position.set(0, 0.0, -0.1);
@@ -1221,6 +1226,253 @@ export function buildTouch(scene, hotspots) {
         ripMat.opacity = 0;
       }
       if (!reduced) g.rotation.y = Math.sin(t * 0.32) * 0.26;
+    },
+  };
+}
+
+/** 26. SW-520D / LM393 Digital Tilt Sensor Module — royal-blue PCB, machined brass ball-switch & cutaway rolling balls */
+export function buildTilt(scene, hotspots) {
+  const g = new THREE.Group();
+  const pivot = new THREE.Group();
+  g.add(pivot);
+
+  // --- Royal-Blue PCB matching user's MakerHub photo (front & back inset!) ---
+  const frontPair = makePcbPair('#0d5299', '', '', {
+    w: 768, h: 356,
+    edgeBorder: false,
+    traceHex: 'rgba(186,230,253,0.2)',
+    extraDraw: (ctx, w, h) => {
+      // SW-520D white rectangular silkscreen footprint box + bold "L" mark
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 5;
+      ctx.strokeRect(18, 96, 56, 152);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '800 32px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('L', 46, 286);
+
+      // PWR-LED+ (top-right) & DO-LED+ (bottom-right)
+      ctx.font = '800 22px "JetBrains Mono", monospace';
+      ctx.fillText('PWR-LED+', w * 0.72, h * 0.13);
+      ctx.fillText('DO-LED+', w * 0.72, h * 0.88);
+
+      // Vertical right-edge pinout labels matching photo top->bottom: VCC, GND, DO
+      ctx.save();
+      ctx.translate(w * 0.915, h * 0.50);
+      ctx.rotate(-Math.PI / 2);
+      ctx.font = '800 28px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#fef9c3';
+      ctx.fillText('DO  GND  VCC', 0, 0);
+      ctx.restore();
+
+      // Tiny SMD silkscreen outlines
+      ctx.strokeStyle = 'rgba(248,250,252,0.55)';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(126, 70, 52, 26);
+      ctx.strokeRect(126, 118, 52, 26);
+      ctx.strokeRect(126, 196, 52, 26);
+      ctx.strokeRect(126, 244, 52, 26);
+    },
+  });
+
+  const backPair = makePcbPair('#0b4682', '', '', {
+    w: 768, h: 356,
+    edgeBorder: false,
+    traceHex: 'rgba(186,230,253,0.14)',
+    extraDraw: (ctx, w, h) => {
+      // Iconic diagonal copper trace under blue solder mask seen in inset photo!
+      ctx.strokeStyle = 'rgba(147,197,253,0.34)';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(w * 0.12, h * 0.78);
+      ctx.lineTo(w * 0.25, h * 0.30);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(248,250,252,0.18)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(20, 20, w - 40, h - 40);
+    },
+  });
+
+  const pcb = makePcbBoard(2.86, 1.34, 0.115, frontPair, backPair);
+  pivot.add(pcb);
+
+  // Subtle chamfered corner/edge highlight strip to emphasize beveled PCB thickness
+  const silverPadMat = tinMat();
+  // Mounting & test holes: 2 small left-edge vias + 1 large center-right M3 hole
+  addMountingHole(pivot, -1.24, 0.46, 0.06, 0.088, 0.044);
+  addMountingHole(pivot, -1.24, -0.46, 0.06, 0.088, 0.044);
+  addMountingHole(pivot, 0.62, 0.0, 0.06, 0.165, 0.105);
+
+  // Two left SW-520D through-hole solder pads (upper square, lower round) + silver back fillets
+  const sqPad = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.145), silverPadMat);
+  sqPad.position.set(-1.18, 0.14, 0);
+  const rdPad = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.145, 20), silverPadMat);
+  rdPad.rotation.x = Math.PI / 2; rdPad.position.set(-1.18, -0.14, 0);
+  pivot.add(sqPad, rdPad);
+
+  // --- Iconic Machined Brushed-Brass SW-520D Cylindrical Ball Switch (LatheGeometry with beveled cap!) ---
+  const brassTex = makeCanvasTex(256, 256, (ctx, w, h) => {
+    const gr = ctx.createLinearGradient(0, 0, w, 0);
+    gr.addColorStop(0, '#a17a26'); gr.addColorStop(0.28, '#f0ce6e');
+    gr.addColorStop(0.55, '#c99b32'); gr.addColorStop(0.82, '#f5db86'); gr.addColorStop(1, '#8c681c');
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 400; i++) {
+      const y = Math.random() * h;
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.06)' : 'rgba(60,40,0,0.06)';
+      ctx.fillRect(0, y, w, 1.5);
+    }
+  });
+  const brassBump = makeCanvasTex(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 420; i++) {
+      const v = 105 + Math.floor(Math.random() * 48);
+      ctx.fillStyle = `rgb(${v},${v},${v})`; ctx.fillRect(0, Math.random() * h, w, 1.5);
+    }
+  }, { linear: true });
+
+  const brassTubeMat = new THREE.MeshStandardMaterial({
+    map: brassTex, bumpMap: brassBump, bumpScale: 0.008,
+    metalness: 0.94, roughness: 0.20, transparent: true, opacity: 1.0,
+  });
+
+  // Lathe profile for smooth beveled closed cap + subtle shoulder crimp at base
+  const tubePts = [
+    new THREE.Vector2(0.0, 0.0),
+    new THREE.Vector2(0.18, 0.0),
+    new THREE.Vector2(0.23, 0.03),
+    new THREE.Vector2(0.235, 0.08),
+    new THREE.Vector2(0.235, 0.94),
+    new THREE.Vector2(0.228, 1.00),
+    new THREE.Vector2(0.195, 1.045),
+    new THREE.Vector2(0.13, 1.06),
+    new THREE.Vector2(0.0, 1.06),
+  ];
+  const tubeGeo = new THREE.LatheGeometry(tubePts, 40);
+  tubeGeo.rotateZ(Math.PI / 2); // opens along -X (cap points to -X!)
+  const tubeMesh = new THREE.Mesh(tubeGeo, brassTubeMat);
+  tubeMesh.position.set(-1.38, 0.0, 0.02);
+  tubeMesh.castShadow = true;
+  pivot.add(tubeMesh);
+
+  // Two rigid bent silver leads joining brass tube end into the square/round PCB pads
+  [-0.14, 0.14].forEach((ly) => {
+    const lead = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.24, 12), silverPadMat);
+    lead.rotation.z = Math.PI / 2;
+    lead.position.set(-1.28, ly, 0.02);
+    pivot.add(lead);
+  });
+
+  // Internal Cutaway Components: gold contact rods + TWO rolling chrome steel ball bearings!
+  const ballMat = makeBrushedMat('#f8fafc', 0.10, 0.98);
+  const ball1 = new THREE.Mesh(new THREE.SphereGeometry(0.142, 24, 20), ballMat);
+  const ball2 = new THREE.Mesh(new THREE.SphereGeometry(0.142, 24, 20), ballMat);
+  ball1.position.set(-1.90, 0, 0.02);
+  ball2.position.set(-1.62, 0, 0.02);
+  pivot.add(ball1, ball2);
+
+  const pinInMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.92, roughness: 0.18 });
+  [-0.08, 0.08].forEach((py) => {
+    const pIn = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.34, 10), pinInMat);
+    pIn.rotation.z = Math.PI / 2;
+    pIn.position.set(-1.54, py, 0.02);
+    pivot.add(pIn);
+  });
+
+  // --- Front SMD Components matching exact photo positions! ---
+  // Left-middle column: 2 tan MLCC caps (top) + 2 black 103 resistors (bottom)
+  [0.36, 0.16].forEach((cy) => {
+    const c = makeSmdPart('cap', 1.35);
+    c.position.set(-0.78, cy, 0.082); pivot.add(c);
+  });
+  [-0.14, -0.34].forEach((ry) => {
+    const r = makeSmdPart('res', 1.35);
+    r.position.set(-0.78, ry, 0.082); pivot.add(r);
+  });
+
+  // Center top: Royal-blue 3302 single-turn cross-slot trimpot (P103)
+  const pot = makeBlueCrossTrimpot(0.84);
+  pot.position.set(-0.08, 0.25, 0.14);
+  pivot.add(pot);
+
+  // Center bottom: Black LM393 SOIC-8 comparator IC with gull-wing pins
+  const ic = makeSmdIc(0.46, 0.34, 0.10, 4, 'LM393', '');
+  ic.position.set(-0.08, -0.28, 0.11);
+  pivot.add(ic);
+
+  // Right-middle: 2x 102 resistors + PWR-LED (green, always on) + DO-LED (amber/red when tilted)
+  const rPwr = makeSmdPart('res', 1.25); rPwr.rotation.z = Math.PI / 2; rPwr.position.set(0.36, 0.34, 0.082); pivot.add(rPwr);
+  const rDo = makeSmdPart('res', 1.25); rDo.rotation.z = Math.PI / 2; rDo.position.set(0.36, -0.34, 0.082); pivot.add(rDo);
+
+  const pwrLed = makeSmdLed(0x22c55e, true);
+  pwrLed.group.position.set(0.62, 0.34, 0.08); pivot.add(pwrLed.group);
+  const doLed = makeSmdLed(0x38bdf8, false);
+  doLed.group.position.set(0.62, -0.34, 0.08); pivot.add(doLed.group);
+
+  // --- Right-Edge Black 3-Pin Right-Angle Header + Chrome Pins (VCC, GND, DO) ---
+  const hdrBlk = new THREE.Mesh(
+    new THREE.BoxGeometry(0.19, 0.82, 0.20),
+    new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.45 })
+  );
+  hdrBlk.position.set(1.42, 0.0, 0.10);
+  pivot.add(hdrBlk);
+
+  const pinRows = [
+    { y: 0.26, pin: SENSORS.tilt.pins[0] },   // VCC (top)
+    { y: 0.00, pin: SENSORS.tilt.pins[1] },   // GND (mid)
+    { y: -0.26, pin: SENSORS.tilt.pins[2] },  // DO  (bot)
+  ];
+  pinRows.forEach(({ y, pin }) => {
+    // Horizontal blade exiting right side
+    const hPin = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.052, 0.052), silverPadMat);
+    hPin.position.set(1.66, y, 0.14);
+    // Vertical leg into PCB pad + solder fillet
+    const vPin = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.052, 0.22), silverPadMat);
+    vPin.position.set(1.30, y, 0.04);
+    const fillet = new THREE.Mesh(new THREE.ConeGeometry(0.068, 0.08, 12), silverPadMat);
+    fillet.rotation.x = -Math.PI / 2; fillet.position.set(1.30, y, -0.095);
+    pivot.add(hPin, vPin, fillet);
+    if (pin) hotspots.push(addPinHotspot(pivot, [1.96, y, 0.14], pin, pin.col));
+  });
+
+  // Ground reference dashed horizon indicator behind the tilting board
+  const refLine = new THREE.Mesh(
+    new THREE.BoxGeometry(3.8, 0.014, 0.014),
+    new THREE.MeshBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.45 })
+  );
+  refLine.position.set(-0.2, 0, -0.45);
+  g.add(refLine);
+
+  g.position.set(0.25, 0.05, 0.0);
+  scene.add(g);
+
+  let targetDeg = 0;
+  let currentDeg = 0;
+  let ballPos = -1.92;
+  let cutaway = false;
+  let tilted = false;
+  return {
+    setTilt(deg) {
+      targetDeg = deg;
+      tilted = deg >= 15; // balls roll onto the contact pins when tilted toward +X/+up!
+      doLed.mat.color.setHex(tilted ? 0x38bdf8 : 0x475569);
+      doLed.mat.emissive.setHex(tilted ? 0x0ea5e9 : 0x000000);
+      doLed.mat.emissiveIntensity = tilted ? 2.1 : 0;
+    },
+    setCutaway(on) { cutaway = on; },
+    tick(t, _dt, reduced) {
+      currentDeg = THREE.MathUtils.lerp(currentDeg, targetDeg, reduced ? 1 : 0.12);
+      // Positive tilt raises the brass cap (-X side) so gravity rolls the two balls down into the pins (-1.54)!
+      pivot.rotation.z = -THREE.MathUtils.degToRad(currentDeg);
+
+      const goalBall = tilted ? -1.56 : -1.96;
+      ballPos = THREE.MathUtils.lerp(ballPos, goalBall, reduced ? 1 : 0.14);
+      ball1.position.x = ballPos;
+      ball2.position.x = ballPos - 0.28;
+
+      brassTubeMat.opacity = THREE.MathUtils.lerp(brassTubeMat.opacity, cutaway ? 0.26 : 1.0, 0.12);
+      brassTubeMat.depthWrite = !cutaway;
+      if (!reduced) g.rotation.y = Math.sin(t * 0.26) * 0.16;
     },
   };
 }

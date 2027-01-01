@@ -1462,124 +1462,330 @@ export function buildGps(scene, hotspots) {
   };
 }
 
-/** 24. Sharp GP2Y1014AU0F Compact Optical Dust / PM2.5 Sensor — exact diagram wire order + shield & dust motes */
+/** 24. Sharp GP2Y1014AU0F Compact Optical Dust / PM2.5 Sensor — hyper-real beveled shield, PBR ABS & organized 6-wire harness */
 export function buildDust(scene, hotspots) {
   const g = new THREE.Group();
 
-  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1e2024, roughness: 0.48, metalness: 0.08 });
-  const shieldMat = makeBrushedMat('#dfe5ec', 0.16, 0.96);
-  shieldMat.transparent = true;
-  shieldMat.opacity = 1.0;
+  // --- PBR Texture Pairs ---
+  // 1. Stippled matte-black ABS housing (color + bump + roughness)
+  const absColor = makeCanvasTex(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#1f2126'; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 6500; i++) {
+      const v = 22 + Math.floor(Math.random() * 24);
+      ctx.fillStyle = `rgb(${v},${v + 1},${v + 3})`;
+      ctx.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5);
+    }
+  }, { repeatX: 2, repeatY: 2 });
+  const absBump = makeCanvasTex(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 7500; i++) {
+      const v = 60 + Math.floor(Math.random() * 140);
+      ctx.fillStyle = `rgb(${v},${v},${v})`;
+      ctx.fillRect(Math.random() * w, Math.random() * h, 1.6, 1.6);
+    }
+  }, { repeatX: 2, repeatY: 2, linear: true });
 
-  // --- Lower Matte-Black ABS Optical Chamber Body ---
-  const base = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.56, 1.88), bodyMat);
-  base.position.y = -0.22;
+  // 2. Stamped brushed stainless-steel EMI shield (fine directional micro-grain)
+  const ssColor = makeCanvasTex(512, 256, (ctx, w, h) => {
+    const gr = ctx.createLinearGradient(0, 0, w, h);
+    gr.addColorStop(0, '#cfd6de'); gr.addColorStop(0.35, '#eef2f6');
+    gr.addColorStop(0.68, '#d4dbe3'); gr.addColorStop(1, '#e6ebf0');
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 900; i++) {
+      const y = Math.random() * h;
+      const a = 0.03 + Math.random() * 0.05;
+      ctx.fillStyle = i % 2 === 0 ? `rgba(255,255,255,${a})` : `rgba(71,85,105,${a})`;
+      ctx.fillRect(0, y, w, 1);
+    }
+  });
+  const ssBump = makeCanvasTex(512, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 1200; i++) {
+      const v = 108 + Math.floor(Math.random() * 44);
+      ctx.fillStyle = `rgb(${v},${v},${v})`;
+      ctx.fillRect(0, Math.random() * h, w, 1);
+    }
+  }, { linear: true });
+
+  const bodyMat = new THREE.MeshStandardMaterial({
+    map: absColor, bumpMap: absBump, bumpScale: 0.014, roughness: 0.62, metalness: 0.08,
+  });
+  const shieldMat = new THREE.MeshStandardMaterial({
+    map: ssColor, bumpMap: ssBump, bumpScale: 0.006,
+    roughness: 0.21, metalness: 0.94, transparent: true, opacity: 1.0,
+  });
+  const chromeScrewMat = makeBrushedMat('#f1f5f9', 0.14, 0.97);
+  const darkRecessMat = new THREE.MeshStandardMaterial({ color: 0x0b0d12, roughness: 0.72, metalness: 0.05 });
+
+  // Helper to trace a rounded rectangle shape (in X, Y — rotated to lie flat in X, Z)
+  const makeRoundedRect = (w, h, r) => {
+    const s = new THREE.Shape();
+    const x = -w / 2, y = -h / 2;
+    s.moveTo(x + r, y);
+    s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+    s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+    s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+    return s;
+  };
+
+  // --- 1. Lower Matte-Black Beveled ABS Housing + Mounting Flange ---
+  const absShape = makeRoundedRect(2.94, 1.96, 0.14);
+  // Real central chimney through-hole bored through the black ABS body!
+  const absChimney = new THREE.Path();
+  absChimney.absarc(0.06, -0.02, 0.30, 0, Math.PI * 2, true);
+  absShape.holes.push(absChimney);
+  const baseGeo = new THREE.ExtrudeGeometry(absShape, {
+    depth: 0.48, bevelEnabled: true, bevelThickness: 0.045, bevelSize: 0.042, bevelSegments: 4,
+  });
+  baseGeo.rotateX(-Math.PI / 2);
+  baseGeo.translate(0, -0.46, 0);
+  const base = new THREE.Mesh(baseGeo, bodyMat);
   base.castShadow = true; base.receiveShadow = true;
   g.add(base);
 
-  // Subtle black front corner notch cutout housing connector
+  // Lower perimeter mounting skirt flange (beveled black lip + protruding corner tabs)
+  const skirtShape = makeRoundedRect(3.04, 2.04, 0.16);
+  const skirtGeo = new THREE.ExtrudeGeometry(skirtShape, {
+    depth: 0.10, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.025, bevelSegments: 3,
+  });
+  skirtGeo.rotateX(-Math.PI / 2);
+  skirtGeo.translate(0, -0.50, 0);
+  const skirt = new THREE.Mesh(skirtGeo, bodyMat);
+  skirt.receiveShadow = true;
+  g.add(skirt);
+
+  // --- 2. Beveled Stamped Stainless-Steel EMI Shield (EXACT photo cutout & real punched holes!) ---
   const shieldGrp = new THREE.Group();
-  // Stamped brushed stainless-steel top cover plate (beveled raised plateau!)
-  const topPlate = new THREE.Mesh(new THREE.BoxGeometry(2.82, 0.18, 1.84), shieldMat);
-  topPlate.position.y = 0.14; topPlate.castShadow = true;
+  // Outer shape traced CCW in (X, Y) where after rotateX(-PI/2): +Y_shape -> -Z_world, -Y_shape -> +Z_world (front edge!)
+  const sw = 2.86, sh = 1.88, sr = 0.12;
+  const x0 = -sw / 2, x1 = sw / 2, y0 = -sh / 2, y1 = sh / 2;
+  const sShape = new THREE.Shape();
+  // Start bottom-left corner, travel right across front edge (+Z_world = y0) with authentic stepped JST notch!
+  sShape.moveTo(x0 + sr, y0);
+  sShape.lineTo(-1.02, y0);
+  // Step IN for recessed JST connector & front optical cavities
+  sShape.lineTo(-0.98, y0 + 0.56);
+  sShape.lineTo(-0.78, y0 + 0.62);
+  sShape.lineTo(-0.08, y0 + 0.62);
+  sShape.lineTo(0.28, y0 + 0.14);
+  sShape.lineTo(0.18, y0);
+  // Continue along front edge to bottom-right
+  sShape.lineTo(x1 - sr, y0); sShape.quadraticCurveTo(x1, y0, x1, y0 + sr);
+  // Right edge to top-right
+  sShape.lineTo(x1, y1 - sr); sShape.quadraticCurveTo(x1, y1, x1 - sr, y1);
+  // Back edge to top-left
+  sShape.lineTo(x0 + sr, y1); sShape.quadraticCurveTo(x0, y1, x0, y1 - sr);
+  // Left edge back down
+  sShape.lineTo(x0, y0 + sr); sShape.quadraticCurveTo(x0, y0, x0 + sr, y0);
+
+  // Real punched circular holes! Note Y_shape = -Z_world
+  const addPunch = (hx, hz, r) => {
+    const hp = new THREE.Path();
+    hp.absarc(hx, -hz, r, 0, Math.PI * 2, true);
+    sShape.holes.push(hp);
+  };
+  // Central large optical dust-sampling chimney
+  addPunch(0.06, 0.02, 0.295);
+  // Upper-left calibration screw hole
+  addPunch(-0.44, -0.44, 0.105);
+  // Exact photo 6-hole array (top-center, top-right, & 4-hole descending arc to right of chimney)
+  [
+    [0.18, -0.58, 0.095],
+    [0.92, -0.56, 0.092],
+    [0.39, -0.32, 0.092],
+    [0.54, -0.16, 0.092],
+    [0.72, -0.02, 0.090],
+    [0.94, -0.16, 0.088],
+  ].forEach(([hx, hz, hr]) => addPunch(hx, hz, hr));
+
+  // Extrude with smooth chamfered stamped-metal bevel!
+  const shieldGeo = new THREE.ExtrudeGeometry(sShape, {
+    depth: 0.12, bevelEnabled: true, bevelThickness: 0.048, bevelSize: 0.032, bevelSegments: 5,
+  });
+  shieldGeo.rotateX(-Math.PI / 2);
+  shieldGeo.translate(0, 0.075, 0);
+  const topPlate = new THREE.Mesh(shieldGeo, shieldMat);
+  topPlate.castShadow = true; topPlate.receiveShadow = true;
   shieldGrp.add(topPlate);
 
-  // Central dark circular optical dust-sampling chimney hole (r = 0.34)
-  const holeMat = new THREE.MeshBasicMaterial({ color: 0x05070d });
-  const centerHole = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.78, 32), holeMat);
-  centerHole.position.set(0.05, -0.02, -0.02);
-  g.add(centerHole);
-  // Crisp thin bevel collar ring around central chimney hole
-  const cRim = new THREE.Mesh(new THREE.TorusGeometry(0.325, 0.022, 12, 32), shieldMat);
-  cRim.rotation.x = Math.PI / 2; cRim.position.set(0.05, 0.232, -0.02);
-  shieldGrp.add(cRim);
-
-  // Exact photo cluster of 5 small calibration/access holes + 1 recessed trimpot screw hole
-  [[0.52, -0.35, 0.095], [0.76, -0.20, 0.09], [0.64, -0.62, 0.085], [0.22, -0.58, 0.085], [0.40, -0.46, 0.085], [-0.45, -0.42, 0.10]].forEach(([hx, hz, hr]) => {
-    const sh = new THREE.Mesh(new THREE.CylinderGeometry(hr, hr, 0.22, 18), holeMat);
-    sh.position.set(hx, 0.15, hz);
-    shieldGrp.add(sh);
+  // Subtle folded stamped stainless side flange skirt wrapping top of ABS body
+  const skirtWalls = [
+    [2.90, 0.16, 0.03, 0, 0.06, -0.95],     // back wall
+    [0.03, 0.16, 1.92, 1.44, 0.06, 0],      // right wall
+    [0.03, 0.16, 1.92, -1.44, 0.06, 0],     // left wall
+    [1.30, 0.16, 0.03, 0.80, 0.06, 0.95],   // front-right wall
+  ];
+  skirtWalls.forEach(([w, h, d, wx, wy, wz]) => {
+    const swMesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), shieldMat);
+    swMesh.position.set(wx, wy, wz);
+    swMesh.castShadow = true;
+    shieldGrp.add(swMesh);
   });
 
-  // Two diagonal recessed circular mounting wells + shiny Phillips screws!
-  [[-1.08, 0.56], [1.08, -0.52]].forEach(([sx, sz]) => {
-    const well = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.06, 20), new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.4 }));
-    well.position.set(sx, 0.22, sz); shieldGrp.add(well);
-    const scr = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.06, 18), makeBrushedMat('#f1f5f9', 0.16, 0.96));
-    scr.position.set(sx, 0.24, sz); shieldGrp.add(scr);
-    const c1 = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.025, 0.024), holeMat);
-    c1.position.set(sx, 0.275, sz);
-    const c2 = c1.clone(); c2.rotation.y = Math.PI / 2;
-    shieldGrp.add(c1, c2);
+  // Dark interior floor liners inside chimney & small holes for deep photographic contrast
+  const chimneyInner = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.285, 0.285, 0.56, 32, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0x05070c, side: THREE.BackSide })
+  );
+  chimneyInner.position.set(0.06, -0.14, 0.02);
+  g.add(chimneyInner);
+  const chimneyFloor = new THREE.Mesh(new THREE.CircleGeometry(0.29, 28), new THREE.MeshBasicMaterial({ color: 0x04060a }));
+  chimneyFloor.rotation.x = -Math.PI / 2; chimneyFloor.position.set(0.06, -0.44, 0.02);
+  g.add(chimneyFloor);
+
+  // Recessed miniature calibration screw inside upper-left hole (-0.44, -0.44)
+  const calWell = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, 0.04, 18), darkRecessMat);
+  calWell.position.set(-0.44, 0.09, -0.44);
+  const calHead = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.045, 18), chromeScrewMat);
+  calHead.position.set(-0.44, 0.115, -0.44);
+  const calS1 = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.018, 0.016), darkRecessMat);
+  calS1.position.set(-0.44, 0.14, -0.44);
+  const calS2 = calS1.clone(); calS2.rotation.y = Math.PI / 2;
+  shieldGrp.add(calWell, calHead, calS1, calS2);
+
+  // Two diagonal stamped screw pocket wells + shiny pan-head Phillips screws!
+  [[-1.14, 0.36], [1.14, -0.34]].forEach(([sx, sz]) => {
+    const dimple = new THREE.Mesh(
+      new THREE.TorusGeometry(0.145, 0.038, 12, 24),
+      shieldMat
+    );
+    dimple.rotation.x = Math.PI / 2; dimple.position.set(sx, 0.21, sz);
+    shieldGrp.add(dimple);
+    const well = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.115, 0.08, 22), new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.35, metalness: 0.85 }));
+    well.position.set(sx, 0.185, sz); shieldGrp.add(well);
+    // Beveled dome pan-head Phillips screw
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.105, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), chromeScrewMat);
+    head.scale.set(1, 0.52, 1);
+    head.position.set(sx, 0.215, sz); shieldGrp.add(head);
+    const slot1 = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.025, 0.022), darkRecessMat);
+    slot1.position.set(sx, 0.262, sz);
+    const slot2 = slot1.clone(); slot2.rotation.y = Math.PI / 2;
+    shieldGrp.add(slot1, slot2);
   });
   g.add(shieldGrp);
 
-  // --- Internal Optical Chamber (revealed on Cutaway Shield!): angled IR LED + Photodiode ---
+  // Front-left black optical cavities flanking the JST notch (visible in photo!)
+  const leftCav = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.36), darkRecessMat);
+  leftCav.position.set(-1.18, 0.04, 0.72);
+  g.add(leftCav);
+  const rightCav = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.14, 0.30), darkRecessMat);
+  rightCav.position.set(0.02, 0.04, 0.68);
+  rightCav.rotation.y = -0.35;
+  g.add(rightCav);
+
+  // --- 3. Internal Optical Chamber (revealed on Cutaway Shield!): angled IR LED + Photodiode ---
   const inner = new THREE.Group();
   const irLed = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.26, 16), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
-  irLed.rotation.z = Math.PI / 2; irLed.rotation.y = -0.35; irLed.position.set(-0.62, 0.02, -0.25); inner.add(irLed);
+  irLed.rotation.z = Math.PI / 2; irLed.rotation.y = -0.35; irLed.position.set(-0.62, -0.02, -0.18); inner.add(irLed);
   const pd = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.24, 16), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.5 }));
-  pd.rotation.z = Math.PI / 2; pd.rotation.y = 0.35; pd.position.set(0.68, 0.02, -0.25); inner.add(pd);
-  const scatterBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.85, 8), new THREE.MeshBasicMaterial({ color: 0xfb7185, transparent: true, opacity: 0.55 }));
-  scatterBeam.rotation.z = Math.PI / 2; scatterBeam.position.set(-0.22, 0.02, -0.14); inner.add(scatterBeam);
+  pd.rotation.z = Math.PI / 2; pd.rotation.y = 0.35; pd.position.set(0.68, -0.02, -0.18); inner.add(pd);
+  const scatterBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.90, 8), new THREE.MeshBasicMaterial({ color: 0xfb7185, transparent: true, opacity: 0.55 }));
+  scatterBeam.rotation.z = Math.PI / 2; scatterBeam.position.set(-0.18, -0.02, -0.06); inner.add(scatterBeam);
   g.add(inner);
 
-  // --- Cream-White 6-Pin JST Connector recessed along front edge (+Z) ---
-  const jst = new THREE.Mesh(
-    new THREE.BoxGeometry(1.12, 0.26, 0.38),
-    new THREE.MeshStandardMaterial({ color: 0xf5f0dc, roughness: 0.36 })
-  );
-  jst.position.set(-0.12, 0.08, 0.72);
-  jst.castShadow = true;
-  g.add(jst);
+  // --- 4. Cream-Ivory Molded 6-Pin JST-PH Socket sitting cleanly in front-left notch ---
+  const jstMat = new THREE.MeshStandardMaterial({ color: 0xf3ecd2, roughness: 0.36, metalness: 0.04 });
+  const jstGrp = new THREE.Group();
+  const jstShape = makeRoundedRect(0.96, 0.34, 0.03);
+  const jstGeo = new THREE.ExtrudeGeometry(jstShape, { depth: 0.24, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.018, bevelSegments: 2 });
+  jstGeo.rotateX(-Math.PI / 2);
+  jstGeo.translate(0, -0.12, 0);
+  const jstBody = new THREE.Mesh(jstGeo, jstMat);
+  jstBody.castShadow = true;
+  jstGrp.add(jstBody);
+  // Top retention flange ridge + side guide ears
+  const jstLip = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.055, 0.14), jstMat);
+  jstLip.position.set(0, 0.14, 0.12);
+  jstGrp.add(jstLip);
+  // 6 crisp rectangular top contact windows + metallic crimp pins inside!
+  const bayMat = tinMat();
+  for (let i = 0; i < 6; i++) {
+    const bx = -0.345 + i * 0.138;
+    const win = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.03, 0.09), darkRecessMat);
+    win.position.set(bx, 0.142, 0.02);
+    const pinTip = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.045, 0.08), bayMat);
+    pinTip.position.set(bx, 0.02, 0.19);
+    jstGrp.add(win, pinTip);
+  }
+  jstGrp.position.set(-0.54, 0.05, 0.62);
+  g.add(jstGrp);
 
-  // Exact 6-wire harness matching GP2Y1014AU0F pinout diagram: Blue, Green, Grey, Yellow, Black, Red!
+  // --- 5. NEATLY ORGANIZED Parallel 6-Wire Harness (exact diagram order + zero overlap!) ---
   const wirePalette = [
     { hex: 0x2563eb, pin: SENSORS.dust.pins[0] }, // Blue   V-LED
     { hex: 0x16a34a, pin: SENSORS.dust.pins[1] }, // Green  LED-GND
     { hex: 0x94a3b8, pin: SENSORS.dust.pins[2] }, // Grey   LED
     { hex: 0xfacc15, pin: SENSORS.dust.pins[3] }, // Yellow S-GND
-    { hex: 0x18181b, pin: SENSORS.dust.pins[4] }, // Black  Vo
+    { hex: 0x1c1e22, pin: SENSORS.dust.pins[4] }, // Black  Vo
     { hex: 0xef4444, pin: SENSORS.dust.pins[5] }, // Red    VCC
   ];
+  const tipMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.94, roughness: 0.18 });
+
+  // Clean parallel sweeping lanes curving gently right into a neat fanned termination row
+  const curveMid = new THREE.Vector3();
   wirePalette.forEach((wp, i) => {
-    const startX = -0.56 + i * 0.175;
+    const laneOffset = i * 0.068;            // dedicated parallel lane spacing
+    const startX = -0.54 - 0.345 + i * 0.138;
     const pts = [
-      new THREE.Vector3(startX, 0.08, 0.90),
-      new THREE.Vector3(startX + 0.05, 0.04, 1.38 + (i % 2) * 0.06),
-      new THREE.Vector3(startX + 0.42, -0.12, 1.62 + i * 0.05),
-      new THREE.Vector3(0.75 + i * 0.11, -0.18, 1.32 + (i % 3) * 0.08),
-      new THREE.Vector3(1.15 + i * 0.10, -0.16, 0.92 + i * 0.06),
+      new THREE.Vector3(startX, 0.05, 0.81),                         // exact JST bay exit
+      new THREE.Vector3(startX, 0.02, 1.18),                         // straight parallel exit
+      new THREE.Vector3(startX + 0.18 + laneOffset * 0.3, -0.06, 1.48 + (5 - i) * 0.062), // smooth outer-nested bend
+      new THREE.Vector3(0.45 + laneOffset * 0.55, -0.10, 1.62 + (5 - i) * 0.055),         // sweeping front curve
+      new THREE.Vector3(1.18 + laneOffset * 0.65, -0.10, 1.46 - i * 0.085),               // parallel right exit
+      new THREE.Vector3(1.66 + laneOffset * 0.40, -0.10, 1.16 - i * 0.135),               // tidy fanned tips
     ];
+    const curve = new THREE.CatmullRomCurve3(pts);
     const wt = new THREE.Mesh(
-      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.028, 8, false),
-      new THREE.MeshStandardMaterial({ color: wp.hex, roughness: 0.42 })
+      new THREE.TubeGeometry(curve, 44, 0.026, 10, false),
+      new THREE.MeshStandardMaterial({ color: wp.hex, roughness: 0.40, metalness: 0.06 })
     );
     wt.castShadow = true;
     g.add(wt);
 
-    const endP = pts[pts.length - 1];
-    if (wp.pin) hotspots.push(addPinHotspot(g, [endP.x + 0.06, endP.y, endP.z], wp.pin, wp.pin.col));
+    // Stripped shiny tinned copper tip aligned cleanly along end tangent!
+    const endP = curve.getPoint(1);
+    const tan = curve.getTangent(1).normalize();
+    const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.16, 10), tipMat);
+    tip.position.copy(endP).addScaledVector(tan, 0.08);
+    tip.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tan);
+    g.add(tip);
+
+    // Pin hotspot right at the stripped end
+    if (wp.pin) {
+      const hp = endP.clone().addScaledVector(tan, 0.20);
+      hotspots.push(addPinHotspot(g, [hp.x, hp.y, hp.z], wp.pin, wp.pin.col));
+    }
+    if (i === 2) curveMid.copy(curve.getPoint(0.56));
   });
 
-  // --- Animated Floating PM2.5 Dust Motes passing through central chimney hole! ---
+  // Subtle matte-black cable-tie organizer band hugging across all 6 parallel wire lanes!
+  const tie = new THREE.Mesh(
+    new THREE.BoxGeometry(0.085, 0.095, 0.36),
+    darkRecessMat
+  );
+  tie.position.set(0.54, -0.10, 1.76);
+  tie.rotation.y = -0.35;
+  g.add(tie);
+
+  // --- 6. Animated Floating PM2.5 Dust Motes passing through central chimney hole! ---
   const motes = Array.from({ length: 22 }, (_, i) => {
     const m = new THREE.Mesh(
       new THREE.SphereGeometry(0.036 + (i % 3) * 0.014, 8, 8),
       new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xfde047 : 0xe2e8f0, transparent: true, opacity: 0.72 })
     );
     m.userData = {
-      ox: 0.05 + (Math.random() - 0.5) * 0.42,
-      oz: -0.02 + (Math.random() - 0.5) * 0.42,
+      ox: 0.06 + (Math.random() - 0.5) * 0.36,
+      oz: 0.02 + (Math.random() - 0.5) * 0.36,
       phase: i / 22,
     };
     g.add(m);
     return m;
   });
 
-  // Gentle tilted view so stainless top cover, central hole, screws & 6-wire harness all pop!
-  g.rotation.x = 0.55;
-  g.position.set(-0.22, 0.05, -0.25);
+  // Show off the beveled stainless cover, punched holes, JST socket & organized ribbon harness
+  g.rotation.x = 0.58;
+  g.position.set(-0.28, 0.06, -0.22);
   scene.add(g);
 
   let dustUg = 85;
@@ -1591,7 +1797,7 @@ export function buildDust(scene, hotspots) {
     },
     setCutaway(on) { cutaway = on; },
     tick(t, _dt, reduced) {
-      shieldMat.opacity = THREE.MathUtils.lerp(shieldMat.opacity, cutaway ? 0.18 : 1.0, 0.1);
+      shieldMat.opacity = THREE.MathUtils.lerp(shieldMat.opacity, cutaway ? 0.16 : 1.0, 0.1);
       shieldMat.depthWrite = !cutaway;
 
       const count = Math.max(2, Math.round((dustUg / 500) * motes.length));
@@ -1599,9 +1805,2283 @@ export function buildDust(scene, hotspots) {
         m.visible = i < count;
         if (!m.visible) return;
         const p = reduced ? 0.5 : (t * 0.52 + m.userData.phase) % 1;
-        m.position.set(m.userData.ox + Math.sin(t * 2 + i) * 0.04, THREE.MathUtils.lerp(1.35, -0.42, p), m.userData.oz);
+        m.position.set(m.userData.ox + Math.sin(t * 2 + i) * 0.04, THREE.MathUtils.lerp(1.30, -0.40, p), m.userData.oz);
+      });
+      if (!reduced) g.rotation.y = Math.sin(t * 0.24) * 0.18;
+    },
+  };
+}
+
+/** 27. AD8232 Single-Lead ECG Heart Rate Monitor — hyper-real PBR red PCB, TRS plug, zero-overlap 3-lead harness & Ag/AgCl pads */
+export function buildEcg(scene, hotspots) {
+  const g = new THREE.Group();
+
+  // --- Shared PBR Material Pairs ---
+  const chromeMat = makeBrushedMat('#eef2f6', 0.14, 0.97);
+  const greyCableMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.56, metalness: 0.06 });
+  const greyBootMat = new THREE.MeshStandardMaterial({ color: 0x7b818c, roughness: 0.44, metalness: 0.08 });
+
+  // White medical PE foam texture + micro-pore bump map for ECG electrode pads
+  const foamColor = makeCanvasTex(512, 512, (ctx, w, h) => {
+    const cx = w / 2, cy = h / 2;
+    ctx.fillStyle = '#f8f9fa'; ctx.fillRect(0, 0, w, h);
+    // Subtle stippled medical foam pores
+    for (let i = 0; i < 4200; i++) {
+      const v = 236 + Math.floor(Math.random() * 18);
+      ctx.fillStyle = `rgb(${v},${v},${v + 1})`;
+      ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+    }
+    // Lower woven mesh pull-tab crescent texture (authentic photo detail!)
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, w * 0.48, 0.55, 2.58);
+    ctx.closePath();
+    ctx.clip();
+    ctx.strokeStyle = 'rgba(148,163,184,0.32)';
+    ctx.lineWidth = 2;
+    for (let i = -w; i < w * 2; i += 10) {
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + h, h); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(i, h); ctx.lineTo(i + h, 0); ctx.stroke();
+    }
+    ctx.restore();
+    // Subtle pale-teal circular "ECG electrode" medical ring print
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.fillStyle = '#0d9488';
+    ctx.font = '700 22px "Inter", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const txt = 'ECG electrode  •  Ag/AgCl  •  Single Use  •  ';
+    const r = w * 0.30;
+    for (let i = 0; i < txt.length; i++) {
+      const ang = (i / txt.length) * Math.PI * 2 - Math.PI / 2;
+      ctx.save();
+      ctx.rotate(ang);
+      ctx.fillText(txt[i], 0, -r);
+      ctx.restore();
+    }
+    ctx.restore();
+  });
+  const foamBump = makeCanvasTex(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 4500; i++) {
+      const v = 100 + Math.floor(Math.random() * 60);
+      ctx.fillStyle = `rgb(${v},${v},${v})`; ctx.fillRect(Math.random() * w, Math.random() * h, 1.8, 1.8);
+    }
+  }, { linear: true });
+
+  // Back side of disposable pad: glossy adhesive liner + translucent hydrogel disc center
+  const padBackTex = makeCanvasTex(512, 512, (ctx, w, h) => {
+    const cx = w / 2, cy = h / 2;
+    ctx.fillStyle = '#f1f5f9'; ctx.fillRect(0, 0, w, h);
+    const rg = ctx.createRadialGradient(cx, cy, 12, cx, cy, 78);
+    rg.addColorStop(0, '#cbd5e1'); rg.addColorStop(0.55, '#e2e8f0'); rg.addColorStop(1, '#94a3b8');
+    ctx.fillStyle = rg;
+    ctx.beginPath(); ctx.arc(cx, cy, 78, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#475569';
+    ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(cx, cy, 80, 0, Math.PI * 2); ctx.stroke();
+  });
+
+  // --- 1. Glossy Crimson-Red AD8232 SparkFun-Style Breakout PCB ---
+  const frontPair = makePcbPair('#b91c1c', '', '', {
+    w: 512, h: 640,
+    edgeBorder: false,
+    traceHex: 'rgba(254,202,202,0.2)',
+    extraDraw: (ctx, w, h) => {
+      // Iconic white ECG HEART logo at bottom-right beside 3.5mm jack!
+      ctx.save();
+      ctx.translate(w * 0.68, h * 0.72);
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(0, 42);
+      ctx.bezierCurveTo(-56, 4, -58, -42, -26, -44);
+      ctx.bezierCurveTo(-8, -45, 0, -28, 0, -22);
+      ctx.bezierCurveTo(0, -28, 8, -45, 26, -44);
+      ctx.bezierCurveTo(58, -42, 56, 4, 0, 42);
+      ctx.stroke();
+      // ECG pulse wave line through the heart
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(-46, -2); ctx.lineTo(-18, -2); ctx.lineTo(-10, -26);
+      ctx.lineTo(0, 22); ctx.lineTo(12, -16); ctx.lineTo(20, -2); ctx.lineTo(46, -2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Title silkscreen
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 32px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('AD8232', w * 0.44, h * 0.14);
+      ctx.font = '700 20px "JetBrains Mono", monospace';
+      ctx.fillText('ECG MONITOR', w * 0.44, h * 0.21);
+
+      // Right-edge 6-pin vertical silkscreen matching header order top->bottom
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#fef9c3';
+      ctx.font = '800 22px "JetBrains Mono", monospace';
+      ['GND', '3.3V', 'OUT', 'LO-', 'LO+', 'SDN'].forEach((lbl, i) => {
+        ctx.fillText(lbl, w * 0.80, h * (0.23 + i * 0.105));
+      });
+
+      // Left-edge RA / LA / RL markings
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 18px "JetBrains Mono", monospace';
+      ['RA', 'LA', 'RL'].forEach((lbl, i) => {
+        ctx.fillText(lbl, w * 0.12, h * (0.30 + i * 0.10));
+      });
+    },
+  });
+  const backPair = makePcbPair('#991b1b', 'AD8232', 'SINGLE-LEAD ECG', {
+    w: 512, h: 640,
+    edgeBorder: false,
+    traceHex: 'rgba(254,202,202,0.14)',
+  });
+
+  const boardGrp = new THREE.Group();
+  const pcb = makePcbBoard(1.56, 1.88, 0.095, frontPair, backPair);
+  boardGrp.add(pcb);
+
+  // Corner mounting holes (gold ENIG)
+  [[-0.64, 0.78], [0.64, 0.78], [-0.64, -0.78]].forEach(([mx, my]) =>
+    addMountingHole(boardGrp, mx, my, 0.052, 0.115, 0.064)
+  );
+
+  // 6 Gold ENIG through-hole breakout pads along RIGHT edge (+X)
+  ['GND', '3.3V', 'OUTPUT', 'LO-', 'LO+', 'SDN'].forEach((pinName, i) => {
+    const py = 0.51 - i * 0.198;
+    addMountingHole(boardGrp, 0.62, py, 0.052, 0.088, 0.044);
+    const pObj = SENSORS.ecg.pins.find((p) => p.n === pinName);
+    if (pObj) hotspots.push(addPinHotspot(boardGrp, [0.90, py, 0.055], pObj, pObj.col));
+  });
+
+  // 3 secondary RA / LA / RL pads on left edge
+  [0.36, 0.17, -0.02].forEach((py) => addMountingHole(boardGrp, -0.62, py, 0.052, 0.072, 0.036));
+
+  // Center-left: Black QFN-20 AD8232 instrumentation amp IC + dense surrounding SMD array!
+  const qfn = makeSmdIc(0.30, 0.30, 0.065, 5, '8232', '');
+  qfn.position.set(-0.08, 0.24, 0.078);
+  boardGrp.add(qfn);
+
+  [
+    [-0.36, 0.52, 'cap'], [-0.36, 0.38, 'res'], [-0.36, 0.22, 'cap'], [-0.36, 0.06, 'res'],
+    [0.24, 0.44, 'res'], [0.24, 0.28, 'cap'], [0.24, 0.12, 'res'], [-0.08, -0.06, 'cap'],
+    [-0.32, -0.14, 'cap'], [0.16, -0.12, 'res'], [0.02, 0.56, 'cap'],
+  ].forEach(([px, py, kind]) => {
+    const smd = makeSmdPart(kind, 1.0);
+    smd.position.set(px, py, 0.066);
+    boardGrp.add(smd);
+  });
+
+  // Pulsing red heartbeat indicator LED on PCB (flashes strictly with QRS spike!)
+  const hbLed = makeSmdLed(0xef4444, true);
+  hbLed.group.scale.setScalar(1.25);
+  hbLed.group.position.set(-0.08, 0.72, 0.07);
+  boardGrp.add(hbLed.group);
+
+  // Iconic Black 3.5 mm TRS Stereo Jack Socket along lower-left edge, pointing straight LEFT (-X)!
+  const jackBody = new THREE.Mesh(
+    new THREE.BoxGeometry(0.68, 0.34, 0.24),
+    darkEpoxyMat()
+  );
+  jackBody.position.set(-0.38, -0.52, 0.165);
+  jackBody.castShadow = true;
+  const jackLip = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.14, 0.14, 0.16, 24),
+    chromeMat
+  );
+  jackLip.rotation.z = Math.PI / 2;
+  jackLip.position.set(-0.79, -0.52, 0.165);
+  const jackHole = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.085, 0.085, 0.18, 20),
+    new THREE.MeshBasicMaterial({ color: 0x05070c })
+  );
+  jackHole.rotation.z = Math.PI / 2;
+  jackHole.position.set(-0.80, -0.52, 0.165);
+  boardGrp.add(jackBody, jackLip, jackHole);
+
+  // Lie PCB flat in X-Z world plane: local (x, y, z) -> world (boardX + x, z, boardZ - y)
+  boardGrp.position.set(-0.28, 0.0, -0.32);
+  boardGrp.rotation.x = -Math.PI / 2;
+  boardGrp.updateMatrix();
+  g.add(boardGrp);
+
+  // --- 2. Mated Gold-Plated Right-Angle 3.5 mm TRS Audio Plug (exact jack alignment!) ---
+  const plugGrp = new THREE.Group();
+  const goldPlug = goldMat();
+  // Gold TRS barrel entering chrome jack sleeve cleanly
+  const trsShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.32, 20), goldPlug);
+  trsShaft.rotation.z = Math.PI / 2;
+  trsShaft.position.set(0.18, 0, 0);
+  plugGrp.add(trsShaft);
+  // Two iconic black insulating TRS rings
+  [0.14, 0.24].forEach((rx) => {
+    const ir = new THREE.Mesh(new THREE.CylinderGeometry(0.071, 0.071, 0.024, 18), darkEpoxyMat());
+    ir.rotation.z = Math.PI / 2; ir.position.set(rx, 0, 0); plugGrp.add(ir);
+  });
+  // Light-grey molded right-angle elbow + ribbed strain-relief boot pointing straight toward +Z!
+  const elbow = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.22, 0.36), greyBootMat);
+  elbow.position.set(-0.04, 0, 0.12);
+  elbow.castShadow = true;
+  plugGrp.add(elbow);
+  const boot = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.082, 0.32, 20), greyBootMat);
+  boot.rotation.x = Math.PI / 2;
+  boot.position.set(-0.04, 0, 0.42);
+  plugGrp.add(boot);
+  for (let i = 0; i < 4; i++) {
+    const rib = new THREE.Mesh(new THREE.TorusGeometry(0.095 - i * 0.006, 0.015, 8, 20), greyBootMat);
+    rib.position.set(-0.04, 0, 0.33 + i * 0.065);
+    plugGrp.add(rib);
+  }
+  // Exact jack chrome sleeve world coordinate: (-0.28 - 0.79, 0.165, -0.32 - (-0.52)) = (-1.07, 0.165, +0.20)
+  plugGrp.position.set(-1.24, 0.165, 0.20);
+  g.add(plugGrp);
+
+  // --- 3. Helper: Molded Colored Medical Snap-Clip Electrode Lead Connector (Red RA, Green RL, Yellow LA) ---
+  const makeSnapClip = (hexCol, label) => {
+    const cg = new THREE.Group();
+    const colMat = new THREE.MeshStandardMaterial({ color: hexCol, roughness: 0.28, metalness: 0.06 });
+
+    // Sculpted teardrop body (rounded front disc + tapered neck along -Z)
+    const head = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.11, 28), colMat);
+    head.castShadow = true;
+    cg.add(head);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.175, 0.32, 22), colMat);
+    neck.rotation.x = Math.PI / 2; neck.position.set(0, 0, -0.22); neck.castShadow = true;
+    cg.add(neck);
+    // 3 molded flexible strain-relief ribs at cable entry
+    for (let i = 0; i < 3; i++) {
+      const r = new THREE.Mesh(new THREE.TorusGeometry(0.072 - i * 0.008, 0.014, 8, 18), colMat);
+      r.position.set(0, 0, -0.39 - i * 0.055); cg.add(r);
+    }
+    // Recessed metallic silver snap socket ring on top face
+    const sockOuter = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.025, 10, 24), chromeMat);
+    sockOuter.rotation.x = Math.PI / 2; sockOuter.position.set(0, 0.056, 0);
+    const sockInner = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, 0.06, 20), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
+    sockInner.position.set(0, 0.032, 0);
+    const clipDot = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.06, 14), chromeMat);
+    clipDot.position.set(0, 0.042, 0);
+    cg.add(sockOuter, sockInner, clipDot);
+
+    // Subtle crisp label dot badge on neck
+    const lTex = makeCanvasTex(128, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#f8fafc'; ctx.font = '800 34px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, w / 2, h / 2);
+    });
+    const lBadge = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.08), new THREE.MeshBasicMaterial({ map: lTex }));
+    lBadge.rotation.x = -Math.PI / 2; lBadge.position.set(0, 0.145, -0.18);
+    cg.add(lBadge);
+    return cg;
+  };
+
+  // --- 4. ZERO-OVERLAP Parallel 3-Lead Grey ECG Harness (generous daylight spacing, ZERO crossing!) ---
+  const leadDefs = [
+    {
+      hex: 0xdc2626, label: 'RA', clipPos: [-1.58, 0.055, 1.54], clipRotY: 0.25,
+      exitX: -1.36, pts: [
+        [-1.36, 0.16, 0.72],
+        [-1.66, 0.11, 0.90],
+        [-1.76, 0.065, 1.15],
+      ],
+    },
+    {
+      hex: 0x16a34a, label: 'RL', clipPos: [-0.84, 0.055, 1.66], clipRotY: 0.0,
+      exitX: -1.28, pts: [
+        [-1.28, 0.16, 0.72],
+        [-1.28, 0.11, 1.00],
+        [-1.06, 0.065, 1.24],
+      ],
+    },
+    {
+      hex: 0xeab308, label: 'LA', clipPos: [-0.08, 0.055, 1.54], clipRotY: -0.35,
+      exitX: -1.20, pts: [
+        [-1.20, 0.16, 0.72],
+        [-0.96, 0.11, 0.94],
+        [-0.50, 0.065, 1.18],
+      ],
+    },
+  ];
+  const snapClips = [];
+  leadDefs.forEach((ld) => {
+    const clip = makeSnapClip(ld.hex, ld.label);
+    clip.position.set(...ld.clipPos);
+    clip.rotation.y = ld.clipRotY;
+    g.add(clip);
+    snapClips.push(clip);
+
+    // Exact tail entry coordinate of the 3-ribbed molded boot!
+    const tailEnd = new THREE.Vector3(0, 0, -0.52).applyAxisAngle(new THREE.Vector3(0, 1, 0), ld.clipRotY).add(clip.position);
+    const curvePts = [
+      new THREE.Vector3(ld.exitX, 0.165, 0.62),
+      ...ld.pts.map((p) => new THREE.Vector3(...p)),
+      tailEnd,
+    ];
+    const cable = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curvePts), 40, 0.025, 10, false),
+      greyCableMat
+    );
+    cable.castShadow = true;
+    g.add(cable);
+  });
+
+  // --- 5. Three Realistic Disposable White Ag/AgCl ECG Electrode Pads (cleanly arranged on RIGHT side!) ---
+  const makeEcgPad = (showBack = false) => {
+    const pg = new THREE.Group();
+    const foamEdge = new THREE.MeshStandardMaterial({ color: 0xebeef2, roughness: 0.72 });
+    const topMat = new THREE.MeshStandardMaterial({ map: foamColor, bumpMap: foamBump, bumpScale: 0.008, roughness: 0.76 });
+    const botMat = new THREE.MeshStandardMaterial({ map: padBackTex, roughness: 0.34, metalness: 0.04 });
+
+    // Chamfered foam disc (thin rounded cylinder)
+    const disc = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.46, 0.46, 0.036, 40),
+      [foamEdge, showBack ? botMat : topMat, showBack ? topMat : botMat]
+    );
+    disc.castShadow = true; disc.receiveShadow = true;
+    pg.add(disc);
+
+    // Raised stainless-steel male snap stud button on the printed face!
+    const studY = showBack ? -0.024 : 0.024;
+    const studPts = [
+      new THREE.Vector2(0.0, 0.0),
+      new THREE.Vector2(0.095, 0.0),
+      new THREE.Vector2(0.092, 0.018),
+      new THREE.Vector2(0.056, 0.036),
+      new THREE.Vector2(0.072, 0.068),
+      new THREE.Vector2(0.056, 0.088),
+      new THREE.Vector2(0.0, 0.092),
+    ];
+    const studGeo = new THREE.LatheGeometry(studPts, 24);
+    const stud = new THREE.Mesh(studGeo, chromeMat);
+    stud.position.y = studY;
+    if (showBack) stud.rotation.x = Math.PI;
+    pg.add(stud);
+    return pg;
+  };
+
+  const pad1 = makeEcgPad(false); pad1.position.set(1.56, 0.02, -0.92);
+  const pad2 = makeEcgPad(true);  pad2.position.set(1.88, 0.14, 0.02); pad2.rotation.z = 0.22; pad2.rotation.x = 0.08;
+  const pad3 = makeEcgPad(false); pad3.position.set(1.56, 0.02, 0.94); pad3.rotation.y = 0.45;
+  g.add(pad1, pad2, pad3);
+
+  // Subtle camera-friendly presentation tilt showing PCB, TRS plug, zero-overlap harness & all 3 ECG pads!
+  g.rotation.x = 0.62;
+  g.position.set(-0.08, 0.05, -0.18);
+  scene.add(g);
+
+  let bpm = 72;
+  let leadOff = false;
+  return {
+    setEcg(newBpm, isLeadOff) {
+      bpm = newBpm;
+      leadOff = isLeadOff;
+      // Visually pop the red RA clip slightly up when testing Lead-Off detection!
+      snapClips[0].position.y = isLeadOff ? 0.36 : 0.055;
+    },
+    tick(t, _dt, reduced) {
+      if (!leadOff) {
+        const period = 60 / bpm;
+        const p = (t % period) / period;
+        const spike = p > 0.30 && p < 0.39;
+        hbLed.mat.color.setHex(spike ? 0xff4d6d : 0x451a1a);
+        hbLed.mat.emissive.setHex(spike ? 0xef4444 : 0x000000);
+        hbLed.mat.emissiveIntensity = spike ? 3.2 : 0;
+      } else {
+        // Rapid blink error alert on Lead-Off
+        const err = Math.sin(t * 14) > 0;
+        hbLed.mat.color.setHex(err ? 0xfb7185 : 0x451a1a);
+        hbLed.mat.emissive.setHex(err ? 0xe11d48 : 0x000000);
+        hbLed.mat.emissiveIntensity = err ? 2.2 : 0;
+      }
+      if (!reduced) g.rotation.y = Math.sin(t * 0.24) * 0.16;
+    },
+  };
+}
+
+/** 28. Piezoelectric Force / Vibration Sensor — brushed brass/PZT disc, zero-overlap twin leads & green terminal PCB */
+export function buildPiezo(scene, hotspots) {
+  const g = new THREE.Group();
+  const chromeMat = makeBrushedMat('#edf2f7', 0.14, 0.97);
+
+  // --- 1. Machined Brushed-Brass & Ceramic Piezoelectric Disc (exact 1:1 PBR!) ---
+  const brassTex = makeCanvasTex(512, 512, (ctx, w, h) => {
+    const cx = w / 2, cy = h / 2;
+    const gr = ctx.createRadialGradient(cx, cy, 18, cx, cy, w * 0.5);
+    gr.addColorStop(0, '#c29a3b'); gr.addColorStop(0.55, '#d8b45c');
+    gr.addColorStop(0.82, '#b99238'); gr.addColorStop(1, '#9c7828');
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h);
+    // Fine concentric lathe-brushed brass rings
+    for (let r = 80; r < w * 0.5; r += 3) {
+      ctx.strokeStyle = r % 6 === 0 ? 'rgba(255,248,210,0.12)' : 'rgba(60,42,8,0.08)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    }
+  });
+  const brassBump = makeCanvasTex(256, 256, (ctx, w, h) => {
+    const cx = w / 2, cy = h / 2;
+    ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, w, h);
+    for (let r = 40; r < w * 0.5; r += 2) {
+      const v = r % 4 === 0 ? 150 : 108;
+      ctx.strokeStyle = `rgb(${v},${v},${v})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    }
+  }, { linear: true });
+
+  const ceramicTex = makeCanvasTex(512, 512, (ctx, w, h) => {
+    const cx = w / 2, cy = h / 2;
+    // Cream-white PZT ceramic outer rim + pale silver-grey top electrode
+    ctx.fillStyle = '#e5e2d5'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#f1f3f5';
+    ctx.beginPath(); ctx.arc(cx, cy, w * 0.445, 0, Math.PI * 2); ctx.fill();
+    for (let i = 0; i < 3800; i++) {
+      const v = 232 + Math.floor(Math.random() * 20);
+      ctx.fillStyle = `rgb(${v},${v},${v + 1})`;
+      ctx.fillRect(Math.random() * w, Math.random() * h, 1.8, 1.8);
+    }
+  });
+
+  const brassDiscMat = new THREE.MeshStandardMaterial({
+    map: brassTex, bumpMap: brassBump, bumpScale: 0.008, metalness: 0.88, roughness: 0.28,
+  });
+  const ceramicMat = new THREE.MeshStandardMaterial({
+    map: ceramicTex, roughness: 0.56, metalness: 0.08,
+  });
+
+  const discGrp = new THREE.Group();
+  const brassDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.86, 0.86, 0.028, 56), brassDiscMat);
+  brassDisc.castShadow = true; brassDisc.receiveShadow = true;
+  discGrp.add(brassDisc);
+
+  const ceramicDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.57, 0.575, 0.022, 48), ceramicMat);
+  ceramicDisc.position.y = 0.024;
+  discGrp.add(ceramicDisc);
+
+  // Two glossy domed tin solder blobs on outer brass (-X/-Z) and inner ceramic (+X/-Z)
+  const blobMat = tinMat();
+  const blobBlk = new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 14), blobMat);
+  blobBlk.scale.set(1.25, 0.36, 0.92); blobBlk.position.set(-0.34, 0.028, -0.66);
+  const blobRed = new THREE.Mesh(new THREE.SphereGeometry(0.095, 20, 14), blobMat);
+  blobRed.scale.set(1.15, 0.38, 0.95); blobRed.position.set(0.02, 0.044, -0.46);
+  discGrp.add(blobBlk, blobRed);
+
+  // Expanding amber piezo-voltage ripple ring triggered on Tap / Knock / Squeeze!
+  const ripMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.0, side: THREE.DoubleSide });
+  const ripple = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.42, 44), ripMat);
+  ripple.rotation.x = -Math.PI / 2;
+  ripple.position.y = 0.055;
+  discGrp.add(ripple);
+
+  // Subtle hovering rubber striker mallet / fingertip above the disc center
+  const striker = new THREE.Group();
+  const sTip = new THREE.Mesh(new THREE.SphereGeometry(0.17, 22, 16), new THREE.MeshStandardMaterial({ color: 0xfbd3b5, roughness: 0.44 }));
+  sTip.scale.set(1, 0.72, 1);
+  const sShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.16, 0.56, 20), new THREE.MeshStandardMaterial({ color: 0xfbd3b5, roughness: 0.44 }));
+  sShaft.position.y = 0.30;
+  striker.add(sTip, sShaft);
+  striker.position.set(0.04, 0.78, 0.04);
+  discGrp.add(striker);
+
+  discGrp.position.set(-1.28, 0.0, 0.52);
+  g.add(discGrp);
+
+  // --- 2. Teal-Blue Breakout PCB (green 2-pin terminal, mounting hole, 1MΩ res, Zener diode, yellow 3-pin header) ---
+  const frontPair = makePcbPair('#0e6f9e', '', '', {
+    w: 448, h: 576,
+    edgeBorder: false,
+    traceHex: 'rgba(186,230,253,0.2)',
+    extraDraw: (ctx, w, h) => {
+      ctx.fillStyle = '#fef9c3';
+      ctx.font = '800 32px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('S   +   -', w * 0.50, h * 0.78);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '800 22px "JetBrains Mono", monospace';
+      ctx.fillText('PIEZO', w * 0.50, h * 0.62);
+      ctx.fillText('+   -', w * 0.50, h * 0.08);
+    },
+  });
+  const backPair = makePcbPair('#0b587d', 'PIEZO', '1MΩ · ZENER', {
+    w: 448, h: 576,
+    edgeBorder: false,
+    traceHex: 'rgba(186,230,253,0.14)',
+  });
+
+  const boardGrp = new THREE.Group();
+  const pcb = makePcbBoard(1.42, 1.88, 0.095, frontPair, backPair);
+  boardGrp.add(pcb);
+
+  // Single center M3 silver mounting hole
+  addMountingHole(boardGrp, 0.0, -0.02, 0.052, 0.165, 0.105);
+
+  // Iconic Green 2-Pin Screw Terminal Block along top edge (+Y_local -> -Z_world)
+  const termMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.42, metalness: 0.05 });
+  const termGrp = new THREE.Group();
+  const tBody = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.48, 0.46), termMat);
+  tBody.castShadow = true;
+  termGrp.add(tBody);
+  const tRidge = new THREE.Mesh(new THREE.BoxGeometry(0.80, 0.18, 0.16), termMat);
+  tRidge.position.set(0, -0.14, 0.24);
+  termGrp.add(tRidge);
+  [-0.17, 0.17].forEach((sx) => {
+    const well = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.06, 20), new THREE.MeshBasicMaterial({ color: 0x052e16 }));
+    well.rotation.x = Math.PI / 2; well.position.set(sx, 0.02, 0.22);
+    const scr = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.05, 18), chromeMat);
+    scr.rotation.x = Math.PI / 2; scr.position.set(sx, 0.02, 0.235);
+    const slot = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.024, 0.02), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
+    slot.position.set(sx, 0.02, 0.265);
+    // Recessed wire entry bay on the top/rear face (+Y_local -> -Z_world)
+    const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.06, 0.16), new THREE.MeshBasicMaterial({ color: 0x052e16 }));
+    mouth.position.set(sx, 0.23, -0.02);
+    termGrp.add(well, scr, slot, mouth);
+  });
+  termGrp.position.set(0.0, 0.56, 0.27);
+  boardGrp.add(termGrp);
+
+  // Lower-middle SMD 1MΩ resistor (left) + black Zener clamping diode w/ silver cathode stripe (right)
+  const r1m = makeSmdPart('res', 1.45);
+  r1m.position.set(-0.22, -0.34, 0.082);
+  boardGrp.add(r1m);
+  const zener = makeSmdPart('res', 1.65);
+  zener.position.set(0.24, -0.34, 0.084);
+  const band = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.115, 0.095), chromeMat);
+  band.position.set(0.30, -0.34, 0.088);
+  boardGrp.add(zener, band);
+
+  // Bright YELLOW 3-Pin Male Header Block along bottom edge (-Y_local -> +Z_world)
+  const yellowMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.36 });
+  const hdr = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.18, 0.16), yellowMat);
+  hdr.position.set(0, -0.78, 0.125);
+  boardGrp.add(hdr);
+  const pinOrder = [
+    { x: -0.22, pin: SENSORS.piezo.pins[0] }, // S
+    { x: 0.0,   pin: SENSORS.piezo.pins[1] }, // +
+    { x: 0.22,  pin: SENSORS.piezo.pins[2] }, // -
+  ];
+  pinOrder.forEach(({ x, pin }) => {
+    const pShaft = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.42, 0.052), chromeMat);
+    pShaft.position.set(x, -0.96, 0.14);
+    boardGrp.add(pShaft);
+    if (pin) hotspots.push(addPinHotspot(boardGrp, [x, -1.24, 0.14], pin, pin.col));
+  });
+
+  // Lie flat in X-Z world plane: local (x, y, z) -> world (1.18 + x, z, 0.16 - y)
+  boardGrp.position.set(1.18, 0.0, 0.16);
+  boardGrp.rotation.x = -Math.PI / 2;
+  boardGrp.updateMatrix();
+  g.add(boardGrp);
+
+  // --- 3. ZERO-OVERLAP Parallel Red (+) & Black (-) Silicone Leads ---
+  const redStart = new THREE.Vector3(0.02, 0.044, -0.46).add(discGrp.position);
+  const blkStart = new THREE.Vector3(-0.34, 0.028, -0.66).add(discGrp.position);
+  const redEnd = new THREE.Vector3(1.18 - 0.17, 0.25, 0.16 - 0.79); // left terminal bay
+  const blkEnd = new THREE.Vector3(1.18 + 0.17, 0.25, 0.16 - 0.79); // right terminal bay
+
+  const redCurve = new THREE.CatmullRomCurve3([
+    redStart,
+    new THREE.Vector3(-1.32, 0.18, -0.58),
+    new THREE.Vector3(-0.76, 0.25, -1.24),
+    new THREE.Vector3(0.24, 0.27, -1.30),
+    new THREE.Vector3(0.92, 0.26, -0.98),
+    redEnd,
+  ]);
+  const blkCurve = new THREE.CatmullRomCurve3([
+    blkStart,
+    new THREE.Vector3(-1.68, 0.18, -0.78),
+    new THREE.Vector3(-0.98, 0.25, -1.56),
+    new THREE.Vector3(0.36, 0.27, -1.62),
+    new THREE.Vector3(1.24, 0.26, -1.16),
+    blkEnd,
+  ]);
+
+  const redWire = new THREE.Mesh(
+    new THREE.TubeGeometry(redCurve, 44, 0.028, 10, false),
+    new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.42 })
+  );
+  const blkWire = new THREE.Mesh(
+    new THREE.TubeGeometry(blkCurve, 44, 0.028, 10, false),
+    new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.46 })
+  );
+  redWire.castShadow = true; blkWire.castShadow = true;
+  g.add(redWire, blkWire);
+
+  // Studio display angle showcasing brass disc, parallel red/black arcs, green terminal & yellow header!
+  g.rotation.x = 0.56;
+  g.position.set(0.05, 0.12, 0.18);
+  scene.add(g);
+
+  let force = 0.0;
+  let ripPhase = 1.0;
+  let pressTimer = 0;
+  return {
+    strike(power = 0.85) {
+      force = Math.max(force, power);
+      ripPhase = 0;
+      pressTimer = 0.22;
+    },
+    setForce(pct) {
+      const f = pct / 100;
+      if (f > force + 0.04) ripPhase = 0;
+      force = f;
+    },
+    tick(t, dt, reduced) {
+      if (pressTimer > 0) pressTimer = Math.max(0, pressTimer - dt);
+      const targetY = pressTimer > 0 ? 0.17 : (0.78 - force * 0.58);
+      striker.position.y = THREE.MathUtils.lerp(striker.position.y, targetY, reduced ? 1 : 0.25);
+
+      if (ripPhase < 1.0) {
+        ripPhase = Math.min(1.0, ripPhase + dt * 1.9);
+        ripple.scale.setScalar(0.75 + ripPhase * 1.35);
+        ripMat.opacity = (1 - ripPhase) * 0.85;
+      } else {
+        ripMat.opacity = 0;
+      }
+      if (!reduced) g.rotation.y = Math.sin(t * 0.26) * 0.16;
+    },
+  };
+}
+
+/** 29. 0–25V DC Voltage Divider Sensor Module — hyper-real PBR PCB, beveled KF301-2P terminal, 8-via gold ring & 3002/7501 resistors */
+export function buildVoltage(scene, hotspots) {
+  const g = new THREE.Group();
+  const chromeMat = makeBrushedMat('#edf2f7', 0.14, 0.97);
+  const enigGoldMat = new THREE.MeshStandardMaterial({ color: 0xe2b857, metalness: 0.93, roughness: 0.20 });
+
+  // --- 1. Glossy Cross-Hatched Cobalt-Blue FR4 PCB with White Fiberglass Edge ---
+  const buildBoardTex = (isBack) => {
+    const map = makeCanvasTex(768, 384, (ctx, w, h) => {
+      ctx.fillStyle = isBack ? '#0b4475' : '#0f528c';
+      ctx.fillRect(0, 0, w, h);
+
+      // Authentic cross-hatched copper ground-plane mesh beneath glossy solder mask!
+      ctx.strokeStyle = 'rgba(125,211,252,0.16)';
+      ctx.lineWidth = 3;
+      for (let x = 0; x < w; x += 22) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = 0; y < h; y += 22) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      if (!isBack) {
+        // White silkscreen outline around blue KF301-2P terminal block (left)
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(20, 22, 226, h - 44);
+
+        // Top silkscreen: "Voltage Sensor"
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 44px "Inter", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Voltage Sensor', 274, 48);
+
+        // Bottom silkscreen: "VCC<25V"
+        ctx.font = '700 42px "JetBrains Mono", monospace';
+        ctx.fillText('VCC<25V', 284, h - 42);
+
+        // Resistor silkscreen boxes (3002 top, 7501 bottom)
+        ctx.lineWidth = 5;
+        ctx.strokeRect(528, 92, 62, 102);
+        ctx.strokeRect(528, 206, 62, 102);
+
+        // Right 3-pin header white silkscreen boxes & S / + / - labels
+        ctx.strokeRect(634, 72, 104, h - 144);
+        ctx.fillStyle = '#fef9c3';
+        ctx.font = '800 32px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('S', 686, 122);
+        ctx.fillText('+', 686, 192);
+        ctx.fillText('-', 686, 262);
+      } else {
+        ctx.fillStyle = 'rgba(248,250,252,0.85)';
+        ctx.font = '800 34px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Vout = Vin / 5  (R1=30kΩ, R2=7.5kΩ)', w / 2, h * 0.5);
+        ctx.fillStyle = '#fef9c3';
+        ctx.font = '700 26px "JetBrains Mono", monospace';
+        ctx.fillText('MAX 16.5V DIRECT TO PICO 3.3V ADC!', w / 2, h * 0.72);
+      }
+    });
+    const bumpMap = makeCanvasTex(768, 384, (ctx, w, h) => {
+      ctx.fillStyle = '#505050'; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#c8c8c8'; ctx.lineWidth = 3;
+      for (let x = 0; x < w; x += 22) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = 0; y < h; y += 22) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+    }, { linear: true });
+    return { map, bumpMap };
+  };
+
+  // Light raw fiberglass FR4 edge strip matching photo's crisp white-grey cut edges!
+  const fibEdgeTex = makeCanvasTex(256, 64, (ctx, w, h) => {
+    ctx.fillStyle = '#d1d5db'; ctx.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 4) {
+      ctx.fillStyle = y % 8 === 0 ? 'rgba(255,255,255,0.45)' : 'rgba(100,116,139,0.22)';
+      ctx.fillRect(0, y, w, 2);
+    }
+  });
+  const fibEdgeMat = new THREE.MeshStandardMaterial({ map: fibEdgeTex, roughness: 0.72, metalness: 0.04 });
+
+  const frontPair = buildBoardTex(false);
+  const backPair = buildBoardTex(true);
+  const frontMat = new THREE.MeshStandardMaterial({ map: frontPair.map, bumpMap: frontPair.bumpMap, bumpScale: 0.008, roughness: 0.24, metalness: 0.16 });
+  const backMat = new THREE.MeshStandardMaterial({ map: backPair.map, bumpMap: backPair.bumpMap, bumpScale: 0.008, roughness: 0.28, metalness: 0.14 });
+
+  const boardGrp = new THREE.Group();
+  const pcb = new THREE.Mesh(
+    new THREE.BoxGeometry(2.86, 1.38, 0.14),
+    [fibEdgeMat, fibEdgeMat, fibEdgeMat, fibEdgeMat, frontMat, backMat]
+  );
+  pcb.castShadow = true; pcb.receiveShadow = true;
+  boardGrp.add(pcb);
+
+  // --- 2. Signature Center Gold M3 Mounting Ring + 8 Stitched Thermal Via Holes! ---
+  const viaRingX = 0.08, viaRingY = 0.0;
+  const goldPad = new THREE.Mesh(new THREE.RingGeometry(0.145, 0.345, 36), enigGoldMat);
+  goldPad.material.side = THREE.DoubleSide;
+  goldPad.position.set(viaRingX, viaRingY, 0.074);
+  const goldPadBack = goldPad.clone();
+  goldPadBack.position.z = -0.074;
+  boardGrp.add(goldPad, goldPadBack);
+
+  // Center brushed-brass lined bore
+  const boreWall = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.145, 0.145, 0.15, 28, 1, true),
+    new THREE.MeshStandardMaterial({ color: 0xb88b2e, metalness: 0.85, roughness: 0.35, side: THREE.BackSide })
+  );
+  boreWall.rotation.x = Math.PI / 2; boreWall.position.set(viaRingX, viaRingY, 0);
+  const boreVoid = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.155, 24), new THREE.MeshBasicMaterial({ color: 0x05080f }));
+  boreVoid.rotation.x = Math.PI / 2; boreVoid.position.set(viaRingX, viaRingY, 0);
+  boardGrp.add(boreWall, boreVoid);
+
+  // 8 dark stitched thermal vias evenly spaced around the gold annular pad!
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const vx = viaRingX + Math.cos(a) * 0.245;
+    const vy = viaRingY + Math.sin(a) * 0.245;
+    const via = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.158, 14), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
+    via.rotation.x = Math.PI / 2; via.position.set(vx, vy, 0);
+    boardGrp.add(via);
+  }
+
+  // --- 3. Sculpted Beveled Royal-Blue KF301-2P Screw Terminal Block (exact sloped front face!) ---
+  const blueTermMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.36, metalness: 0.04 });
+  const deepWellMat = new THREE.MeshBasicMaterial({ color: 0x0b1e3d });
+  const termGrp = new THREE.Group();
+
+  // Extrude authentic sloped-front profile in (X_depth, Z_height) then rotate into position!
+  const prof = new THREE.Shape();
+  prof.moveTo(-0.42, 0.0);
+  prof.lineTo(0.42, 0.0);
+  prof.lineTo(0.42, 0.64);
+  prof.lineTo(0.18, 0.96);   // signature sloped bevel face toward PCB center!
+  prof.lineTo(-0.42, 0.96);  // flat screw-well top
+  prof.closePath();
+
+  const tGeo = new THREE.ExtrudeGeometry(prof, {
+    depth: 1.12, bevelEnabled: true, bevelThickness: 0.028, bevelSize: 0.022, bevelSegments: 3,
+  });
+  // Center along extrusion depth (-0.56 .. +0.56), rotate so profile lies in X-Z facing up along +Z_board!
+  tGeo.translate(0, 0, -0.56);
+  tGeo.rotateX(Math.PI / 2);
+  const tBody = new THREE.Mesh(tGeo, blueTermMat);
+  tBody.castShadow = true; tBody.receiveShadow = true;
+  termGrp.add(tBody);
+
+  // Center raised divider slot between the 2 screw wells
+  const midRib = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.06, 0.08), new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.45 }));
+  midRib.position.set(-0.14, 0, 0.96);
+  termGrp.add(midRib);
+
+  // Dovetail side interlock groove visible on front-facing side (-Y_board)
+  const slotSide = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.04, 0.56), new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.55 }));
+  slotSide.position.set(-0.12, -0.57, 0.28);
+  termGrp.add(slotSide);
+
+  // Twin recessed circular top screw wells, gleaming chrome Phillips screws, sloped test vents & left wire mouths!
+  [-0.27, 0.27].forEach((sy) => {
+    // Top screw cavity + chrome Phillips head
+    const well = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.165, 0.20, 24), deepWellMat);
+    well.rotation.x = Math.PI / 2; well.position.set(-0.10, sy, 0.89);
+    const sHead = new THREE.Mesh(new THREE.SphereGeometry(0.145, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), chromeMat);
+    sHead.rotation.x = Math.PI / 2; sHead.scale.set(1, 0.48, 1); sHead.position.set(-0.10, sy, 0.85);
+    const c1 = new THREE.Mesh(new THREE.BoxGeometry(0.155, 0.032, 0.025), new THREE.MeshBasicMaterial({ color: 0x334155 }));
+    c1.position.set(-0.10, sy, 0.92);
+    const c2 = c1.clone(); c2.rotation.z = Math.PI / 2;
+
+    // Sloped-face angled oval test probe vent!
+    const vent = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.10, 14), deepWellMat);
+    vent.rotation.y = Math.PI / 2; vent.rotation.z = -0.62;
+    vent.position.set(0.32, sy, 0.72);
+
+    // Square wire-entry mouth on outer left face (-X) with shiny silver rising-cage plate inside!
+    const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.30, 0.30), deepWellMat);
+    mouth.position.set(-0.42, sy, 0.30);
+    const cage = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.22, 0.16), chromeMat);
+    cage.position.set(-0.39, sy, 0.34);
+
+    termGrp.add(well, sHead, c1, c2, vent, mouth, cage);
+  });
+
+  // Position cleanly over the left white silkscreen rectangle
+  termGrp.position.set(-0.88, 0.0, 0.07);
+  boardGrp.add(termGrp);
+
+  // --- 4. Exact Laser-Etched 1206 SMD Voltage-Divider Resistors ("3002" = 30kΩ, "7501" = 7.5kΩ)! ---
+  const makeMarked1206 = (code) => {
+    const rg = new THREE.Group();
+    const topTex = makeCanvasTex(192, 96, (ctx, w, h) => {
+      ctx.fillStyle = '#18181b'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '800 50px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(code, w / 2, h / 2);
+    });
+    const dark = darkEpoxyMat();
+    const body = new THREE.Mesh(
+      new THREE.BoxGeometry(0.16, 0.28, 0.068),
+      [dark, dark, dark, dark, new THREE.MeshStandardMaterial({ map: topTex, roughness: 0.42 }), dark]
+    );
+    body.castShadow = true;
+    rg.add(body);
+    // Gleaming curved chrome solder end caps
+    [-0.145, 0.145].forEach((ry) => {
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.166, 0.068, 0.074), chromeMat);
+      cap.position.y = ry;
+      rg.add(cap);
+    });
+    return rg;
+  };
+
+  const r3002 = makeMarked1206('3002');
+  r3002.position.set(0.66, 0.22, 0.104);
+  const r7501 = makeMarked1206('7501');
+  r7501.position.set(0.66, -0.22, 0.104);
+  boardGrp.add(r3002, r7501);
+
+  // Subtle dynamic voltage indicator glow dot between the 2 divider resistors
+  const glowMat = new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.0 });
+  const glow = new THREE.Mesh(new THREE.RingGeometry(0.36, 0.44, 36), glowMat);
+  glow.position.set(viaRingX, viaRingY, 0.08);
+  boardGrp.add(glow);
+
+  // --- 5. Right-Edge Vertical Black 3-Pin Male Header (S, +, -) ---
+  const blkHdrMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.42, metalness: 0.08 });
+  const headerSpecs = [
+    { y: 0.26, pin: SENSORS.voltage.pins[0] },  // S (Signal)
+    { y: 0.00, pin: SENSORS.voltage.pins[1] },  // + (VCC/NC)
+    { y: -0.26, pin: SENSORS.voltage.pins[2] }, // - (GND)
+  ];
+  headerSpecs.forEach(({ y, pin }) => {
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.22, 0.24), blkHdrMat);
+    base.position.set(1.16, y, 0.19); base.castShadow = true;
+    // Tall chrome square pin + chamfered tip
+    const pinShaft = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.056, 0.72), chromeMat);
+    pinShaft.position.set(1.16, y, 0.48); pinShaft.castShadow = true;
+    const fillet = new THREE.Mesh(new THREE.ConeGeometry(0.072, 0.09, 12), chromeMat);
+    fillet.rotation.x = -Math.PI / 2; fillet.position.set(1.16, y, -0.105);
+    boardGrp.add(base, pinShaft, fillet);
+    if (pin) hotspots.push(addPinHotspot(boardGrp, [1.16, y, 0.94], pin, pin.col));
+  });
+
+  // Position flat-angled in classic 3/4 product-shot view matching the user's photo!
+  boardGrp.rotation.x = -0.92;
+  boardGrp.rotation.z = -0.34;
+  boardGrp.position.set(0.0, -0.05, 0.0);
+  g.add(boardGrp);
+  scene.add(g);
+
+  let vin = 12.0;
+  return {
+    setVoltage(v) {
+      vin = v;
+      glowMat.color.setHex(v > 16.5 ? 0xef4444 : (v > 9.0 ? 0xf59e0b : 0x22c55e));
+    },
+    tick(t, _dt, reduced) {
+      const intensity = Math.min(1, vin / 25);
+      glowMat.opacity = intensity > 0.02 ? (0.28 + intensity * 0.45 + Math.sin(t * 5) * 0.12) : 0;
+      glow.scale.setScalar(1.0 + intensity * 0.08 + Math.sin(t * 4) * 0.03);
+      if (!reduced) g.rotation.y = Math.sin(t * 0.28) * 0.22;
+    },
+  };
+}
+
+/** 30. ACS712T ELC-30A Hall-Effect Current Sensor — hyper-real PBR PCB, emerald KF301-2P terminal, laser-etched U1 & C2/C1/R1/D1 */
+export function buildCurrent(scene, hotspots) {
+  const g = new THREE.Group();
+  const chromeMat = makeBrushedMat('#edf2f7', 0.14, 0.97);
+
+  // --- 1. Narrow Glossy Cobalt-Blue FR4 PCB with White-Grey Fiberglass Edges ---
+  const buildTex = (isBack) => {
+    const map = makeCanvasTex(768, 320, (ctx, w, h) => {
+      ctx.fillStyle = isBack ? '#0a4375' : '#0f5694';
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle PCB fiberglass weave & heavy copper current bus trace beneath solder mask
+      ctx.strokeStyle = 'rgba(125,211,252,0.12)';
+      ctx.lineWidth = 2;
+      for (let x = 0; x < w; x += 20) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = 0; y < h; y += 20) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      if (!isBack) {
+        // Right emerald terminal white silkscreen outline
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(536, 18, 212, h - 36);
+
+        // Component silkscreen labels matching photo: U1, C2, C1, R1, D1
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '800 32px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('U1', 428, 274);
+
+        // Silkscreen outlines + labels for C2, C1, R1, D1 column!
+        [
+          { lbl: 'C2', y: 66 },
+          { lbl: 'C1', y: 128 },
+          { lbl: 'R1', y: 192 },
+          { lbl: 'D1', y: 256 },
+        ].forEach(({ lbl, y }) => {
+          ctx.strokeStyle = 'rgba(248,250,252,0.85)';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(204, y - 22, 86, 44);
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = '800 28px "JetBrains Mono", monospace';
+          ctx.textAlign = 'right';
+          ctx.fillText(lbl, 192, y);
+        });
+
+        // Left vertical 3-pin header labels: GND (top), OUT (mid), VCC (bot)
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#fef9c3';
+        ctx.font = '800 26px "JetBrains Mono", monospace';
+        ctx.fillText('GND', 92, 92);
+        ctx.fillText('OUT', 92, 160);
+        ctx.fillText('VCC', 92, 228);
+
+        ctx.fillStyle = 'rgba(248,250,252,0.75)';
+        ctx.font = '700 20px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('ACS712 · 30A', 420, 42);
+      } else {
+        // Authentic wide heavy-current IP+/IP- copper bus pours under terminal -> U1
+        ctx.fillStyle = 'rgba(56,189,248,0.20)';
+        ctx.fillRect(420, 48, 290, 96);
+        ctx.fillRect(420, 176, 290, 96);
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '800 30px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('ACS712T ELC-30A', w * 0.42, h * 0.40);
+        ctx.fillStyle = '#fef9c3';
+        ctx.font = '700 24px "JetBrains Mono", monospace';
+        ctx.fillText('66 mV/A · 2.50V ZERO · ±30A', w * 0.42, h * 0.62);
+      }
+    });
+    const bumpMap = makeCanvasTex(768, 320, (ctx, w, h) => {
+      ctx.fillStyle = '#505050'; ctx.fillRect(0, 0, w, h);
+      if (isBack) {
+        ctx.fillStyle = '#c8c8c8';
+        ctx.fillRect(420, 48, 290, 96);
+        ctx.fillRect(420, 176, 290, 96);
+      }
+    }, { linear: true });
+    return { map, bumpMap };
+  };
+
+  const fibEdgeTex = makeCanvasTex(256, 64, (ctx, w, h) => {
+    ctx.fillStyle = '#d1d5db'; ctx.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 4) {
+      ctx.fillStyle = y % 8 === 0 ? 'rgba(255,255,255,0.45)' : 'rgba(100,116,139,0.22)';
+      ctx.fillRect(0, y, w, 2);
+    }
+  });
+  const fibEdgeMat = new THREE.MeshStandardMaterial({ map: fibEdgeTex, roughness: 0.72, metalness: 0.04 });
+
+  const frontPair = buildTex(false);
+  const backPair = buildTex(true);
+  const frontMat = new THREE.MeshStandardMaterial({ map: frontPair.map, bumpMap: frontPair.bumpMap, bumpScale: 0.008, roughness: 0.24, metalness: 0.16 });
+  const backMat = new THREE.MeshStandardMaterial({ map: backPair.map, bumpMap: backPair.bumpMap, bumpScale: 0.008, roughness: 0.28, metalness: 0.14 });
+
+  const boardGrp = new THREE.Group();
+  const pcb = new THREE.Mesh(
+    new THREE.BoxGeometry(3.16, 1.32, 0.14),
+    [fibEdgeMat, fibEdgeMat, fibEdgeMat, fibEdgeMat, frontMat, backMat]
+  );
+  pcb.castShadow = true; pcb.receiveShadow = true;
+  boardGrp.add(pcb);
+
+  // --- 2. Sculpted Beveled Emerald-Green 2-Pin High-Current KF301-2P Terminal (Right Side, +X) ---
+  const greenTermMat = new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.36, metalness: 0.05 });
+  const deepWellMat = new THREE.MeshBasicMaterial({ color: 0x064e3b });
+  const termGrp = new THREE.Group();
+
+  // Sloped-front profile mirrored so sloped face aims LEFT toward U1!
+  const prof = new THREE.Shape();
+  prof.moveTo(0.42, 0.0);
+  prof.lineTo(-0.42, 0.0);
+  prof.lineTo(-0.42, 0.64);
+  prof.lineTo(-0.18, 0.96);  // sloped bevel face facing U1!
+  prof.lineTo(0.42, 0.96);
+  prof.closePath();
+  const tGeo = new THREE.ExtrudeGeometry(prof, {
+    depth: 1.08, bevelEnabled: true, bevelThickness: 0.026, bevelSize: 0.022, bevelSegments: 3,
+  });
+  tGeo.translate(0, 0, -0.54);
+  tGeo.rotateX(Math.PI / 2);
+  const tBody = new THREE.Mesh(tGeo, greenTermMat);
+  tBody.castShadow = true; tBody.receiveShadow = true;
+  termGrp.add(tBody);
+
+  // Center raised divider slot & side interlock rib
+  const midRib = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.06, 0.08), new THREE.MeshStandardMaterial({ color: 0x059669, roughness: 0.45 }));
+  midRib.position.set(0.14, 0, 0.96);
+  const slotSide = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.04, 0.56), new THREE.MeshStandardMaterial({ color: 0x047857, roughness: 0.55 }));
+  slotSide.position.set(0.10, -0.55, 0.28);
+  termGrp.add(midRib, slotSide);
+
+  // Twin recessed circular top screw wells, gleaming chrome Phillips screws, sloped vents & right wire mouths!
+  [-0.26, 0.26].forEach((sy) => {
+    const well = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.16, 0.20, 24), deepWellMat);
+    well.rotation.x = Math.PI / 2; well.position.set(0.10, sy, 0.89);
+    const sHead = new THREE.Mesh(new THREE.SphereGeometry(0.14, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), chromeMat);
+    sHead.rotation.x = Math.PI / 2; sHead.scale.set(1, 0.48, 1); sHead.position.set(0.10, sy, 0.85);
+    const c1 = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.032, 0.025), new THREE.MeshBasicMaterial({ color: 0x1f2937 }));
+    c1.position.set(0.10, sy, 0.92);
+    const c2 = c1.clone(); c2.rotation.z = Math.PI / 2;
+
+    const vent = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.10, 14), deepWellMat);
+    vent.rotation.y = Math.PI / 2; vent.rotation.z = 0.62;
+    vent.position.set(-0.32, sy, 0.72);
+
+    // Outer right wire-entry bay (+X) with internal chrome rising-cage plate
+    const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.30, 0.30), deepWellMat);
+    mouth.position.set(0.42, sy, 0.30);
+    const cage = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.22, 0.16), chromeMat);
+    cage.position.set(0.39, sy, 0.34);
+
+    termGrp.add(well, sHead, c1, c2, vent, mouth, cage);
+  });
+
+  termGrp.position.set(1.06, 0.0, 0.07);
+  boardGrp.add(termGrp);
+
+  // --- 3. Laser-Etched SOIC-8 "ACS712T / ELC-30A / 10487" Hall-Effect IC (U1) ---
+  const icTex = makeCanvasTex(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#181a1f'; ctx.fillRect(0, 0, w, h);
+    // Subtle pin-1 laser dimple dot
+    ctx.fillStyle = '#475569';
+    ctx.beginPath(); ctx.arc(38, 38, 12, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e5e7eb';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '700 38px "JetBrains Mono", monospace';
+    ctx.fillText('ACS712T', w / 2, h * 0.34);
+    ctx.fillText('ELC-30A', w / 2, h * 0.56);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '600 30px "JetBrains Mono", monospace';
+    ctx.fillText('10487', w / 2, h * 0.78);
+  });
+  const icDark = darkEpoxyMat();
+  const icGrp = new THREE.Group();
+  const icBody = new THREE.Mesh(
+    new THREE.BoxGeometry(0.48, 0.56, 0.14),
+    [icDark, icDark, icDark, icDark, new THREE.MeshStandardMaterial({ map: icTex, roughness: 0.38, metalness: 0.14 }), icDark]
+  );
+  icBody.castShadow = true;
+  icGrp.add(icBody);
+  // 8 chrome gull-wing legs (4 heavy-current IP pins right, 4 signal pins left!)
+  for (let i = 0; i < 4; i++) {
+    const py = -0.18 + i * 0.12;
+    [-1, 1].forEach((side) => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.055, 0.036), chromeMat);
+      leg.position.set(side * 0.28, py, -0.052);
+      icGrp.add(leg);
+    });
+  }
+  icGrp.position.set(0.20, 0.0, 0.145);
+  boardGrp.add(icGrp);
+
+  // Subtle glowing Hall-effect magnetic field ring pulsing around U1 proportional to |Current|!
+  const fluxMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.0, side: THREE.DoubleSide });
+  const fluxRing = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.40, 32), fluxMat);
+  fluxRing.position.set(0.20, 0.0, 0.09);
+  boardGrp.add(fluxRing);
+
+  // --- 4. Exact 4-Column SMD Row: C2 (cap), C1 (cap), R1 ("102"), D1 (glowing red PWR LED) ---
+  const c2 = makeSmdPart('cap', 1.45); c2.position.set(-0.56, 0.38, 0.102); boardGrp.add(c2);
+  const c1 = makeSmdPart('cap', 1.45); c1.position.set(-0.56, 0.13, 0.102); boardGrp.add(c1);
+
+  const r102Tex = makeCanvasTex(160, 80, (ctx, w, h) => {
+    ctx.fillStyle = '#18181b'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#f8fafc'; ctx.font = '800 44px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('102', w / 2, h / 2);
+  });
+  const r1 = new THREE.Group();
+  const r1Body = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.095, 0.068), [icDark, icDark, icDark, icDark, new THREE.MeshStandardMaterial({ map: r102Tex, roughness: 0.42 }), icDark]);
+  r1.add(r1Body);
+  [-0.10, 0.10].forEach((rx) => {
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.098, 0.072), chromeMat);
+    cap.position.x = rx; r1.add(cap);
+  });
+  r1.position.set(-0.56, -0.13, 0.104); boardGrp.add(r1);
+
+  const d1 = makeSmdLed(0xef4444, true);
+  d1.group.scale.setScalar(1.3);
+  d1.group.position.set(-0.56, -0.39, 0.095);
+  boardGrp.add(d1.group);
+
+  // --- 5. Left-Edge Vertical Black 3-Pin Male Header (GND, OUT, VCC) ---
+  const blkHdrMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.42, metalness: 0.08 });
+  const pinOrder = [
+    { y: 0.27, pin: SENSORS.current.pins[0] },  // GND (top)
+    { y: 0.00, pin: SENSORS.current.pins[1] },  // OUT (mid)
+    { y: -0.27, pin: SENSORS.current.pins[2] }, // VCC (bot)
+  ];
+  pinOrder.forEach(({ y, pin }) => {
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.22, 0.24), blkHdrMat);
+    base.position.set(-1.32, y, 0.19); base.castShadow = true;
+    const pinShaft = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.056, 0.72), chromeMat);
+    pinShaft.position.set(-1.32, y, 0.48); pinShaft.castShadow = true;
+    const fillet = new THREE.Mesh(new THREE.ConeGeometry(0.072, 0.09, 12), chromeMat);
+    fillet.rotation.x = -Math.PI / 2; fillet.position.set(-1.32, y, -0.105);
+    boardGrp.add(base, pinShaft, fillet);
+    if (pin) hotspots.push(addPinHotspot(boardGrp, [-1.32, y, 0.94], pin, pin.col));
+  });
+
+  // Animated glowing current-direction electron pulses entering right terminal bays (+X)!
+  const pulses = Array.from({ length: 5 }, (_, i) => {
+    const pm = new THREE.Mesh(
+      new THREE.SphereGeometry(0.048, 12, 12),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.0 })
+    );
+    pm.userData = { phase: i / 5 };
+    boardGrp.add(pm);
+    return pm;
+  });
+
+  // Classic 3/4 product-shot view matching the user's photo!
+  boardGrp.rotation.x = -0.92;
+  boardGrp.rotation.z = 0.34;
+  boardGrp.position.set(0.0, -0.05, 0.0);
+  g.add(boardGrp);
+  scene.add(g);
+
+  let amps = 5.0;
+  return {
+    setAmps(a) {
+      amps = a;
+      const col = Math.abs(a) > 20 ? 0xef4444 : (a >= 0 ? 0xf59e0b : 0x38bdf8);
+      fluxMat.color.setHex(col);
+      pulses.forEach((p) => p.material.color.setHex(col));
+    },
+    tick(t, _dt, reduced) {
+      const mag = Math.min(1, Math.abs(amps) / 30);
+      fluxMat.opacity = mag > 0.02 ? (0.24 + mag * 0.56 + Math.sin(t * 7) * 0.14) : 0;
+      fluxRing.scale.setScalar(1.0 + mag * 0.22 + Math.sin(t * 5) * 0.04);
+
+      pulses.forEach((pm) => {
+        if (mag < 0.02) { pm.material.opacity = 0; return; }
+        const dir = amps >= 0 ? 1 : -1;
+        const speed = 0.35 + mag * 1.1;
+        const p = reduced ? pm.userData.phase : ((t * speed * dir + pm.userData.phase) % 1 + 1) % 1;
+        // Loop across IP+ bay (y=+0.26) -> U1 (x=0.20) -> IP- bay (y=-0.26)
+        pm.position.set(0.20 + Math.sin(p * Math.PI) * 1.48, Math.cos(p * Math.PI) * 0.26, 0.32);
+        pm.material.opacity = Math.sin(p * Math.PI) * 0.92;
       });
       if (!reduced) g.rotation.y = Math.sin(t * 0.28) * 0.20;
+    },
+  };
+}
+
+/** 31. WH148 B10K Rotary Potentiometer — 18-tooth knurled split shaft, M7 nut, phenolic wafer, cutaway carbon track & wiper */
+export function buildPot(scene, hotspots) {
+  const g = new THREE.Group();
+
+  // --- PBR Material Suite ---
+  const shaftMat = makeBrushedMat('#d8dfe6', 0.20, 0.95);
+  const zincMat = makeBrushedMat('#c8cfd8', 0.28, 0.92);
+  const lugMat = makeBrushedMat('#e5ebf2', 0.22, 0.94);
+
+  // Champagne-gold anodized rear dust cup (fades on Cutaway Housing!)
+  const cupTex = makeCanvasTex(256, 256, (ctx, w, h) => {
+    const gr = ctx.createLinearGradient(0, 0, w, 0);
+    gr.addColorStop(0, '#c2b06f'); gr.addColorStop(0.32, '#ebe0a9');
+    gr.addColorStop(0.65, '#c8b878'); gr.addColorStop(1, '#a99654');
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 380; i++) {
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.05)' : 'rgba(60,50,10,0.05)';
+      ctx.fillRect(0, Math.random() * h, w, 1.5);
+    }
+  });
+  const cupMat = new THREE.MeshStandardMaterial({
+    map: cupTex, metalness: 0.90, roughness: 0.26, transparent: true, opacity: 1.0,
+  });
+
+  // Warm phenolic-brown bakelite tongue texture + subtle fiber grain bump
+  const phenColor = makeCanvasTex(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#7e3d1e'; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 2400; i++) {
+      const v = Math.random() * 24 - 12;
+      ctx.fillStyle = `rgb(${126 + v},${61 + v * 0.5},${30 + v * 0.3})`;
+      ctx.fillRect(Math.random() * w, Math.random() * h, 2, 1.5);
+    }
+  });
+  const phenBump = makeCanvasTex(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 2600; i++) {
+      const v = 96 + Math.floor(Math.random() * 64);
+      ctx.fillStyle = `rgb(${v},${v},${v})`; ctx.fillRect(Math.random() * w, Math.random() * h, 2, 1.5);
+    }
+  }, { linear: true });
+  const phenMat = new THREE.MeshStandardMaterial({
+    map: phenColor, bumpMap: phenBump, bumpScale: 0.01, roughness: 0.56, metalness: 0.05,
+  });
+
+  // M7 threaded collar barrel texture + bump
+  const thrMap = makeCanvasTex(256, 128, (ctx, w, h) => {
+    ctx.fillStyle = '#cbd5e1'; ctx.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 16) {
+      const gr = ctx.createLinearGradient(0, y, 0, y + 16);
+      gr.addColorStop(0, '#475569'); gr.addColorStop(0.5, '#f1f5f9'); gr.addColorStop(1, '#334155');
+      ctx.fillStyle = gr; ctx.fillRect(0, y, w, 16);
+    }
+  });
+  const thrBump = makeCanvasTex(256, 128, (ctx, w, h) => {
+    ctx.fillStyle = '#606060'; ctx.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 16) {
+      const gr = ctx.createLinearGradient(0, y, 0, y + 16);
+      gr.addColorStop(0, '#000000'); gr.addColorStop(0.5, '#ffffff'); gr.addColorStop(1, '#000000');
+      ctx.fillStyle = gr; ctx.fillRect(0, y, w, 16);
+    }
+  }, { linear: true });
+  const thrMat = new THREE.MeshStandardMaterial({
+    map: thrMap, bumpMap: thrBump, bumpScale: 0.032, metalness: 0.93, roughness: 0.24,
+  });
+
+  // --- 1. Champagne-Gold Anodized Rear Dust Cup (LatheGeometry with smooth rounded bottom bevel!) ---
+  const cupPts = [
+    new THREE.Vector2(0.0, -0.66),
+    new THREE.Vector2(0.84, -0.66),
+    new THREE.Vector2(0.95, -0.61),
+    new THREE.Vector2(0.98, -0.50),
+    new THREE.Vector2(0.98, -0.04),
+    new THREE.Vector2(0.94, -0.02),
+  ];
+  const cupGeo = new THREE.LatheGeometry(cupPts, 48);
+  const cup = new THREE.Mesh(cupGeo, cupMat);
+  cup.castShadow = true; cup.receiveShadow = true;
+  g.add(cup);
+
+  // --- 2. Cutaway Interior: Carbon Resistive Horseshoe Track (270°), Collector Ring & Spinning Brass Wiper! ---
+  const trackGrp = new THREE.Group();
+  const trackSub = new THREE.Mesh(new THREE.CylinderGeometry(0.90, 0.90, 0.06, 40), phenMat);
+  trackSub.position.y = -0.32; trackGrp.add(trackSub);
+
+  // Iconic dark charcoal C-shaped carbon resistance track (270° sweep leaving front gap!)
+  const carbonTrack = new THREE.Mesh(
+    new THREE.RingGeometry(0.56, 0.80, 48, 1, -Math.PI * 0.25, Math.PI * 1.5),
+    new THREE.MeshStandardMaterial({ color: 0x1e2024, roughness: 0.68, metalness: 0.15, side: THREE.DoubleSide })
+  );
+  carbonTrack.rotation.x = -Math.PI / 2;
+  carbonTrack.rotation.z = -Math.PI * 0.5;
+  carbonTrack.position.y = -0.282;
+  trackGrp.add(carbonTrack);
+
+  // Inner brass collector ring (connected to pin 2 OUT wiper!)
+  const collector = new THREE.Mesh(
+    new THREE.RingGeometry(0.24, 0.34, 36),
+    new THREE.MeshStandardMaterial({ color: 0xe2b857, metalness: 0.92, roughness: 0.22, side: THREE.DoubleSide })
+  );
+  collector.rotation.x = -Math.PI / 2;
+  collector.position.y = -0.282;
+  trackGrp.add(collector);
+  g.add(trackGrp);
+
+  // Rotating Shaft Assembly (internal forked wiper + upper T18 knurled split-shaft!)
+  const rotorGrp = new THREE.Group();
+
+  // Internal forked brass wiper arm sweeping along the carbon track!
+  const wiperArm = new THREE.Mesh(
+    new THREE.BoxGeometry(0.14, 0.032, 0.72),
+    new THREE.MeshStandardMaterial({ color: 0xe2b857, metalness: 0.94, roughness: 0.18 })
+  );
+  wiperArm.position.set(0, -0.25, -0.34);
+  const wiperShoe = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.06, 14), zincMat);
+  wiperShoe.position.set(0, -0.27, -0.68);
+  rotorGrp.add(wiperArm, wiperShoe);
+
+  // Inner vertical steel spindle shaft connecting rotor to top knob
+  const spindle = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.85, 24), shaftMat);
+  spindle.position.y = 0.05;
+  rotorGrp.add(spindle);
+
+  // Real 18-tooth T18 knurled split-shaft (two mirrored fluted semi-cylinders with central slot!)
+  const makeSplitHalf = (side) => {
+    const s = new THREE.Shape();
+    const rOut = 0.305, rIn = 0.252, gap = 0.048;
+    const startA = side > 0 ? 0.16 : Math.PI + 0.16;
+    const endA = side > 0 ? Math.PI - 0.16 : Math.PI * 2 - 0.16;
+    const teeth = 9;
+    for (let i = 0; i <= teeth * 2; i++) {
+      const f = i / (teeth * 2);
+      const a = startA + f * (endA - startA);
+      const r = i % 2 === 0 ? rOut : rIn;
+      const x = Math.cos(a) * r;
+      const y = Math.sin(a) * r;
+      if (i === 0) s.moveTo(x, y); else s.lineTo(x, y);
+    }
+    // Straight inner split face
+    s.lineTo(Math.cos(endA) * gap * 0.5, side * gap);
+    s.closePath();
+    const geo = new THREE.ExtrudeGeometry(s, {
+      depth: 0.96, bevelEnabled: true, bevelThickness: 0.055, bevelSize: 0.024, bevelSegments: 3,
+    });
+    geo.rotateX(-Math.PI / 2);
+    return new THREE.Mesh(geo, shaftMat);
+  };
+  const halfL = makeSplitHalf(1); halfL.position.y = 0.62;
+  const halfR = makeSplitHalf(-1); halfR.position.y = 0.62;
+  halfL.castShadow = true; halfR.castShadow = true;
+  rotorGrp.add(halfL, halfR);
+
+  // Crisp subtle engraved/painted position marker line across top crown so rotation reads unmistakably!
+  const marker = new THREE.Mesh(
+    new THREE.BoxGeometry(0.055, 0.03, 0.22),
+    new THREE.MeshBasicMaterial({ color: 0xf59e0b })
+  );
+  marker.position.set(0, 1.635, -0.15);
+  rotorGrp.add(marker);
+  g.add(rotorGrp);
+
+  // --- 3. Upper Zinc Flange Plate, 4 Folded Crimp Ears, Anti-Rotation Tab, M7 Bushing & Hex Nut ---
+  const flangeMat = zincMat.clone();
+  flangeMat.transparent = true; flangeMat.opacity = 1.0;
+
+  const flange = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.99, 0.14, 44), flangeMat);
+  flange.position.y = 0.02; flange.castShadow = true;
+  g.add(flange);
+
+  // 4 signature folded metal crimp tabs clamping around the perimeter
+  [0.5, 2.64, -0.65, -2.5].forEach((a) => {
+    const tab = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.22, 0.10), flangeMat);
+    tab.position.set(Math.cos(a) * 0.96, -0.05, Math.sin(a) * 0.96);
+    tab.rotation.y = -a + Math.PI / 2;
+    g.add(tab);
+  });
+
+  // Anti-rotation stamped locator lug rising straight up on left side (-X)
+  const lugTab = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.34, 0.18), zincMat);
+  lugTab.position.set(-0.78, 0.20, 0.02);
+  lugTab.castShadow = true;
+  g.add(lugTab);
+
+  // Threaded M7 collar bushing
+  const bushing = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.56, 36), thrMat);
+  bushing.position.y = 0.34;
+  bushing.castShadow = true;
+  g.add(bushing);
+
+  // Flat round mounting washer
+  const washer = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 0.045, 36), zincMat);
+  washer.position.y = 0.13;
+  g.add(washer);
+
+  // Real beveled hexagonal mounting nut (with true inner circular bore!)
+  const hexShape = new THREE.Shape();
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const x = Math.cos(a) * 0.64;
+    const y = Math.sin(a) * 0.64;
+    if (i === 0) hexShape.moveTo(x, y); else hexShape.lineTo(x, y);
+  }
+  hexShape.closePath();
+  const hexHole = new THREE.Path();
+  hexHole.absarc(0, 0, 0.425, 0, Math.PI * 2, true);
+  hexShape.holes.push(hexHole);
+  const nutGeo = new THREE.ExtrudeGeometry(hexShape, {
+    depth: 0.22, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.02, bevelSegments: 2,
+  });
+  nutGeo.rotateX(-Math.PI / 2);
+  const nut = new THREE.Mesh(nutGeo, zincMat);
+  nut.position.y = 0.16; nut.castShadow = true;
+  g.add(nut);
+
+  // --- 4. Front Phenolic-Brown Terminal Tongue + 3 Stamped Rivets + 3 Protruding Solder Lugs (GND, OUT, VCC) ---
+  const tShape = new THREE.Shape();
+  tShape.moveTo(-0.88, -0.78);
+  tShape.lineTo(0.88, -0.78);
+  tShape.lineTo(0.88, 0.10);
+  tShape.lineTo(-0.88, 0.10);
+  tShape.closePath();
+  const tGeo = new THREE.ExtrudeGeometry(tShape, {
+    depth: 0.13, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.018, bevelSegments: 2,
+  });
+  tGeo.rotateX(-Math.PI / 2);
+  const wafer = new THREE.Mesh(tGeo, phenMat);
+  wafer.position.set(0, -0.14, 0.72);
+  wafer.castShadow = true; wafer.receiveShadow = true;
+  g.add(wafer);
+
+  const pinSpecs = [
+    { x: -0.56, pin: SENSORS.pot.pins[0] }, // 1 GND
+    { x: 0.00,  pin: SENSORS.pot.pins[1] }, // 2 OUT
+    { x: 0.56,  pin: SENSORS.pot.pins[2] }, // 3 VCC
+  ];
+  pinSpecs.forEach(({ x, pin }) => {
+    // Round stamped chrome eyelet rivet on top of phenolic tongue
+    const rivet = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.036, 10, 22), lugMat);
+    rivet.rotation.x = Math.PI / 2; rivet.position.set(x, 0.008, 1.18);
+    const rivetHole = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, 0.18, 18), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
+    rivetHole.position.set(x, -0.06, 1.18);
+
+    // Sculpted protruding tinned solder-lug pin extending forward (+Z)!
+    const lugShoulder = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.042, 0.34), lugMat);
+    lugShoulder.position.set(x, -0.075, 1.56);
+    const lugBlade = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.038, 0.52), lugMat);
+    lugBlade.position.set(x, -0.095, 1.94);
+    lugBlade.rotation.x = 0.08;
+    lugBlade.castShadow = true;
+    g.add(rivet, rivetHole, lugShoulder, lugBlade);
+
+    if (pin) hotspots.push(addPinHotspot(g, [x, -0.06, 2.34], pin, pin.col));
+  });
+
+  // Gentle 3/4 display angle matching user's photo!
+  g.rotation.x = 0.36;
+  g.rotation.y = -0.45;
+  g.position.set(0.0, -0.22, -0.18);
+  scene.add(g);
+
+  let targetRad = 0.0;
+  let curRad = 0.0;
+  let cutaway = false;
+  return {
+    setPct(pct) {
+      // Full 270° travel (-135° at GND -> +135° at VCC)
+      targetRad = THREE.MathUtils.degToRad(-135 + (pct / 100) * 270);
+    },
+    setCutaway(on) { cutaway = on; },
+    tick(t, _dt, reduced) {
+      curRad = THREE.MathUtils.lerp(curRad, targetRad, reduced ? 1 : 0.16);
+      rotorGrp.rotation.y = -curRad;
+      cupMat.opacity = THREE.MathUtils.lerp(cupMat.opacity, cutaway ? 0.14 : 1.0, 0.12);
+      cupMat.depthWrite = !cutaway;
+      flangeMat.opacity = THREE.MathUtils.lerp(flangeMat.opacity, cutaway ? 0.22 : 1.0, 0.12);
+      flangeMat.depthWrite = !cutaway;
+      if (!reduced) g.rotation.y = -0.45 + Math.sin(t * 0.26) * 0.24;
+    },
+  };
+}
+
+/** 32. KY-023 / HW-504 Dual-Axis Thumb Joystick — stippled rubber cap, steel gimbal, twin B103 pots & rear SW button */
+export function buildJoystick(scene, hotspots) {
+  const g = new THREE.Group();
+  const chromeMat = makeBrushedMat('#edf2f7', 0.16, 0.96);
+  const steelMat = makeBrushedMat('#c8d0da', 0.28, 0.90);
+
+  // --- PBR Micro-Pebbled Elastomer Rubber Texture for Thumbstick Cap ---
+  const rubColor = makeCanvasTex(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#1f2126'; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 6200; i++) {
+      const v = 22 + Math.floor(Math.random() * 24);
+      ctx.fillStyle = `rgb(${v},${v + 1},${v + 3})`;
+      ctx.fillRect(Math.random() * w, Math.random() * h, 1.8, 1.8);
+    }
+  }, { repeatX: 3, repeatY: 3 });
+  const rubBump = makeCanvasTex(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 7200; i++) {
+      const v = 50 + Math.floor(Math.random() * 155);
+      ctx.fillStyle = `rgb(${v},${v},${v})`;
+      ctx.fillRect(Math.random() * w, Math.random() * h, 1.9, 1.9);
+    }
+  }, { repeatX: 3, repeatY: 3, linear: true });
+
+  const rubMat = new THREE.MeshStandardMaterial({
+    map: rubColor, bumpMap: rubBump, bumpScale: 0.016,
+    roughness: 0.72, metalness: 0.05, transparent: true, opacity: 1.0,
+  });
+
+  // White-grey fiberglass edge strip matching HW-504 photo!
+  const fibEdgeTex = makeCanvasTex(256, 64, (ctx, w, h) => {
+    ctx.fillStyle = '#cbd5e1'; ctx.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 4) {
+      ctx.fillStyle = y % 8 === 0 ? 'rgba(255,255,255,0.45)' : 'rgba(71,85,105,0.22)';
+      ctx.fillRect(0, y, w, 2);
+    }
+  });
+  const fibEdgeMat = new THREE.MeshStandardMaterial({ map: fibEdgeTex, roughness: 0.72, metalness: 0.04 });
+
+  // --- 1. Matte-Black HW-504 / KY-023 PCB (2.76 x 2.20 x 0.12) ---
+  const frontPair = makePcbPair('#181a1f', '', '', {
+    w: 640, h: 512,
+    edgeBorder: false,
+    traceHex: 'rgba(148,163,184,0.12)',
+    extraDraw: (ctx, w, h) => {
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '800 32px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText('MH', 92, h - 54);
+      ctx.fillText('R1', 56, 76);
+
+      // Right-edge vertical pin labels matching exact order: GND, +5V, VRx, VRy, SW
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#fef9c3';
+      ctx.font = '800 24px "JetBrains Mono", monospace';
+      ['GND', '+5V', 'VRx', 'VRy', 'SW'].forEach((lbl, i) => {
+        ctx.fillText(lbl, w - 76, 128 + i * 64);
+      });
+
+      ctx.fillStyle = 'rgba(248,250,252,0.55)';
+      ctx.font = '700 22px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('HW-504', w * 0.44, h - 28);
+    },
+  });
+  const backPair = makePcbPair('#14161a', 'KY-023', 'DUAL-AXIS JOYSTICK', {
+    w: 640, h: 512,
+    edgeBorder: false,
+    traceHex: 'rgba(148,163,184,0.10)',
+  });
+
+  const boardGrp = new THREE.Group();
+  const pcb = new THREE.Mesh(
+    new THREE.BoxGeometry(2.76, 2.20, 0.12),
+    [fibEdgeMat, fibEdgeMat, fibEdgeMat, fibEdgeMat,
+      new THREE.MeshStandardMaterial({ map: frontPair.map, bumpMap: frontPair.bumpMap, bumpScale: 0.008, roughness: 0.34, metalness: 0.12 }),
+      new THREE.MeshStandardMaterial({ map: backPair.map, bumpMap: backPair.bumpMap, bumpScale: 0.008, roughness: 0.38, metalness: 0.10 })]
+  );
+  pcb.castShadow = true; pcb.receiveShadow = true;
+  boardGrp.add(pcb);
+
+  // 4 corner silver-ringed M3 mounting holes
+  [[-1.12, 0.86], [1.12, 0.86], [-1.12, -0.86], [1.12, -0.86]].forEach(([mx, my]) =>
+    addMountingHole(boardGrp, mx, my, 0.064, 0.14, 0.082)
+  );
+
+  // Lie PCB flat in X-Z world plane: local (x, y, z) -> world (x, z, -y)
+  boardGrp.rotation.x = -Math.PI / 2;
+  g.add(boardGrp);
+
+  // --- 2. Right-Edge Black 5-Pin Right-Angle Male Header (GND, +5V, VRx, VRy, SW) ---
+  const hdrBlk = new THREE.Mesh(
+    new THREE.BoxGeometry(0.19, 0.22, 1.38),
+    new THREE.MeshStandardMaterial({ color: 0x16181d, roughness: 0.44 })
+  );
+  hdrBlk.position.set(1.30, 0.16, 0.0);
+  g.add(hdrBlk);
+
+  const pinNames = ['GND', '+5V', 'VRx', 'VRy', 'SW'];
+  pinNames.forEach((pName, i) => {
+    const pz = -0.52 + i * 0.26;
+    const hPin = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.048, 0.048), chromeMat);
+    hPin.position.set(1.56, 0.19, pz); hPin.castShadow = true;
+    const vPin = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.28, 0.048), chromeMat);
+    vPin.position.set(1.20, 0.06, pz);
+    const fillet = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.075, 10), chromeMat);
+    fillet.rotation.x = Math.PI; fillet.position.set(1.20, -0.09, pz);
+    g.add(hPin, vPin, fillet);
+    const pObj = SENSORS.joystick.pins[i];
+    if (pObj) hotspots.push(addPinHotspot(g, [1.94, 0.19, pz], pObj, pObj.col));
+  });
+
+  // --- 3. Brushed-Steel ALPS Gimbal Cage (centered slightly left at x = -0.18!) ---
+  const joyX = -0.18;
+  const cageGrp = new THREE.Group();
+  cageGrp.position.set(joyX, 0.06, 0.0);
+
+  // Corner structural steel frame posts + rear arched steel wall framing the push button!
+  const postPositions = [[-0.56, -0.56], [0.56, -0.56], [-0.56, 0.56], [0.56, 0.56]];
+  postPositions.forEach(([px, pz]) => {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.88, 0.11), steelMat);
+    post.position.set(px, 0.44, pz); post.castShadow = true;
+    cageGrp.add(post);
+  });
+  // Solid brushed steel rear arch plate framing the center push button cutout!
+  const rearArch = new THREE.Shape();
+  rearArch.moveTo(-0.56, 0); rearArch.lineTo(0.56, 0); rearArch.lineTo(0.56, 0.82);
+  rearArch.lineTo(-0.56, 0.82); rearArch.closePath();
+  const rearCut = new THREE.Path();
+  rearCut.absarc(0, 0.34, 0.24, 0, Math.PI * 2, true);
+  rearArch.holes.push(rearCut);
+  const rearGeo = new THREE.ExtrudeGeometry(rearArch, { depth: 0.06, bevelEnabled: false });
+  rearGeo.translate(0, 0, -0.56);
+  const rearWall = new THREE.Mesh(rearGeo, steelMat);
+  cageGrp.add(rearWall);
+  // Right steel frame wall facing header (with round pivot trunnion hole)
+  const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.82, 1.12), steelMat);
+  rightWall.position.set(0.56, 0.41, 0.0);
+  cageGrp.add(rightWall);
+  // Base mounting deck floor inside gimbal housing
+  const cageFloor = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.06, 1.12), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55 }));
+  cageFloor.position.set(0, 0.03, 0);
+  cageGrp.add(cageFloor);
+
+  // Helper: Authentic side-mounted miniature B103 (10kΩ) rotary potentiometer with rotating grey cross wiper!
+  const potTex = makeCanvasTex(192, 192, (ctx, w, h) => {
+    const cx = w / 2, cy = h / 2;
+    ctx.fillStyle = '#25272c'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#475569';
+    ctx.font = '700 26px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('B103', cx, 28);
+    // Dark brown/charcoal circular track recess
+    ctx.fillStyle = '#3f2e24';
+    ctx.beginPath(); ctx.arc(cx, cy + 8, 58, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(cx, cy + 8, 58, 0, Math.PI * 2); ctx.stroke();
+  });
+  const makeSidePot = () => {
+    const pg = new THREE.Group();
+    const darkC = new THREE.MeshStandardMaterial({ color: 0x26282e, roughness: 0.48 });
+    const housing = new THREE.Mesh(
+      new THREE.BoxGeometry(0.76, 0.72, 0.19),
+      [darkC, darkC, darkC, darkC, new THREE.MeshStandardMaterial({ map: potTex, roughness: 0.45 }), darkC]
+    );
+    housing.castShadow = true; pg.add(housing);
+    // Rotatable grey cross-slot wiper rotor inside recess!
+    const rotor = new THREE.Group();
+    const rDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.06, 20), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.36 }));
+    rDisc.rotation.x = Math.PI / 2;
+    const slot1 = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.055, 0.075), new THREE.MeshBasicMaterial({ color: 0x18181b }));
+    const slot2 = slot1.clone(); slot2.rotation.z = Math.PI / 2;
+    rotor.add(rDisc, slot1, slot2);
+    rotor.position.set(0, -0.03, 0.095);
+    pg.add(rotor);
+    // 3 tiny chrome solder legs going into PCB
+    [-0.20, 0, 0.20].forEach((lx) => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.22, 0.04), chromeMat);
+      leg.position.set(lx, -0.44, 0.02); pg.add(leg);
+    });
+    return { group: pg, rotor };
+  };
+
+  // Front (+Z) = X-Axis Potentiometer | Left (-X) = Y-Axis Potentiometer (matches photo!)
+  const potX = makeSidePot();
+  potX.group.position.set(0.0, 0.42, 0.62);
+  cageGrp.add(potX.group);
+
+  const potY = makeSidePot();
+  potY.group.rotation.y = -Math.PI / 2;
+  potY.group.position.set(-0.62, 0.42, 0.0);
+  cageGrp.add(potY.group);
+
+  // Rear (-Z) = Authentic Seafoam-Green Lever Bracket + Miniature Tactile Push Button (SW)!
+  const leverBase = new THREE.Mesh(
+    new THREE.BoxGeometry(0.76, 0.18, 0.24),
+    new THREE.MeshStandardMaterial({ color: 0xd1fae5, roughness: 0.46 })
+  );
+  leverBase.position.set(0.0, 0.14, -0.68);
+  const swBody = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.18, 0.22), new THREE.MeshStandardMaterial({ color: 0x1e2024, roughness: 0.46 }));
+  swBody.position.set(0.0, 0.28, -0.68);
+  const swCap = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.10, 16), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.38 }));
+  swCap.position.set(0.0, 0.40, -0.68);
+  // 2 tactile button solder glow indicators when pressed
+  const swLedMat = new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.0 });
+  const swGlow = new THREE.Mesh(new THREE.RingGeometry(0.11, 0.16, 20), swLedMat);
+  swGlow.rotation.x = -Math.PI / 2; swGlow.position.set(0.0, 0.38, -0.68);
+  cageGrp.add(leverBase, swBody, swCap, swGlow);
+
+  // --- 4. REAL ALPS RKJXV Orthogonal Dual Slotted-Arc Gimbal + Helical Return Spring + Pivot Lever! ---
+  const ivoryNylon = new THREE.MeshStandardMaterial({ color: 0xf1f0ea, roughness: 0.42, metalness: 0.04 });
+  const skyNylon = new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.42, metalness: 0.04 });
+  const brassPinMat = new THREE.MeshStandardMaterial({ color: 0xe2b857, metalness: 0.92, roughness: 0.22 });
+
+  // Center Return-to-Center Helical Coil Spring + Conical Self-Centering Plunger Collar!
+  const springPts = [];
+  const sTurns = 5;
+  for (let i = 0; i <= 60; i++) {
+    const f = i / 60;
+    const a = f * Math.PI * 2 * sTurns;
+    springPts.push(new THREE.Vector3(Math.cos(a) * 0.22, f * 0.26, Math.sin(a) * 0.22));
+  }
+  const coilSpring = new THREE.Mesh(
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(springPts), 72, 0.022, 8, false),
+    chromeMat
+  );
+  coilSpring.position.set(0, 0.07, 0);
+  cageGrp.add(coilSpring);
+
+  // Conical self-centering slider plate riding on top of coil spring!
+  const sliderPlate = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.32, 0.36, 0.06, 28),
+    ivoryNylon
+  );
+  sliderPlate.position.set(0, 0.34, 0);
+  cageGrp.add(sliderPlate);
+
+  // Helper: authentic curved slotted arch yoke (two parallel curved guide rails bridged by end trunnions!)
+  const makeSlottedArc = (radius, width, mat) => {
+    const ag = new THREE.Group();
+    const arcGeo = new THREE.TorusGeometry(radius, 0.036, 10, 28, Math.PI * 0.92);
+    arcGeo.rotateZ(Math.PI * 0.04);
+    const rail1 = new THREE.Mesh(arcGeo, mat); rail1.position.z = -width / 2;
+    const rail2 = new THREE.Mesh(arcGeo, mat); rail2.position.z = width / 2;
+    ag.add(rail1, rail2);
+    // Side pivot trunnion hubs connecting axle stubs into pot rotors!
+    [-radius, radius].forEach((tx) => {
+      const hub = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.14, width + 0.07), mat);
+      hub.position.set(tx, 0.02, 0);
+      ag.add(hub);
+    });
+    return ag;
+  };
+
+  // X-AXIS CRADLE (rotates around Z-axis -> drives FRONT potX wiper rotor via Z axle!)
+  const cradleX = new THREE.Group();
+  cradleX.position.set(0.0, 0.42, 0.0);
+  const arcX = makeSlottedArc(0.46, 0.22, ivoryNylon);
+  arcX.rotation.y = Math.PI / 2; // arch spans Z (-0.46..+0.46) with slot open along X!
+  cradleX.add(arcX);
+  // Front Z-axle pin physically plugged straight into potX's cross-slot rotor (+Z face)!
+  const axleX = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.24, 14), brassPinMat);
+  axleX.rotation.x = Math.PI / 2; axleX.position.set(0, 0, 0.54);
+  cradleX.add(axleX);
+  // Rear Z-pivot arm reaching through rear steel arch to depress the seafoam SW tactile button lever!
+  const swArm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.06, 0.28), ivoryNylon);
+  swArm.position.set(0, -0.02, -0.58);
+  cradleX.add(swArm);
+  cageGrp.add(cradleX);
+
+  // Y-AXIS CRADLE (rotates around X-axis -> drives LEFT potY wiper rotor via X axle!)
+  const cradleY = new THREE.Group();
+  cradleY.position.set(0.0, 0.42, 0.0);
+  const arcY = makeSlottedArc(0.39, 0.19, skyNylon); // arch spans X (-0.39..+0.39) with slot open along Z!
+  cradleY.add(arcY);
+  // Left X-axle pin physically plugged straight into potY's cross-slot rotor (-X face)!
+  const axleY = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.26, 14), brassPinMat);
+  axleY.rotation.z = Math.PI / 2; axleY.position.set(-0.50, 0, 0);
+  cradleY.add(axleY);
+  // Right X-axle support pivot resting in steel wall
+  const axleYR = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.22, 12), chromeMat);
+  axleYR.rotation.z = Math.PI / 2; axleYR.position.set(0.46, 0, 0);
+  cradleY.add(axleYR);
+  cageGrp.add(cradleY);
+
+  // Gimbal-Mounted Thumbstick Stalk + Ball Pivot + Dual-Dome Stippled Rubber Cap!
+  const stickPivot = new THREE.Group();
+  stickPivot.position.set(0.0, 0.42, 0.0);
+
+  // Molded ball-joint gimbal hub seated directly at intersection of both slotted arcs
+  const ballHub = new THREE.Mesh(new THREE.SphereGeometry(0.19, 24, 18), ivoryNylon);
+  stickPivot.add(ballHub);
+
+  // Metallic control stalk passing straight UP through BOTH perpendicular arc slots!
+  const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.11, 0.92, 20), chromeMat);
+  stalk.position.y = 0.48;
+  stickPivot.add(stalk);
+
+  // Authentic dual-dome mushroom silhouette matching user's photo!
+  const capPts = [
+    new THREE.Vector2(0.84, 0.02),
+    new THREE.Vector2(0.86, 0.12),
+    new THREE.Vector2(0.76, 0.38),
+    new THREE.Vector2(0.56, 0.56),
+    new THREE.Vector2(0.32, 0.66),  // lower dust-guard skirt top
+    new THREE.Vector2(0.30, 0.98),  // thick cylindrical stem
+    new THREE.Vector2(0.52, 1.08),
+    new THREE.Vector2(0.65, 1.24),  // mushroom thumb grip overhang
+    new THREE.Vector2(0.60, 1.38),
+    new THREE.Vector2(0.38, 1.48),
+    new THREE.Vector2(0.0,  1.52),  // rounded concave-feel top dome
+  ];
+  const capGeo = new THREE.LatheGeometry(capPts, 48);
+  const capMesh = new THREE.Mesh(capGeo, rubMat);
+  capMesh.position.y = 0.22;
+  capMesh.castShadow = true; capMesh.receiveShadow = true;
+  stickPivot.add(capMesh);
+
+  cageGrp.add(stickPivot);
+  g.add(cageGrp);
+
+  g.position.set(-0.08, -0.52, 0.0);
+  scene.add(g);
+
+  let targetX = 0, targetY = 0, curX = 0, curY = 0;
+  let pressed = false;
+  let cutaway = false;
+  return {
+    setAxes(nx, ny, isPressed) {
+      targetX = nx; // -1..+1
+      targetY = ny; // -1..+1
+      pressed = isPressed;
+      swLedMat.opacity = isPressed ? 0.92 : 0.0;
+    },
+    setCutaway(on) { cutaway = on; },
+    tick(t, _dt, reduced) {
+      curX = THREE.MathUtils.lerp(curX, targetX, reduced ? 1 : 0.18);
+      curY = THREE.MathUtils.lerp(curY, targetY, reduced ? 1 : 0.18);
+      const maxTilt = THREE.MathUtils.degToRad(26);
+      const rotZ = -curX * maxTilt;
+      const rotX = curY * maxTilt;
+      const tiltMag = Math.min(1, Math.hypot(curX, curY));
+      const dropY = pressed ? 0.10 : 0.0;
+
+      // Exact orthogonal gimbal coupling: stick tilts in X+Y while each slotted arc isolates ONE axis!
+      stickPivot.rotation.set(rotX, 0, rotZ);
+      stickPivot.position.y = THREE.MathUtils.lerp(stickPivot.position.y, 0.42 - dropY, 0.22);
+
+      cradleX.rotation.z = rotZ; // isolates X tilt -> drives front potX!
+      cradleX.position.y = THREE.MathUtils.lerp(cradleX.position.y, 0.42 - dropY, 0.22);
+
+      cradleY.rotation.x = rotX; // isolates Y tilt -> drives left potY!
+      cradleY.position.y = THREE.MathUtils.lerp(cradleY.position.y, 0.42 - dropY, 0.22);
+
+      // Coil return spring physically compresses under tilt AND click press!
+      const comp = Math.max(0.55, 1.0 - tiltMag * 0.26 - (pressed ? 0.24 : 0));
+      coilSpring.scale.y = THREE.MathUtils.lerp(coilSpring.scale.y, comp, 0.2);
+      sliderPlate.position.y = 0.07 + 0.26 * coilSpring.scale.y;
+
+      swCap.position.y = THREE.MathUtils.lerp(swCap.position.y, pressed ? 0.34 : 0.40, 0.22);
+
+      // Sync side-mounted B103 potentiometer wiper rotors 1:1 with cradle axles!
+      potX.rotor.rotation.z = rotZ;
+      potY.rotor.rotation.z = -rotX;
+
+      rubMat.opacity = THREE.MathUtils.lerp(rubMat.opacity, cutaway ? 0.12 : 1.0, 0.12);
+      rubMat.depthWrite = !cutaway;
+      if (!reduced) g.rotation.y = Math.sin(t * 0.24) * 0.28;
+    },
+  };
+}
+
+/** 33. 6×6×5mm 4-Pin Tactile Push Button Switch — beveled PBR nylon, stainless cover, curved snap-dome cutaway & S-curve legs */
+export function buildButton(scene, hotspots) {
+  const g = new THREE.Group();
+  const legMat = makeBrushedMat('#e5ebf2', 0.18, 0.96);
+
+  // --- PBR Texture Pairs ---
+  // 1. Stippled matte-black PA66 nylon housing
+  const nylonColor = makeCanvasTex(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#202227'; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 6000; i++) {
+      const v = 24 + Math.floor(Math.random() * 24);
+      ctx.fillStyle = `rgb(${v},${v + 1},${v + 3})`;
+      ctx.fillRect(Math.random() * w, Math.random() * h, 1.6, 1.6);
+    }
+  }, { repeatX: 2, repeatY: 2 });
+  const nylonBump = makeCanvasTex(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 6500; i++) {
+      const v = 70 + Math.floor(Math.random() * 125);
+      ctx.fillStyle = `rgb(${v},${v},${v})`;
+      ctx.fillRect(Math.random() * w, Math.random() * h, 1.7, 1.7);
+    }
+  }, { repeatX: 2, repeatY: 2, linear: true });
+
+  const bodyMat = new THREE.MeshStandardMaterial({
+    map: nylonColor, bumpMap: nylonBump, bumpScale: 0.012,
+    roughness: 0.60, metalness: 0.06, transparent: true, opacity: 1.0,
+  });
+  const plungerMat = new THREE.MeshStandardMaterial({
+    color: 0x1b1d22, bumpMap: nylonBump, bumpScale: 0.005,
+    roughness: 0.34, metalness: 0.10, transparent: true, opacity: 1.0,
+  });
+  const ssMat = makeBrushedMat('#dde4ec', 0.20, 0.95);
+  ssMat.transparent = true; ssMat.opacity = 1.0;
+
+  const makeRoundedRect = (w, h, r) => {
+    const s = new THREE.Shape();
+    const x = -w / 2, y = -h / 2;
+    s.moveTo(x + r, y);
+    s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+    s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+    s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+    return s;
+  };
+
+  // --- 1. Matte-Black Beveled Nylon Base Body + 4 Underside Standoff Nubs ---
+  const baseShape = makeRoundedRect(1.68, 1.68, 0.12);
+  const baseGeo = new THREE.ExtrudeGeometry(baseShape, {
+    depth: 0.80, bevelEnabled: true, bevelThickness: 0.032, bevelSize: 0.028, bevelSegments: 3,
+  });
+  baseGeo.rotateX(-Math.PI / 2);
+  baseGeo.translate(0, -0.40, 0);
+  const body = new THREE.Mesh(baseGeo, bodyMat);
+  body.castShadow = true; body.receiveShadow = true;
+  g.add(body);
+
+  // 4 underside molded corner locator nubs (exact photo detail!)
+  [[-0.56, -0.56], [0.56, -0.56], [-0.56, 0.56], [0.56, 0.56]].forEach(([nx, nz]) => {
+    const nub = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.085, 0.12, 16), bodyMat);
+    nub.position.set(nx, -0.46, nz);
+    g.add(nub);
+  });
+
+  // --- 2. Cutaway Interior: Twin Bridged Copper Rails + Curved Stainless SNAP DOME! ---
+  const railMat = new THREE.MeshStandardMaterial({ color: 0xd99b43, metalness: 0.92, roughness: 0.24 });
+  // Pair A permanently bridges left-side legs (-Z side) | Pair B permanently bridges right-side legs (+Z side)
+  const railA = new THREE.Mesh(new THREE.BoxGeometry(1.46, 0.055, 0.22), railMat);
+  railA.position.set(0, 0.02, -0.52);
+  const railB = new THREE.Mesh(new THREE.BoxGeometry(1.46, 0.055, 0.22), railMat);
+  railB.position.set(0, 0.02, 0.52);
+  // Center isolated copper contact target pad connected to Rail B
+  const centerBridge = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.055, 0.52), railMat);
+  centerBridge.position.set(0, 0.02, 0.26);
+  const centerPad = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.06, 24), railMat);
+  centerPad.position.set(0, 0.02, 0);
+  g.add(railA, railB, centerBridge, centerPad);
+
+  // Curved circular stainless-steel clicker SNAP DOME (flattens downward when pressed!)
+  const domePts = [
+    new THREE.Vector2(0.0, 0.20),
+    new THREE.Vector2(0.22, 0.18),
+    new THREE.Vector2(0.42, 0.10),
+    new THREE.Vector2(0.56, 0.0),
+  ];
+  const domeGeo = new THREE.LatheGeometry(domePts, 36);
+  const snapDome = new THREE.Mesh(domeGeo, makeBrushedMat('#f1f5f9', 0.14, 0.97));
+  snapDome.position.set(0, 0.05, 0);
+  g.add(snapDome);
+
+  // Crisp green continuity pulse ring visible across interior when button closes!
+  const glowMat = new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.0, side: THREE.DoubleSide });
+  const glowRing = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.58, 32), glowMat);
+  glowRing.rotation.x = -Math.PI / 2;
+  glowRing.position.set(0, 0.08, 0);
+  g.add(glowRing);
+
+  // --- 3. Stamped Brushed Stainless-Steel Top Cover Plate (with real center hole!) + 4 Heat-Staked Rivet Domes ---
+  const plateShape = makeRoundedRect(1.64, 1.64, 0.10);
+  const pHole = new THREE.Path();
+  pHole.absarc(0, 0, 0.50, 0, Math.PI * 2, true);
+  plateShape.holes.push(pHole);
+  const plateGeo = new THREE.ExtrudeGeometry(plateShape, {
+    depth: 0.06, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.016, bevelSegments: 2,
+  });
+  plateGeo.rotateX(-Math.PI / 2);
+  plateGeo.translate(0, 0.43, 0);
+  const plate = new THREE.Mesh(plateGeo, ssMat);
+  plate.castShadow = true; plate.receiveShadow = true;
+  g.add(plate);
+
+  // 4 signature rounded black heat-staked corner rivet bosses holding steel plate down
+  [[-0.58, -0.58], [0.58, -0.58], [-0.58, 0.58], [0.58, 0.58]].forEach(([rx, rz]) => {
+    const rivet = new THREE.Mesh(
+      new THREE.SphereGeometry(0.145, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.55),
+      bodyMat
+    );
+    rivet.scale.set(1, 0.65, 1);
+    rivet.position.set(rx, 0.495, rz);
+    rivet.castShadow = true;
+    g.add(rivet);
+  });
+
+  // --- 4. Center Beveled Satin-Black Cylindrical Plunger Cap (LatheGeometry!) ---
+  const plungerPts = [
+    new THREE.Vector2(0.0, 0.0),
+    new THREE.Vector2(0.46, 0.0),
+    new THREE.Vector2(0.46, 0.40),
+    new THREE.Vector2(0.43, 0.46),
+    new THREE.Vector2(0.36, 0.49),
+    new THREE.Vector2(0.0, 0.50),
+  ];
+  const plungerGeo = new THREE.LatheGeometry(plungerPts, 40);
+  const plunger = new THREE.Mesh(plungerGeo, plungerMat);
+  plunger.position.set(0, 0.42, 0);
+  plunger.castShadow = true;
+  g.add(plunger);
+
+  // --- 5. Four Authentic Sculpted S-Curve Breadboard Retention Legs (ExtrudeGeometry!) ---
+  const makeBentLeg = () => {
+    const s = new THREE.Shape();
+    s.moveTo(0.0, 0.04);
+    s.lineTo(0.16, 0.02);
+    s.quadraticCurveTo(0.28, -0.04, 0.28, -0.22);
+    s.lineTo(0.18, -0.56);
+    s.quadraticCurveTo(0.16, -0.66, 0.26, -0.78);
+    s.lineTo(0.32, -0.92);
+    s.lineTo(0.22, -0.96);
+    s.lineTo(0.14, -0.82);
+    s.quadraticCurveTo(0.04, -0.66, 0.07, -0.54);
+    s.lineTo(0.17, -0.20);
+    s.quadraticCurveTo(0.17, -0.10, 0.08, -0.08);
+    s.lineTo(0.0, -0.08);
+    s.closePath();
+    const lg = new THREE.ExtrudeGeometry(s, {
+      depth: 0.14, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.01, bevelSegments: 2,
+    });
+    lg.translate(0, 0, -0.07);
+    return new THREE.Mesh(lg, legMat);
+  };
+
+  const legs = [
+    { x: -0.84, z: -0.54, ry: Math.PI, pin: SENSORS.button.pins[0] }, // Pin 1A (Pair A - GND)
+    { x: 0.84,  z: -0.54, ry: 0,       pin: SENSORS.button.pins[1] }, // Pin 2A (Pair A - GND)
+    { x: -0.84, z: 0.54,  ry: Math.PI, pin: SENSORS.button.pins[2] }, // Pin 1B (Pair B - GPIO)
+    { x: 0.84,  z: 0.54,  ry: 0,       pin: SENSORS.button.pins[3] }, // Pin 2B (Pair B - GPIO)
+  ];
+  legs.forEach(({ x, z, ry, pin }) => {
+    const leg = makeBentLeg();
+    leg.position.set(x, -0.14, z);
+    leg.rotation.y = ry;
+    leg.castShadow = true;
+    g.add(leg);
+    const hx = x + (x < 0 ? -0.34 : 0.34);
+    if (pin) hotspots.push(addPinHotspot(g, [hx, -1.06, z], pin, pin.col));
+  });
+
+  // Classic 3/4 macro product-shot angle matching user's photo!
+  g.rotation.x = 0.28;
+  g.rotation.y = -0.58;
+  g.position.set(0.0, 0.18, 0.0);
+  scene.add(g);
+
+  let pressed = false;
+  let cutaway = false;
+  return {
+    setPressed(isDown) {
+      pressed = isDown;
+      glowMat.opacity = isDown ? 0.85 : 0.0;
+    },
+    setCutaway(on) { cutaway = on; },
+    tick(t, _dt, reduced) {
+      plunger.position.y = THREE.MathUtils.lerp(plunger.position.y, pressed ? 0.24 : 0.42, reduced ? 1 : 0.28);
+      snapDome.scale.y = THREE.MathUtils.lerp(snapDome.scale.y, pressed ? 0.22 : 1.0, reduced ? 1 : 0.30);
+
+      ssMat.opacity = THREE.MathUtils.lerp(ssMat.opacity, cutaway ? 0.18 : 1.0, 0.12);
+      ssMat.depthWrite = !cutaway;
+      bodyMat.opacity = THREE.MathUtils.lerp(bodyMat.opacity, cutaway ? 0.22 : 1.0, 0.12);
+      bodyMat.depthWrite = !cutaway;
+      plungerMat.opacity = THREE.MathUtils.lerp(plungerMat.opacity, cutaway ? 0.38 : 1.0, 0.12);
+      if (!reduced) g.rotation.y = -0.58 + Math.sin(t * 0.28) * 0.22;
+    },
+  };
+}
+
+/** 34. Raspberry Pi Camera Module V2 (IMX219 8MP) — emerald PCB, stainless lens shield, sapphire glass, CSI-2 FFC ribbon & FOV cone */
+export function buildCamera(scene, hotspots) {
+  const g = new THREE.Group();
+  const chromeMat = makeBrushedMat('#edf2f7', 0.16, 0.96);
+
+  // --- 1. Iconic 25×24mm Emerald-Green Camera PCB with 4 Chunky Gold Corner Ears ---
+  const frontPair = makePcbPair('#1c8a47', '', '', {
+    w: 512, h: 496,
+    edgeBorder: false,
+    traceHex: 'rgba(187,247,208,0.18)',
+    extraDraw: (ctx, w, h) => {
+      // Iconic stylized white Raspberry Pi berry + leaves logo on left side!
+      ctx.save();
+      ctx.translate(w * 0.17, h * 0.56);
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 5;
+      // Twin top leaves
+      ctx.beginPath(); ctx.ellipse(-12, -32, 16, 8, -0.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(12, -32, 16, 8, 0.5, 0, Math.PI * 2); ctx.stroke();
+      // Berry body drupelets
+      [[0, -6, 9], [-13, 2, 8], [13, 2, 8], [-10, 18, 8], [10, 18, 8], [0, 12, 9], [0, 28, 7]].forEach(([bx, by, br]) => {
+        ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.stroke();
+      });
+      ctx.restore();
+
+      // "© Raspberry Pi" along bottom-left edge
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 20px "Inter", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('© Raspberry Pi', w * 0.5, h * 0.87);
+
+      // Right-edge tiny DataMatrix QR + "4222 / 13.18" markings
+      ctx.fillStyle = '#f8fafc';
+      for (let y = 0; y < 6; y++) {
+        for (let x = 0; x < 6; x++) {
+          if ((x * 3 + y * 5 + x * y) % 2 === 0) ctx.fillRect(w * 0.78 + x * 8, h * 0.36 + y * 8, 7, 7);
+        }
+      }
+      ctx.font = '700 18px "JetBrains Mono", monospace';
+      ctx.fillText('4222', w * 0.82, h * 0.60);
+      ctx.fillText('13.18', w * 0.82, h * 0.66);
+    },
+  });
+  const backPair = makePcbPair('#166534', 'IMX219', '8MP · CSI-2', {
+    w: 512, h: 496,
+    edgeBorder: false,
+    traceHex: 'rgba(187,247,208,0.12)',
+  });
+
+  const boardGrp = new THREE.Group();
+  const pcb = makePcbBoard(1.88, 1.82, 0.095, frontPair, backPair);
+  boardGrp.add(pcb);
+
+  // 4 chunky ENIG gold M2.2 mounting holes matching photo!
+  [[-0.74, 0.72], [0.74, 0.72], [-0.74, -0.72], [0.74, -0.72]].forEach(([mx, my]) =>
+    addMountingHole(boardGrp, mx, my, 0.052, 0.165, 0.088)
+  );
+
+  // --- 2. Center Shielded IMX219 Lens Module (Beveled Stainless Collar + Stepped Barrel + Sapphire Glass!) ---
+  const camGrp = new THREE.Group();
+  camGrp.position.set(0.0, 0.04, 0.05);
+
+  const carrier = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.76, 0.18), darkEpoxyMat());
+  carrier.position.z = 0.09; carrier.castShadow = true;
+  camGrp.add(carrier);
+
+  // Beveled brushed-stainless square EMI lens collar with real circular hole!
+  const cs = new THREE.Shape();
+  const cr = 0.09, hw = 0.37;
+  cs.moveTo(-hw + cr, -hw); cs.lineTo(hw - cr, -hw); cs.quadraticCurveTo(hw, -hw, hw, -hw + cr);
+  cs.lineTo(hw, hw - cr); cs.quadraticCurveTo(hw, hw, hw - cr, hw);
+  cs.lineTo(-hw + cr, hw); cs.quadraticCurveTo(-hw, hw, -hw, hw - cr);
+  cs.lineTo(-hw, -hw + cr); cs.quadraticCurveTo(-hw, -hw, -hw + cr, -hw);
+  const cHole = new THREE.Path(); cHole.absarc(0, 0, 0.255, 0, Math.PI * 2, true);
+  cs.holes.push(cHole);
+  const collarGeo = new THREE.ExtrudeGeometry(cs, {
+    depth: 0.14, bevelEnabled: true, bevelThickness: 0.028, bevelSize: 0.022, bevelSegments: 3,
+  });
+  const collar = new THREE.Mesh(collarGeo, chromeMat);
+  collar.position.z = 0.16; collar.castShadow = true;
+  camGrp.add(collar);
+
+  // Multi-stepped matte-black ABS lens barrel (LatheGeometry!)
+  const lensPts = [
+    new THREE.Vector2(0.14, 0.0),
+    new THREE.Vector2(0.25, 0.0),
+    new THREE.Vector2(0.25, 0.14),
+    new THREE.Vector2(0.22, 0.19),
+    new THREE.Vector2(0.16, 0.22),
+    new THREE.Vector2(0.12, 0.21),
+    new THREE.Vector2(0.10, 0.17),
+  ];
+  const barrelGeo = new THREE.LatheGeometry(lensPts, 36);
+  barrelGeo.rotateX(Math.PI / 2);
+  const barrel = new THREE.Mesh(barrelGeo, new THREE.MeshStandardMaterial({ color: 0x16181d, roughness: 0.44 }));
+  barrel.position.z = 0.18;
+  camGrp.add(barrel);
+
+  // Glossy sapphire-blue multi-coated optical glass lens dome + bright sky glint!
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color: 0x0ea5e9, roughness: 0.04, metalness: 0.35, clearcoat: 1.0, clearcoatRoughness: 0.04,
+  });
+  const glass = new THREE.Mesh(new THREE.SphereGeometry(0.125, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.5), glassMat);
+  glass.rotation.x = Math.PI / 2;
+  glass.scale.set(1, 0.38, 1);
+  glass.position.z = 0.34;
+  camGrp.add(glass);
+
+  // Shutter flash glow disc right over lens (flashes white on Capture Snapshot!)
+  const flashMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.0, side: THREE.DoubleSide });
+  const flashDisc = new THREE.Mesh(new THREE.CircleGeometry(0.18, 24), flashMat);
+  flashDisc.position.z = 0.40;
+  camGrp.add(flashDisc);
+
+  // Translucent cyan 62.2° × 48.8° Field-of-View cone pyramid (toggleable!)
+  const fovMat = new THREE.MeshBasicMaterial({
+    color: 0x38bdf8, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false,
+  });
+  const fovGeo = new THREE.ConeGeometry(1.15, 2.2, 4, 1, true);
+  fovGeo.rotateY(Math.PI / 4);
+  fovGeo.rotateX(-Math.PI / 2);
+  const fovCone = new THREE.Mesh(fovGeo, fovMat);
+  fovCone.scale.set(1.22, 0.94, 1.0);
+  fovCone.position.z = 1.48;
+  fovCone.visible = false;
+  camGrp.add(fovCone);
+
+  boardGrp.add(camGrp);
+
+  // Signature miniature black Kapton flex + white QR sticker extending from lens base to top-left!
+  const sunnyTex = makeCanvasTex(160, 96, (ctx, w, h) => {
+    ctx.fillStyle = '#18181b'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#d97706'; ctx.fillRect(108, 22, 36, 52);
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(16, 16, 64, 64);
+    ctx.fillStyle = '#0f172a';
+    for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) if ((x + y * 2) % 2 === 0) ctx.fillRect(22 + x * 10, 22 + y * 10, 9, 9);
+  });
+  const sunny = new THREE.Mesh(
+    new THREE.BoxGeometry(0.46, 0.28, 0.05),
+    new THREE.MeshStandardMaterial({ map: sunnyTex, roughness: 0.42 })
+  );
+  sunny.position.set(-0.32, 0.46, 0.09);
+  boardGrp.add(sunny);
+
+  // --- 3. Bottom/Rear Edge Black 15-Pin CSI-2 ZIF Connector + Folded White FFC Ribbon Cable! ---
+  const zif = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.22, 0.16), darkEpoxyMat());
+  zif.position.set(0.0, -0.82, -0.10);
+  boardGrp.add(zif);
+
+  // Repeating blue "AWM 20706 105°C 60V VW-1" FFC ribbon texture!
+  const ffcTex = makeCanvasTex(512, 512, (ctx, w, h) => {
+    ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+    // Subtle vertical conductor shadow ribs
+    ctx.fillStyle = 'rgba(203,213,225,0.45)';
+    for (let i = 0; i < 15; i++) ctx.fillRect(22 + i * 31, 0, 12, h);
+    // Signature repeating blue UL/AWM markings
+    ctx.fillStyle = '#1d4ed8';
+    ctx.font = '700 22px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    for (let y = 64; y < h - 90; y += 110) {
+      ctx.fillText('AWM  20706  105°C  60V  VW-1', w / 2, y);
+    }
+    // Exposed gleaming silver 15-pin contact strip at ribbon tip!
+    ctx.fillStyle = '#1e293b'; ctx.fillRect(0, h - 76, w, 4);
+    for (let i = 0; i < 15; i++) {
+      ctx.fillStyle = i % 2 === 0 ? '#cbd5e1' : '#e2e8f0';
+      ctx.fillRect(16 + i * 32, h - 70, 22, 70);
+    }
+  });
+  const ffcMat = new THREE.MeshStandardMaterial({ map: ffcTex, roughness: 0.36, metalness: 0.08, side: THREE.DoubleSide });
+
+  // Lie PCB angled flat in X-Z so white ribbon sweeps cleanly forward toward viewer (+Z)!
+  boardGrp.rotation.x = -Math.PI / 2 + 0.32;
+  boardGrp.position.set(0.0, 0.34, -0.78);
+  boardGrp.updateMatrix();
+  g.add(boardGrp);
+
+  // Smoothly sweeping white 15-pin FFC ribbon emerging directly from the ZIF latch socket!
+  const zifWorld = new THREE.Vector3(0.0, -0.86, -0.11).applyMatrix4(boardGrp.matrix);
+  const segs = 24;
+  const ffcGeo = new THREE.PlaneGeometry(1.12, 2.30, 1, segs);
+  const posAttr = ffcGeo.attributes.position;
+  for (let i = 0; i < posAttr.count; i++) {
+    const v = (posAttr.getY(i) + 1.15) / 2.30; // 0 = tip, 1 = ZIF socket
+    const zOff = (1 - v) * 2.15;
+    const yOff = -Math.sin((1 - v) * Math.PI * 0.55) * 0.42;
+    posAttr.setXYZ(i, posAttr.getX(i), zifWorld.y + yOff, zifWorld.z + zOff);
+  }
+  ffcGeo.computeVertexNormals();
+  const ffcMesh = new THREE.Mesh(ffcGeo, ffcMat);
+  ffcMesh.castShadow = true; ffcMesh.receiveShadow = true;
+  g.add(ffcMesh);
+
+  // Pin hotspots hovering neatly across the exposed silver 15-pin CSI-2 contact strip!
+  const ffcTipZ = zifWorld.z + 2.18;
+  const ffcTipY = zifWorld.y - 0.36;
+  const pinXs = [-0.42, -0.14, 0.14, 0.42];
+  SENSORS.camera.pins.forEach((pObj, i) => {
+    hotspots.push(addPinHotspot(g, [pinXs[i], ffcTipY + 0.14, ffcTipZ], pObj, pObj.col));
+  });
+
+  g.position.set(0.0, -0.08, -0.12);
+  scene.add(g);
+
+  let flash = 0;
+  let fovOn = false;
+  return {
+    capture() { flash = 1.0; },
+    setFov(on) { fovOn = on; fovCone.visible = on; },
+    tick(t, dt, reduced) {
+      if (flash > 0) {
+        flash = Math.max(0, flash - dt * 3.8);
+        flashMat.opacity = flash * 0.92;
+      }
+      if (fovOn && !reduced) {
+        fovMat.opacity = 0.14 + Math.sin(t * 4) * 0.04;
+      }
+      if (!reduced) g.rotation.y = Math.sin(t * 0.26) * 0.24;
     },
   };
 }
