@@ -1,0 +1,84 @@
+<div class="slide-frame">
+  <div class="s-head">
+    <div>
+      <span class="s-eyebrow">Concept · Anatomy of a Sensor</span>
+      <h2 class="s-title">How a Sensor Works</h2>
+      <p class="s-sub">Click each stage in the 5-step signal chain to see how physical reality becomes MicroPython data.</p>
+    </div>
+    <div class="s-pills">
+      <span class="pill is-amber">Sensors = INPUTS</span>
+      <span class="pill is-violet">Actuators = OUTPUTS</span>
+    </div>
+  </div>
+
+  <div style="flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:14px;">
+    <div class="chain-row">
+      <button type="button" class="chain-node is-active" data-chain="0">
+        <span class="chain-num">STEP 1</span>
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#18181b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>
+        </svg>
+        <h3>Physical World</h3>
+        <small>Heat, light, sound, distance, gas, tilt</small>
+      </button>
+
+      <button type="button" class="chain-node" data-chain="1">
+        <span class="chain-num">STEP 2</span>
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#18181b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="6" width="16" height="12" rx="2"/><path d="M8 12h2l1.5-3 2 6 1.5-3H16"/>
+        </svg>
+        <h3>Transducer</h3>
+        <small>Converts energy into Ω, V, C, or pulse</small>
+      </button>
+
+      <button type="button" class="chain-node" data-chain="2">
+        <span class="chain-num">STEP 3</span>
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#18181b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12h4l2-5 4 10 2-5h6"/>
+        </svg>
+        <h3>Conditioning</h3>
+        <small>Filters, op-amps, divider &amp; trim pot</small>
+      </button>
+
+      <button type="button" class="chain-node" data-chain="3">
+        <span class="chain-num">STEP 4</span>
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#18181b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="7" y="4" width="10" height="16" rx="2"/><path d="M4 8h3M4 12h3M4 16h3M17 8h3M17 12h3M17 16h3"/>
+        </svg>
+        <h3>ADC / Bus</h3>
+        <small>GPIO 0/1, 16-bit ADC, I2C or SPI</small>
+      </button>
+
+      <button type="button" class="chain-node" data-chain="4">
+        <span class="chain-num">STEP 5</span>
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#18181b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="8 9 5 12 8 15"/><polyline points="16 9 19 12 16 15"/><line x1="13.5" y1="6" x2="10.5" y2="18"/>
+        </svg>
+        <h3>Your Code</h3>
+        <small>MicroPython decides &amp; reacts!</small>
+      </button>
+    </div>
+
+    <div class="card-box is-yellow" style="padding:14px 16px;">
+      <span class="box-lbl">Active Stage Explanation</span>
+      <p id="chain-desc" class="analogy-text" style="font-size:0.9rem;">
+        <strong>1. Physical World:</strong> Heat, sound, distance, light, gas, pressure, or tilt exists around the sensor continuously.
+      </p>
+    </div>
+
+    <div class="proto-grid">
+      <div class="card-box is-sky">
+        <span class="box-lbl">Human Analogy</span>
+        <p class="analogy-text"><strong>Eyes</strong> → LDR &amp; IR &nbsp;·&nbsp; <strong>Ears</strong> → HC-SR04 &amp; KY-037 &nbsp;·&nbsp; <strong>Skin</strong> → DHT22 &amp; Soil</p>
+      </div>
+      <div class="card-box is-mint">
+        <span class="box-lbl">More Senses</span>
+        <p class="analogy-text"><strong>Nose</strong> → MQ-135 Air &nbsp;·&nbsp; <strong>Inner Ear</strong> → MPU-6050 &nbsp;·&nbsp; <strong>Eardrum Pressure</strong> → BMP280</p>
+      </div>
+      <div class="card-box is-rose">
+        <span class="box-lbl">Golden Rule for CoE Labs</span>
+        <p class="analogy-text">Sensors <strong>measure only</strong> — never drive a motor straight from a sensor pin. Watch the voltage: Pico GPIO is <strong>3.3V max</strong>!</p>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,76 @@
+<div class="slide-frame">
+  <div class="s-head">
+    <div>
+      <span class="s-eyebrow">Sensor 17 / 25 · Fire / Optical</span>
+      <h2 class="s-title">IR Flame Sensor (FC-01 / YG1006)</h2>
+      <p class="s-sub">Detects <strong>760–1100 nm</strong> infrared radiation emitted by flames — move the flickering candle live!</p>
+    </div>
+    <div class="s-pills">
+      <span class="pill is-ok">Digital Active-LOW</span>
+      <span class="pill is-sky">3.3V–5V</span>
+      <span class="pill is-amber">760–1100 nm</span>
+    </div>
+  </div>
+
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box">
+        <div id="sensor-3d-host" class="crt-host"></div>
+        <div class="crt-hud">
+          <span id="live-chip" class="crt-chip is-alert">FIRE ALERT!</span>
+          <span class="crt-chip">FC-01 · YG1006</span>
+        </div>
+        <div class="crt-actions">
+          <button type="button" id="reset-cam" class="arc-btn" style="padding:4px 9px;font-size:0.6rem;">Reset View</button>
+        </div>
+        <div id="pin-toast" class="pin-toast">Warning: strong direct sunlight also contains IR and can cause false triggers!</div>
+        <span class="crt-hint">Drag 360° · Scroll to zoom</span>
+      </div>
+
+      <div class="stim-bar">
+        <div class="stim-grp">
+          <label class="stim-lbl" for="stim-flame">Flame Distance</label>
+          <input id="stim-flame" class="arc-range" type="range" min="5" max="100" value="25" step="1">
+          <span id="stim-flame-v" class="stim-val">25 cm</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-col">
+      <div class="card-box is-yellow">
+        <span class="box-lbl">Everyday Analogy</span>
+        <p class="analogy-text">Like a <strong>special fire-hunting eye</strong> — the glossy black photodiode ignores normal room colors and locks onto the invisible IR glow inside flames!</p>
+      </div>
+
+      <div class="card-box is-mint">
+        <span class="box-lbl"><span>Live Reading</span><span class="mono">Threshold ≤ 45 cm</span></span>
+        <div class="reading-row">
+          <span id="read-val" class="reading-val">DO = 0 (FIRE!)</span>
+          <span id="read-sub" class="reading-sub">Candle at 25 cm · 760–1100 nm IR locked!</span>
+        </div>
+        <div class="meter-track"><div id="read-meter" class="meter-fill" style="width:75%;"></div></div>
+      </div>
+
+      <div class="card-box is-sky">
+        <span class="box-lbl">Pinout &amp; Pico 2 W Wiring</span>
+        <div id="pin-pills" class="pin-pills"></div>
+        <table class="wire-table">
+          <thead><tr><th>Pin</th><th>Pico 2 W</th><th>Note</th></tr></thead>
+          <tbody>
+            <tr><td><span class="wire-dot" style="background:#ef4444;"></span>VCC</td><td>3V3</td><td>3.3V keeps DO safe</td></tr>
+            <tr><td><span class="wire-dot" style="background:#334155;"></span>GND</td><td>GND</td><td>Common ground</td></tr>
+            <tr><td><span class="wire-dot" style="background:#22c55e;"></span>DO</td><td>GP19</td><td>0 = fire, 1 = safe</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-card">
+        <div class="code-top">
+          <span>MicroPython · Pico 2 W</span>
+          <button type="button" class="copy-mini" data-copy-target="#live-code">Copy</button>
+        </div>
+        <pre id="live-code" class="code-pre"></pre>
+      </div>
+    </div>
+  </div>
+</div>

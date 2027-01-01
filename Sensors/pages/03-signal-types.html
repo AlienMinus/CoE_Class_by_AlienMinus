@@ -1,0 +1,40 @@
+<div class="slide-frame">
+  <div class="s-head">
+    <div>
+      <span class="s-eyebrow">Signals · Live Virtual Oscilloscope</span>
+      <h2 class="s-title">Digital vs Analog vs I2C / SPI</h2>
+      <p class="s-sub">Switch modes to inspect how each electrical signal travels into your Raspberry Pi Pico 2 W.</p>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+      <button type="button" class="arc-btn is-active" data-sig="digital">Digital (0/1)</button>
+      <button type="button" class="arc-btn" data-sig="analog">Analog (ADC)</button>
+      <button type="button" class="arc-btn" data-sig="i2c">I2C (2-Wire)</button>
+      <button type="button" class="arc-btn" data-sig="spi">SPI (4-Wire)</button>
+    </div>
+  </div>
+
+  <div class="scope-wrap">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px;">
+      <span class="crt-chip is-live">LIVE SCOPE</span>
+      <span id="sig-mode-lbl" class="mono" style="font-size:0.7rem;color:#fde047;font-weight:700;">
+        DIGITAL (0 / 1) — Clean HIGH/LOW pulses. Examples: PIR motion, IR obstacle, HC-SR04 echo.
+      </span>
+    </div>
+    <canvas id="sig-scope" class="scope-canvas"></canvas>
+  </div>
+
+  <div class="proto-grid" style="flex:0 0 auto;">
+    <div class="card-box is-mint">
+      <span class="box-lbl">Digital GPIO</span>
+      <p class="analogy-text">Reads <strong>0 (LOW)</strong> or <strong>1 (HIGH)</strong>. Fast, simple, immune to small noise. Great for triggers and alarms.</p>
+    </div>
+    <div class="card-box is-yellow">
+      <span class="box-lbl">Analog (ADC)</span>
+      <p class="analogy-text">Pico has <strong>3 ADC pins (GP26–28)</strong> reading <code>0–65535</code>. Full Raspberry Pi SBCs have <strong>no built-in ADC</strong>.</p>
+    </div>
+    <div class="card-box is-sky">
+      <span class="box-lbl">I2C &amp; SPI Buses</span>
+      <p class="analogy-text"><strong>I2C</strong> shares 2 wires (<code>SDA/SCL</code>) using addresses like <code>0x68</code> &amp; <code>0x76</code>. <strong>SPI</strong> uses 4 wires for high speed.</p>
+    </div>
+  </div>
+</div>

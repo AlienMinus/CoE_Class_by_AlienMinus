@@ -1,0 +1,87 @@
+<div class="slide-frame">
+  <div class="s-head">
+    <div>
+      <span class="s-eyebrow">Sensor 08 / 25 · IMU / I2C</span>
+      <h2 class="s-title">MPU-6050 6-Axis IMU</h2>
+      <p class="s-sub">3-axis accelerometer + 3-axis gyroscope on a single tiny blue chip. Tilt Pitch, Roll &amp; Yaw live!</p>
+    </div>
+    <div class="s-pills">
+      <span class="pill is-sky">I2C (0x68)</span>
+      <span class="pill is-ok">3.3V–5V</span>
+      <span class="pill is-violet">±16g · ±2000°/s</span>
+    </div>
+  </div>
+
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box">
+        <div id="sensor-3d-host" class="crt-host"></div>
+        <div class="crt-hud">
+          <span id="live-chip" class="crt-chip is-live">I2C 0x68</span>
+          <span class="crt-chip">6-DOF MEMS</span>
+        </div>
+        <div class="crt-actions">
+          <button type="button" id="reset-cam" class="arc-btn" style="padding:4px 9px;font-size:0.6rem;">Reset View</button>
+        </div>
+        <div id="pin-toast" class="pin-toast">Only 2 data wires (SDA + SCL) deliver all 6 axes at 400 kHz!</div>
+        <span class="crt-hint">Drag 360° · Scroll to zoom</span>
+      </div>
+
+      <div class="stim-bar">
+        <div class="stim-grp" style="min-width:130px;">
+          <label class="stim-lbl" for="stim-p">Pitch</label>
+          <input id="stim-p" class="arc-range" type="range" min="-60" max="60" value="12" step="1">
+          <span id="stim-p-v" class="stim-val">12°</span>
+        </div>
+        <div class="stim-grp" style="min-width:130px;">
+          <label class="stim-lbl" for="stim-r">Roll</label>
+          <input id="stim-r" class="arc-range" type="range" min="-60" max="60" value="-8" step="1">
+          <span id="stim-r-v" class="stim-val">-8°</span>
+        </div>
+        <div class="stim-grp" style="min-width:130px;">
+          <label class="stim-lbl" for="stim-y">Yaw</label>
+          <input id="stim-y" class="arc-range" type="range" min="-90" max="90" value="15" step="1">
+          <span id="stim-y-v" class="stim-val">15°</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-col">
+      <div class="card-box is-yellow">
+        <span class="box-lbl">Everyday Analogy</span>
+        <p class="analogy-text">Your phone’s <strong>inner ear</strong> — microscopic springs sense gravity &amp; tilt (Pitch/Roll) while vibrating MEMS bars track spinning rate!</p>
+      </div>
+
+      <div class="card-box is-mint">
+        <span class="box-lbl"><span>Live Reading</span><span class="mono">Gravity vector (g)</span></span>
+        <div class="reading-row">
+          <span id="read-val" class="reading-val">P:12° R:-8°</span>
+          <span id="read-sub" class="reading-sub">ax:-0.14g · ay:0.21g · az:0.98g · Yaw:15°</span>
+        </div>
+        <div class="meter-track"><div id="read-meter" class="meter-fill" style="width:30%;"></div></div>
+      </div>
+
+      <div class="card-box is-sky">
+        <span class="box-lbl">Pinout &amp; Pico 2 W Wiring</span>
+        <div id="pin-pills" class="pin-pills"></div>
+        <table class="wire-table">
+          <thead><tr><th>Pin</th><th>Pico 2 W</th><th>Note</th></tr></thead>
+          <tbody>
+            <tr><td><span class="wire-dot" style="background:#ef4444;"></span>VCC</td><td>3V3</td><td>3.3V recommended</td></tr>
+            <tr><td><span class="wire-dot" style="background:#334155;"></span>GND</td><td>GND</td><td>Common ground</td></tr>
+            <tr><td><span class="wire-dot" style="background:#f59e0b;"></span>SCL</td><td>GP5 (I2C0)</td><td>Clock line</td></tr>
+            <tr><td><span class="wire-dot" style="background:#38bdf8;"></span>SDA</td><td>GP4 (I2C0)</td><td>Data line (0x68)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-card">
+        <div class="code-top">
+          <span>MicroPython · Pico 2 W</span>
+          <button type="button" class="copy-mini" data-copy-target="#live-code">Copy</button>
+        </div>
+        <pre id="live-code" class="code-pre"></pre>
+      </div>
+    </div>
+  </div>
+</div>
