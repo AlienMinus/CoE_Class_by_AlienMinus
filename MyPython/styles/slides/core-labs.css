@@ -51,6 +51,45 @@
   font-size: 0.8rem;
 }
 
+select.py-input,
+select.tkt-select {
+  color-scheme: dark;
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: #0b1528;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%23cbd5e1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 30px;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  color: #f8fafc;
+  cursor: pointer;
+  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+select.py-input:hover,
+select.tkt-select:hover {
+  background-color: #0f1f3a;
+  border-color: rgba(56, 189, 248, 0.78);
+}
+select.py-input:focus,
+select.tkt-select:focus {
+  outline: none;
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.28);
+}
+select.py-input option,
+select.tkt-select option {
+  background-color: #0b1528;
+  color: #f1f5f9;
+  font-family: var(--font-mono);
+  padding: 6px 8px;
+}
+select.py-input option:checked,
+select.tkt-select option:checked {
+  background-color: #0284c7;
+  color: #ffffff;
+}
+
 .py-slider { width: 100%; accent-color: var(--era-accent); cursor: pointer; }
 
 /* String Slicer Ruler */

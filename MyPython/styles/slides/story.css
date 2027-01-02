@@ -196,22 +196,24 @@
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  height: calc(100vh - var(--hud-height) - var(--footer-height) - 20px);
-  max-height: 760px;
+  height: calc(100vh - var(--hud-height) - var(--footer-height) - 44px);
+  max-height: calc(100vh - var(--hud-height) - var(--footer-height) - 44px);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   overflow: hidden;
+  box-sizing: border-box;
 }
 
 .tr3d-topbar {
   width: 100%;
   min-width: 0;
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .coach-banner {
@@ -253,13 +255,224 @@
 .tr3d-sep { width: 1px; height: 18px; background: rgba(255, 255, 255, 0.16); margin: 0 2px; }
 
 .tr3d-grid {
-  flex: 1;
+  flex: 1 1 0;
   min-height: 0;
+  height: 100%;
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 2.85fr) minmax(248px, 1fr);
+  grid-template-columns: minmax(0, 2.7fr) minmax(228px, 0.92fr) 98px;
+  grid-template-rows: minmax(0, 1fr);
   gap: 8px;
   align-items: stretch;
+  overflow: hidden;
+}
+
+/* Brushed-Steel Skeuomorphic WAP-7 Master Controller Lever */
+.tr3d-throttle {
+  position: relative;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 8px 6px 7px;
+  border-radius: 14px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 3px),
+    linear-gradient(180deg, #1d2636 0%, #0d1422 50%, #0a101b 100%);
+  border: 1.5px solid rgba(148, 163, 184, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -2px 6px rgba(0, 0, 0, 0.6), 0 12px 28px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  user-select: none;
+  box-sizing: border-box;
+}
+.tr3d-throttle::before,
+.tr3d-throttle::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  height: 5px;
+  background:
+    radial-gradient(circle at 3px 2.5px, #94a3b8 0 1.4px, #334155 1.8px 2.5px, transparent 2.8px),
+    radial-gradient(circle at calc(100% - 3px) 2.5px, #94a3b8 0 1.4px, #334155 1.8px 2.5px, transparent 2.8px);
+  pointer-events: none;
+}
+.tr3d-throttle::before { top: 5px; }
+.tr3d-throttle::after { bottom: 5px; }
+
+.tr3d-th-head { display: flex; flex-direction: column; align-items: center; line-height: 1.0; flex: 0 0 auto; }
+.tr3d-th-title { font-size: 0.52rem; font-weight: 800; letter-spacing: 0.16em; color: #94a3b8; }
+.tr3d-th-spd { font-size: 1.18rem; font-weight: 800; color: #4ade80; text-shadow: 0 0 10px rgba(74, 222, 128, 0.42); margin-top: 2px; }
+.tr3d-th-unit { font-size: 0.5rem; color: #64748b; }
+
+.tr3d-th-body {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 0;
+  box-sizing: border-box;
+}
+
+.tr3d-lever-gate {
+  position: relative;
+  width: 48px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.tr3d-lever-slot {
+  position: relative;
+  width: 14px;
+  height: 100%;
+  border-radius: 999px;
+  background:
+    repeating-linear-gradient(180deg, rgba(255,255,255,0.10) 0px, rgba(255,255,255,0.10) 1px, transparent 1px, transparent 10%),
+    linear-gradient(90deg, #03060c 0%, #0a101d 50%, #03060c 100%);
+  border: 1.5px solid #334155;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.95), 0 0 0 2px rgba(15, 23, 42, 0.85);
+  overflow: hidden;
+}
+.tr3d-lever-neutral-line {
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: 80%; /* notch 0 sits 2/10 above B2 */
+  height: 2px;
+  background: #facc15;
+  box-shadow: 0 0 6px #facc15;
+  z-index: 2;
+}
+.tr3d-lever-fill {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: 20%;
+  height: 0%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #34d399, #059669);
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.65);
+  transition: height 90ms ease, bottom 90ms ease, background 120ms ease;
+}
+
+/* Real 3D-shaded Locomotive T-Handle Grip */
+.tr3d-lever-handle {
+  position: absolute;
+  left: 50%;
+  top: 80%; /* updated dynamically via JS */
+  width: 46px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+  transition: top 90ms cubic-bezier(0.22, 1, 0.36, 1);
+  outline: none;
+}
+.tr3d-lever-handle.is-dragging { transition: none; }
+.tr3d-lever-shaft {
+  position: absolute;
+  width: 10px;
+  height: 30px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #475569 0%, #e2e8f0 42%, #94a3b8 68%, #1e293b 100%);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.7);
+  z-index: 1;
+}
+.tr3d-lever-grip {
+  position: relative;
+  width: 44px;
+  height: 20px;
+  border-radius: 7px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.08) 0px, rgba(255,255,255,0.08) 1.5px, rgba(0,0,0,0.4) 1.5px, rgba(0,0,0,0.4) 4px),
+    linear-gradient(180deg, #475569 0%, #1e293b 28%, #090d16 74%, #020617 100%);
+  border: 1.5px solid #94a3b8;
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.32),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.85),
+    0 5px 12px rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+.tr3d-lever-grip::before,
+.tr3d-lever-grip::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  width: 4px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #e2e8f0, #64748b, #1e293b);
+}
+.tr3d-lever-grip::before { left: 2px; }
+.tr3d-lever-grip::after { right: 2px; }
+.tr3d-lever-led {
+  width: 18px;
+  height: 4px;
+  border-radius: 999px;
+  background: #facc15;
+  box-shadow: 0 0 8px #facc15;
+}
+.tr3d-lever-handle:focus-visible .tr3d-lever-grip {
+  border-color: #facc15;
+  box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.45), 0 5px 12px rgba(0, 0, 0, 0.85);
+}
+.tr3d-th-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tr3d-th-ticks {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0;
+  height: 100%;
+}
+.tr3d-tick {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(15, 23, 42, 0.82);
+  color: #94a3b8;
+  font-family: var(--font-mono);
+  font-size: 0.54rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 3px 5px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 120ms ease;
+}
+.tr3d-tick.is-pwr:hover { border-color: #10b981; color: #6ee7b7; }
+.tr3d-tick.is-brk:hover { border-color: #fb7185; color: #fda4af; }
+.tr3d-tick.is-active { background: #facc15; border-color: #facc15; color: #06101c; box-shadow: 0 0 8px rgba(250, 204, 21, 0.45); }
+.tr3d-th-badge {
+  flex: 0 0 auto;
+  width: 100%;
+  text-align: center;
+  padding: 3px 4px;
+  border-radius: 6px;
+  background: rgba(2, 6, 23, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  font-size: 0.5rem;
+  font-weight: 800;
+  color: #cbd5e1;
+  white-space: nowrap;
 }
 
 .tr3d-viewport-wrap {
@@ -308,19 +521,21 @@
 
 .tr3d-side {
   min-height: 0;
+  height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
+  overflow: hidden;
 }
 
 .tr3d-info-card {
-  flex: 1;
+  flex: 1 1 0;
   min-height: 0;
   overflow-y: auto;
   border-radius: 14px;
   border: 1.5px solid var(--pc, rgba(250, 204, 21, 0.48));
   background: linear-gradient(155deg, rgba(11, 21, 40, 0.96), rgba(5, 11, 22, 0.98));
-  padding: 12px;
+  padding: 10px 11px;
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -368,6 +583,97 @@
   color: #06101c;
 }
 
+/* Compact Authentic Red-and-White Boarding Pass Ticket inside Ticket Counter */
+.tr-tkt-card {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f8fafc;
+  color: #0f172a;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.tr-tkt-head {
+  background: linear-gradient(90deg, #b91c1c, #dc2626);
+  color: #fff;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.tr-tkt-head-left { display: flex; flex-direction: column; line-height: 1.05; }
+.tr-tkt-head-left strong { font-family: var(--font-display); font-size: 0.72rem; font-weight: 800; }
+.tr-tkt-head-left span { font-family: var(--font-mono); font-size: 0.5rem; opacity: 0.9; }
+.tr-tkt-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+.tr-tkt-body {
+  position: relative;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px 10px;
+  align-items: stretch;
+}
+.tr-tkt-body::before,
+.tr-tkt-body::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #081122;
+  transform: translateY(-50%);
+}
+.tr-tkt-body::before { left: -6px; }
+.tr-tkt-body::after { right: -6px; }
+.tr-tkt-barcode {
+  border-right: 1.5px dashed #94a3b8;
+  padding-right: 6px;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      #0f172a 0px, #0f172a 2px,
+      transparent 2px, transparent 4px,
+      #0f172a 4px, #0f172a 5px,
+      transparent 5px, transparent 8px,
+      #0f172a 8px, #0f172a 11px,
+      transparent 11px, transparent 13px
+    );
+  background-clip: content-box;
+  min-height: 68px;
+}
+.tr-tkt-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px 6px;
+  font-family: var(--font-mono);
+}
+.tr-tkt-field { display: flex; flex-direction: column; line-height: 1.15; }
+.tr-tkt-field small { font-size: 0.44rem; font-weight: 700; color: #64748b; letter-spacing: 0.04em; }
+.tr-tkt-field b { font-size: 0.62rem; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tr-tkt-field.is-wide { grid-column: span 2; }
+.tr-tkt-foot {
+  border-top: 1px dashed #cbd5e1;
+  background: #f1f5f9;
+  padding: 3px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.48rem;
+  color: #475569;
+}
+.tr-tkt-foot strong { color: #15803d; font-weight: 800; }
+
 .stop-chips { display: flex; flex-direction: column; gap: 5px; }
 .stop-chip {
   text-align: left;
@@ -402,9 +708,13 @@
 .board-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
 
 @media (max-width: 920px) {
-  .tr3d-slide { height: auto; max-height: none; }
-  .tr3d-grid { grid-template-columns: 1fr; }
+  .tr3d-slide { height: auto; max-height: none; overflow: visible; }
+  .tr3d-topbar { flex-wrap: wrap; }
+  .tr3d-grid { grid-template-columns: 1fr; grid-template-rows: auto; overflow: visible; }
   .tr3d-viewport-wrap { height: 340px; }
+  .tr3d-throttle { flex-direction: row; padding: 8px 12px; height: auto; }
+  .tr3d-th-body { min-height: 0; padding: 0 8px; }
+  .tr3d-lever-gate { height: 140px; }
 }
 
 /* ==================== EP 03: 3-CHAPTER INTERACTIVE STORY STAGE ==================== */

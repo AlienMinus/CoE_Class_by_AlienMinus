@@ -286,50 +286,64 @@ export function buildCoachSideTextures(coach) {
     em.ctx.fillStyle = '#fb7185';
     em.ctx.fillText('ETL · BCN', w * 0.5, 184);
   } else {
-    const winCount = coach.kind === 'vistadome' ? 5 : 6;
+    const isVista = coach.kind === 'vistadome';
+    const isAC = /3E|3A|2A|1A|CC|EC|EA/.test(coach.code);
+    const hasBars = !isAC && !isVista && coach.kind !== 'pantry' && coach.kind !== 'slr';
+    const winCount = isVista ? 5 : 6;
     const startX = 164;
     const span = w - 328;
     const step = span / winCount;
     const ww = step - 18;
     for (let i = 0; i < winCount; i++) {
       const wx = startX + i * step;
-      const wy = coach.kind === 'vistadome' ? 98 : 112;
-      const wh = coach.kind === 'vistadome' ? 114 : 92;
+      const wy = isVista ? 88 : 108;
+      const wh = isVista ? 132 : 102;
+      const seedBase = i * 9.3 + coach.code.charCodeAt(0);
 
-      // Dark tinted frame + warm interior depth
+      // Outer dark metallic rubber bezel frame around cutout
       col.ctx.fillStyle = '#0a1220';
-      col.ctx.fillRect(wx - 4, wy - 4, ww + 8, wh + 8);
-      const wg = col.ctx.createLinearGradient(wx, wy, wx, wy + wh);
-      wg.addColorStop(0, '#fff3c4');
-      wg.addColorStop(0.55, '#fbbf24');
-      wg.addColorStop(1, '#7c3aed');
-      col.ctx.fillStyle = wg;
-      col.ctx.fillRect(wx, wy, ww, wh);
+      col.ctx.fillRect(wx - 5, wy - 5, ww + 10, wh + 10);
+      col.ctx.strokeStyle = isVista ? 'rgba(186,230,253,0.55)' : 'rgba(148,163,184,0.35)';
+      col.ctx.lineWidth = 2;
+      col.ctx.strokeRect(wx - 3, wy - 3, ww + 6, wh + 6);
 
-      // Subtle glossy rain glass reflection streak
-      col.ctx.fillStyle = 'rgba(255,255,255,0.22)';
-      col.ctx.beginPath();
-      col.ctx.moveTo(wx + 8, wy);
-      col.ctx.lineTo(wx + 24, wy);
-      col.ctx.lineTo(wx + 6, wy + wh);
-      col.ctx.lineTo(wx, wy + wh);
-      col.ctx.fill();
+      // REAL alpha-transparent cutout opening (used with alphaTest: 0.5!) so 3D people inside are visible!
+      col.ctx.clearRect(wx, wy, ww, wh);
+      em.ctx.fillStyle = '#000000';
+      em.ctx.fillRect(wx, wy, ww, wh);
 
-      // Passenger / berth silhouette inside
-      col.ctx.fillStyle = 'rgba(15, 23, 42, 0.42)';
-      col.ctx.fillRect(wx + ww * 0.14, wy + wh * 0.54, ww * 0.72, wh * 0.46);
-
-      // Emissive warm cabin glow (varying slightly per window so train feels alive!)
-      const bright = hash(i * 9.3 + coach.code.charCodeAt(0)) > 0.16;
-      if (bright) {
-        const eg = em.ctx.createLinearGradient(wx, wy, wx, wy + wh);
-        eg.addColorStop(0, coach.kind === 'pantry' ? '#ffedd5' : '#fef3c7');
-        eg.addColorStop(0.6, coach.kind === 'pantry' ? '#f97316' : '#d97706');
-        eg.addColorStop(1, '#1e1b4b');
-        em.ctx.fillStyle = eg;
-        em.ctx.fillRect(wx, wy, ww, wh);
+      // AC Coaches: realistic pleated roller-blind window screen partially drawn at top (lower half open & clear!)
+      if (isAC) {
+        const blindFrac = 0.22 + hash(seedBase + 2.7) * 0.30; // 22%–52% pulled down
+        const bhPx = Math.round(wh * blindFrac);
+        // Side guide rails
+        col.ctx.fillStyle = '#1e293b';
+        col.ctx.fillRect(wx, wy, 4, wh);
+        col.ctx.fillRect(wx + ww - 4, wy, 4, wh);
+        // Opaque pleated roller screen fabric
+        const bg = col.ctx.createLinearGradient(wx, wy, wx, wy + bhPx);
+        bg.addColorStop(0, '#cbd5e1');
+        bg.addColorStop(0.5, '#94a3b8');
+        bg.addColorStop(1, '#64748b');
+        col.ctx.fillStyle = bg;
+        col.ctx.fillRect(wx + 3, wy, ww - 6, bhPx);
+        // Horizontal micro-slat pleats across AC window screen
+        for (let py = wy + 6; py < wy + bhPx - 3; py += 7) {
+          col.ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+          col.ctx.fillRect(wx + 3, py, ww - 6, 2);
+        }
+        // Bottom weighted pull bar on screen
+        col.ctx.fillStyle = '#0f172a';
+        col.ctx.fillRect(wx + 2, wy + bhPx - 4, ww - 4, 4);
+      } else if (hasBars) {
+        // Non-AC Sleeper / GS / 2S thin horizontal Indian Railways safety bars
+        col.ctx.fillStyle = '#1f2937';
+        for (let by = wy + 22; by < wy + wh - 10; by += 22) {
+          col.ctx.fillRect(wx, by, ww, 3.5);
+        }
       }
-      // Window glass is ultra smooth
+
+      // Window glass is ultra smooth where frames/bars exist
       rough.ctx.fillStyle = '#0c0c0c';
       rough.ctx.fillRect(wx, wy, ww, wh);
       bump.ctx.fillStyle = '#202020';
@@ -528,6 +542,108 @@ export function buildTailXTexture() {
   ctx.moveTo(24, 24); ctx.lineTo(s - 24, s - 24);
   ctx.moveTo(s - 24, 24); ctx.lineTo(24, s - 24);
   ctx.stroke();
+  return finalizeTex(c);
+}
+/** High-detail procedural Full Moon surface texture (maria seas, ray craters, micro-regolith) */
+export function buildMoonTextures() {
+  const w = 512, h = 256;
+  const col = makeCanvas(w, h);
+  const bump = makeCanvas(w, h);
+
+  // Warm silvery-grey highland regolith base
+  col.ctx.fillStyle = '#cfd6df';
+  col.ctx.fillRect(0, 0, w, h);
+  bump.ctx.fillStyle = '#909090';
+  bump.ctx.fillRect(0, 0, w, h);
+
+  // Subtle regional brightness mottling
+  for (let i = 0; i < 240; i++) {
+    const x = hash(i * 3.7) * w;
+    const y = hash(i * 8.1) * h;
+    const r = 16 + hash(i * 5.3) * 44;
+    const bright = hash(i * 11.7) > 0.5;
+    const g = col.ctx.createRadialGradient(x, y, 2, x, y, r);
+    g.addColorStop(0, bright ? 'rgba(235,240,248,0.16)' : 'rgba(130,142,158,0.18)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    col.ctx.fillStyle = g;
+    col.ctx.beginPath(); col.ctx.arc(x, y, r, 0, Math.PI * 2); col.ctx.fill();
+  }
+
+  // Dark basaltic lunar maria (iconic "Face of the Moon" seas)
+  const maria = [
+    [0.39, 0.38, 56, 40], [0.47, 0.33, 42, 34], [0.54, 0.44, 48, 36],
+    [0.62, 0.40, 32, 26], [0.42, 0.52, 38, 28], [0.51, 0.56, 26, 20],
+    [0.34, 0.48, 30, 34], [0.59, 0.54, 24, 18], [0.48, 0.45, 28, 24],
+  ];
+  maria.forEach(([ux, uy, rx, ry], mi) => {
+    const cx = ux * w, cy = uy * h;
+    const mg = col.ctx.createRadialGradient(cx, cy, 4, cx, cy, Math.max(rx, ry));
+    mg.addColorStop(0, 'rgba(72, 82, 98, 0.68)');
+    mg.addColorStop(0.6, 'rgba(92, 102, 118, 0.42)');
+    mg.addColorStop(1, 'rgba(110, 120, 134, 0)');
+    col.ctx.fillStyle = mg;
+    col.ctx.beginPath(); col.ctx.ellipse(cx, cy, rx, ry, hash(mi * 7.1) * 1.4, 0, Math.PI * 2); col.ctx.fill();
+    bump.ctx.fillStyle = 'rgba(65,65,65,0.45)';
+    bump.ctx.beginPath(); bump.ctx.ellipse(cx, cy, rx * 0.85, ry * 0.85, hash(mi * 7.1) * 1.4, 0, Math.PI * 2); bump.ctx.fill();
+  });
+
+  // Multi-scale impact craters with bright raised ejecta rims & shaded bowls
+  for (let i = 0; i < 190; i++) {
+    const cx = hash(i * 13.3 + 2) * w;
+    const cy = 14 + hash(i * 7.9 + 5) * (h - 28);
+    const r = i < 18 ? 7 + hash(i * 4.1) * 13 : 1.5 + hash(i * 2.9) * 5.2;
+    // Outer bright rim
+    col.ctx.strokeStyle = `rgba(242, 246, 252, ${i < 18 ? 0.52 : 0.30})`;
+    col.ctx.lineWidth = Math.max(1, r * 0.18);
+    col.ctx.beginPath(); col.ctx.arc(cx, cy, r, 0, Math.PI * 2); col.ctx.stroke();
+    // Inner shaded bowl
+    const cg = col.ctx.createRadialGradient(cx - r * 0.2, cy - r * 0.2, 0.5, cx, cy, r);
+    cg.addColorStop(0, 'rgba(95, 106, 122, 0.42)');
+    cg.addColorStop(1, 'rgba(130, 140, 155, 0.0)');
+    col.ctx.fillStyle = cg;
+    col.ctx.beginPath(); col.ctx.arc(cx, cy, r * 0.92, 0, Math.PI * 2); col.ctx.fill();
+
+    bump.ctx.fillStyle = 'rgba(40,40,40,0.48)';
+    bump.ctx.beginPath(); bump.ctx.arc(cx, cy, r * 0.82, 0, Math.PI * 2); bump.ctx.fill();
+    bump.ctx.strokeStyle = 'rgba(230,230,230,0.55)';
+    bump.ctx.lineWidth = Math.max(1, r * 0.16);
+    bump.ctx.beginPath(); bump.ctx.arc(cx, cy, r, 0, Math.PI * 2); bump.ctx.stroke();
+  }
+
+  // Prominent bright Tycho-style ejecta ray crater on southern hemisphere
+  const tx = w * 0.50, ty = h * 0.72;
+  for (let rIdx = 0; rIdx < 12; rIdx++) {
+    const ang = (rIdx / 12) * Math.PI * 2 + hash(rIdx * 3.1) * 0.3;
+    const len = 28 + hash(rIdx * 9.7) * 52;
+    const rg = col.ctx.createLinearGradient(tx, ty, tx + Math.cos(ang) * len, ty + Math.sin(ang) * len);
+    rg.addColorStop(0, 'rgba(248, 250, 255, 0.45)');
+    rg.addColorStop(1, 'rgba(248, 250, 255, 0)');
+    col.ctx.strokeStyle = rg;
+    col.ctx.lineWidth = 1.6 + hash(rIdx) * 1.4;
+    col.ctx.beginPath(); col.ctx.moveTo(tx, ty); col.ctx.lineTo(tx + Math.cos(ang) * len, ty + Math.sin(ang) * len); col.ctx.stroke();
+  }
+  col.ctx.fillStyle = 'rgba(245, 248, 255, 0.75)';
+  col.ctx.beginPath(); col.ctx.arc(tx, ty, 5.2, 0, Math.PI * 2); col.ctx.fill();
+
+  return {
+    map: finalizeTex(col.c, { anisotropy: 4 }),
+    bumpMap: finalizeTex(bump.c, { color: false, anisotropy: 4 }),
+  };
+}
+
+/** Soft multi-stop radial atmospheric glow corona sprite surrounding the Moon */
+export function buildMoonCoronaTexture() {
+  const s = 256;
+  const { c, ctx } = makeCanvas(s, s);
+  ctx.clearRect(0, 0, s, s);
+  const g = ctx.createRadialGradient(s / 2, s / 2, 10, s / 2, s / 2, s / 2);
+  g.addColorStop(0.0, 'rgba(235, 244, 255, 0.85)');
+  g.addColorStop(0.22, 'rgba(186, 214, 255, 0.42)');
+  g.addColorStop(0.48, 'rgba(96, 148, 224, 0.14)');
+  g.addColorStop(0.75, 'rgba(40, 82, 148, 0.04)');
+  g.addColorStop(1.0, 'rgba(10, 24, 52, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, s, s);
   return finalizeTex(c);
 }
 
@@ -773,3 +889,221 @@ export function buildSteamPuffTexture() {
   }
   return finalizeTex(c);
 }
+/** Deep-fissured Himalayan pine bark PBR texture set (map + bumpMap + roughnessMap) */
+export function buildBarkTextures() {
+  const w = 256, h = 512;
+  const col = makeCanvas(w, h);
+  const bump = makeCanvas(w, h);
+  const rough = makeCanvas(w, h);
+
+  col.ctx.fillStyle = '#3b2416';
+  col.ctx.fillRect(0, 0, w, h);
+  bump.ctx.fillStyle = '#707070';
+  bump.ctx.fillRect(0, 0, w, h);
+  rough.ctx.fillStyle = '#e0e0e0';
+  rough.ctx.fillRect(0, 0, w, h);
+
+  // Vertical flaky bark ridges + dark resin fissures
+  for (let i = 0; i < 160; i++) {
+    const x = hash(i * 4.3) * w;
+    const y = hash(i * 9.1) * h;
+    const bw = 6 + hash(i * 2.7) * 18;
+    const bh = 28 + hash(i * 6.9) * 84;
+    const dark = hash(i * 11.3) > 0.42;
+    const shade = dark ? Math.floor(28 + hash(i) * 26) : Math.floor(68 + hash(i) * 34);
+    col.ctx.fillStyle = `rgb(${shade + 18}, ${shade + 4}, ${Math.max(10, shade - 10)})`;
+    col.ctx.fillRect(x, y, bw, bh);
+    bump.ctx.fillStyle = dark ? '#2a2a2a' : '#c8c8c8';
+    bump.ctx.fillRect(x, y, bw, bh);
+    rough.ctx.fillStyle = dark ? '#f4f4f4' : '#c2c2c2';
+    rough.ctx.fillRect(x, y, bw, bh);
+  }
+  // Subtle damp mossy specks near lower trunk
+  for (let i = 0; i < 90; i++) {
+    const x = hash(i * 19.7) * w;
+    const y = h * 0.55 + hash(i * 5.3) * h * 0.45;
+    col.ctx.fillStyle = `rgba(38, 72, 42, ${0.18 + hash(i) * 0.25})`;
+    col.ctx.beginPath();
+    col.ctx.arc(x, y, 4 + hash(i * 3.1) * 10, 0, Math.PI * 2);
+    col.ctx.fill();
+  }
+
+  return {
+    map: finalizeTex(col.c, { repeatX: 2, repeatY: 2 }),
+    bumpMap: finalizeTex(bump.c, { repeatX: 2, repeatY: 2, color: false }),
+    roughnessMap: finalizeTex(rough.c, { repeatX: 2, repeatY: 2, color: false }),
+  };
+}
+
+/** Alpha-cutout pine bough card with real radiating needle tufts, twigs & frost tips */
+export function buildPineBoughTexture({ snowy = false } = {}) {
+  const s = 256;
+  const { c, ctx } = makeCanvas(s, s);
+  ctx.clearRect(0, 0, s, s);
+
+  const cx = s * 0.5;
+  const baseY = s * 0.94;
+  // Woody central twig stem radiating upward
+  ctx.strokeStyle = '#3a2214';
+  ctx.lineWidth = 7;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx, baseY);
+  ctx.quadraticCurveTo(cx + 3, s * 0.48, cx - 2, s * 0.08);
+  ctx.stroke();
+
+  // Branchlets fanning outward left & right packed with sharp individual pine needles
+  const branches = 11;
+  for (let b = 0; b < branches; b++) {
+    const t = b / (branches - 1);
+    const py = baseY - t * (s * 0.78);
+    const span = (1.0 - t * 0.72) * (s * 0.43);
+    [-1, 1].forEach((side) => {
+      const ang = -Math.PI * 0.5 + side * (0.48 + (1 - t) * 0.58);
+      const ex = cx + Math.cos(ang) * span;
+      const ey = py + Math.sin(ang) * span * 0.55;
+      ctx.strokeStyle = '#2f1b10';
+      ctx.lineWidth = Math.max(1.8, (1 - t) * 4.5);
+      ctx.beginPath();
+      ctx.moveTo(cx, py);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+
+      // Individual sharp evergreen needle strokes
+      const needles = Math.floor(26 - t * 10);
+      for (let n = 0; n < needles; n++) {
+        const nt = n / Math.max(1, needles - 1);
+        const nx = cx + (ex - cx) * nt;
+        const ny = py + (ey - py) * nt;
+        const nAng = ang + (n % 2 === 0 ? 1 : -1) * (0.45 + hash(b * 31 + n) * 0.55);
+        const nLen = (16 + hash(b * 17 + n * 3) * 18) * (1 - t * 0.35);
+        const shade = Math.floor(22 + nt * 34 + t * 24 + (snowy ? 45 : 0));
+        const r = snowy && nt > 0.62 ? 198 : Math.min(255, shade - 4);
+        const g = snowy && nt > 0.62 ? 216 : Math.min(255, shade + 34);
+        const bl = snowy && nt > 0.62 ? 236 : Math.min(255, shade + 14);
+        ctx.strokeStyle = `rgb(${r},${g},${bl})`;
+        ctx.lineWidth = snowy && nt > 0.65 ? 3.2 : 2.6;
+        ctx.beginPath();
+        ctx.moveTo(nx, ny);
+        ctx.lineTo(nx + Math.cos(nAng) * nLen, ny + Math.sin(nAng) * nLen);
+        ctx.stroke();
+      }
+    });
+  }
+  return finalizeTex(c, { anisotropy: 4 });
+}
+
+/** Realistic human face canvas texture mapped onto sculpted head spheres (front at u=0.25 or centered) */
+export function buildFaceTexture(skinHex = '#d4a373', { hasBeard = false, hasMustache = false, lipHex = '#9a5a52' } = {}) {
+  const w = 256, h = 128;
+  const { c, ctx } = makeCanvas(w, h);
+  ctx.fillStyle = skinHex;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle warm vertical subsurface shading (forehead lit, jaw slightly shaded)
+  const sg = ctx.createLinearGradient(0, 0, 0, h);
+  sg.addColorStop(0, 'rgba(255,240,220,0.14)');
+  sg.addColorStop(0.55, 'rgba(0,0,0,0)');
+  sg.addColorStop(1, 'rgba(55,28,16,0.22)');
+  ctx.fillStyle = sg;
+  ctx.fillRect(0, 0, w, h);
+
+  // Three.js SphereGeometry UV center (u=0.25 faces +Z after rotateY(-PI/2) we center face at u=0.5!)
+  const fx = w * 0.5;
+  const fy = h * 0.48;
+
+  // Soft rosy cheek blush
+  [-18, 18].forEach((ox) => {
+    const cg = ctx.createRadialGradient(fx + ox, fy + 10, 1, fx + ox, fy + 10, 12);
+    cg.addColorStop(0, 'rgba(185, 86, 78, 0.24)');
+    cg.addColorStop(1, 'rgba(185, 86, 78, 0)');
+    ctx.fillStyle = cg;
+    ctx.beginPath(); ctx.arc(fx + ox, fy + 10, 12, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // Eyebrows
+  ctx.strokeStyle = '#1f1612';
+  ctx.lineWidth = 3.2;
+  ctx.lineCap = 'round';
+  [-12, 12].forEach((ox, i) => {
+    ctx.beginPath();
+    ctx.moveTo(fx + ox - 7, fy - 7);
+    ctx.quadraticCurveTo(fx + ox, fy - 11, fx + ox + 7, fy - 7 + (i === 0 ? 1 : -1));
+    ctx.stroke();
+  });
+
+  // Expressive eyes (sclera, dark iris, bright catchlight glint)
+  [-12, 12].forEach((ox) => {
+    ctx.fillStyle = '#f1f5f9';
+    ctx.beginPath(); ctx.ellipse(fx + ox, fy - 1, 6.2, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1c120d';
+    ctx.beginPath(); ctx.arc(fx + ox, fy - 1, 2.8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(fx + ox + 1.0, fy - 2.1, 0.95, 0, Math.PI * 2); ctx.fill();
+    // Upper lash line
+    ctx.strokeStyle = '#140d0a';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(fx + ox, fy - 1, 6.2, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
+  });
+
+  // Subtle nose bridge & nostril shadow
+  ctx.strokeStyle = 'rgba(65, 34, 20, 0.25)';
+  ctx.lineWidth = 2.0;
+  ctx.beginPath(); ctx.moveTo(fx - 1, fy + 1); ctx.lineTo(fx - 1, fy + 10); ctx.stroke();
+  ctx.fillStyle = 'rgba(52, 24, 14, 0.35)';
+  ctx.beginPath(); ctx.arc(fx - 3.2, fy + 11.5, 1.4, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(fx + 3.2, fy + 11.5, 1.4, 0, Math.PI * 2); ctx.fill();
+
+  // Optional neat mustache / stubble beard
+  if (hasBeard) {
+    ctx.fillStyle = 'rgba(28, 22, 19, 0.56)';
+    ctx.beginPath();
+    ctx.ellipse(fx, fy + 26, 22, 14, 0, 0, Math.PI);
+    ctx.fill();
+  }
+  if (hasMustache || hasBeard) {
+    ctx.strokeStyle = '#1e1612';
+    ctx.lineWidth = 3.0;
+    ctx.beginPath();
+    ctx.moveTo(fx - 9, fy + 17);
+    ctx.quadraticCurveTo(fx, fy + 14.5, fx + 9, fy + 17);
+    ctx.stroke();
+  }
+
+  // Natural gentle smile lips
+  ctx.strokeStyle = lipHex;
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(fx - 7.5, fy + 20.5);
+  ctx.quadraticCurveTo(fx, fy + 24.5, fx + 7.5, fy + 20.5);
+  ctx.stroke();
+
+  return finalizeTex(c);
+}
+
+/** Shared woven wool/twill fabric micro-bump & roughness map for realistic clothing */
+export function buildFabricTextures() {
+  const s = 128;
+  const bump = makeCanvas(s, s);
+  const rough = makeCanvas(s, s);
+  bump.ctx.fillStyle = '#808080';
+  bump.ctx.fillRect(0, 0, s, s);
+  rough.ctx.fillStyle = '#d4d4d4';
+  rough.ctx.fillRect(0, 0, s, s);
+
+  for (let y = 0; y < s; y += 2) {
+    for (let x = 0; x < s; x += 2) {
+      const twill = ((x + y) % 4 === 0);
+      const n = Math.floor(110 + hash(x * 7 + y * 13) * 35);
+      bump.ctx.fillStyle = twill ? `rgb(${n + 30},${n + 30},${n + 30})` : `rgb(${n - 20},${n - 20},${n - 20})`;
+      bump.ctx.fillRect(x, y, 2, 2);
+      rough.ctx.fillStyle = twill ? '#c4c4c4' : '#ebebeb';
+      rough.ctx.fillRect(x, y, 2, 2);
+    }
+  }
+  return {
+    bumpMap: finalizeTex(bump.c, { repeatX: 3, repeatY: 3, color: false }),
+    roughnessMap: finalizeTex(rough.c, { repeatX: 3, repeatY: 3, color: false }),
+  };
+}
+

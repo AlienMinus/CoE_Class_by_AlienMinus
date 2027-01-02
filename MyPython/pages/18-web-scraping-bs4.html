@@ -1,40 +1,61 @@
-<section aria-label="Act V Episode 18 The Webpage Spider-Bot">
+<section aria-label="Act V Episode 18 Embedded Codeville Books Web Scraping Lab">
   <div class="story-slide">
     <div class="story-head" data-reveal style="--stagger:0">
-      <div class="story-eyebrow">Act V · Ep 18 · Lab 25 · Web Scraping (BeautifulSoup)</div>
-      <h2 class="story-title">The <span class="accent-text">Webpage Spider-Bot</span></h2>
+      <div class="story-eyebrow">Act V · Ep 18 · Lab 25 · Embedded Live Webpage Scraping</div>
+      <h2 class="story-title">Scrape <span class="accent-text">Codeville Books</span> Live</h2>
     </div>
 
-    <div class="story-stage" style="display:flex; flex-direction:column; gap:12px;" data-reveal style="--stagger:1">
-      <div class="ui-btn-row" style="justify-content:center;">
-        <button type="button" class="ui-btn is-active" data-bs="h3">🕷 Grab &lt;h3&gt; Title</button>
-        <button type="button" class="ui-btn" data-bs="p">🕷 Grab all &lt;p&gt;</button>
-        <button type="button" class="ui-btn" data-bs="a">🕷 Grab &lt;a&gt; Link</button>
-        <button type="button" class="ui-btn" data-bs="parent">🕷 Climb to .parent</button>
+    <div class="story-stage" style="display:flex; flex-direction:column; gap:7px;" data-reveal style="--stagger:1">
+      <!-- All 10 Core Lab 25 Web Scraping Concepts -->
+      <div class="ui-btn-row" style="justify-content:center; flex-wrap:wrap; gap:4px;">
+        <button type="button" class="ui-btn is-active" data-bs="parse">1. Parse</button>
+        <button type="button" class="ui-btn" data-bs="find">2. .find()</button>
+        <button type="button" class="ui-btn" data-bs="findall">3. .find_all()</button>
+        <button type="button" class="ui-btn" data-bs="filter">4. class_ Filter</button>
+        <button type="button" class="ui-btn" data-bs="attrs">5. ['href']</button>
+        <button type="button" class="ui-btn" data-bs="imgs">6. &lt;img&gt; src</button>
+        <button type="button" class="ui-btn" data-bs="text">7. .text vs Tag</button>
+        <button type="button" class="ui-btn" data-bs="tree">8. Tree Nav</button>
+        <button type="button" class="ui-btn" data-bs="table">9. &lt;table&gt;</button>
+        <button type="button" class="ui-btn" data-bs="custom">10. Custom CSS</button>
       </div>
 
-      <div style="display:grid; grid-template-columns:1.05fr 0.95fr; gap:12px; align-items:stretch;">
-        <div class="mini-browser">
-          <div class="mini-browser-bar"><span>🔴 🟡 🟢</span><span>https://codeville-hoops.example/player</span></div>
-          <div id="bs-card" class="mini-card">
-            <h3 id="bs-h3" class="mini-el" style="font-family:var(--font-display); font-size:1.15rem; color:#f8fafc;">LeBron James</h3>
-            <p id="bs-p1" class="mini-el" style="font-size:0.82rem; color:#cbd5e1;">Salary: $47.6M</p>
-            <p id="bs-p2" class="mini-el" style="font-size:0.82rem; color:#cbd5e1;">Team: Lakers</p>
-            <a id="bs-a1" class="mini-el" href="#player" style="display:inline-block; font-size:0.78rem; color:#5eead4; text-decoration:underline; margin-top:4px;">Profile →</a>
+      <!-- Left: Embedded Live Webpage (iframe!) / Raw HTML Toggle | Right: Code & Output -->
+      <div style="display:grid; grid-template-columns:1.25fr 0.75fr; gap:10px; align-items:stretch;">
+        <div class="mini-browser" style="display:flex; flex-direction:column; height:320px; overflow:hidden;">
+          <div class="mini-browser-bar" style="justify-content:space-between; gap:8px; flex-shrink:0;">
+            <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">🟢 <strong>/python/assets/demo_bookstore.html</strong></span>
+            <div style="display:flex; gap:4px; flex-shrink:0;">
+              <button type="button" class="ui-btn is-active" data-bs-view="render" style="font-size:0.56rem; padding:2px 6px;">Live Page</button>
+              <button type="button" class="ui-btn" data-bs-view="html" style="font-size:0.56rem; padding:2px 6px;">Raw HTML</button>
+            </div>
           </div>
+          <iframe id="bs-iframe" title="Codeville Books Demo Storefront" src="/python/assets/demo_bookstore.html" style="flex:1; width:100%; border:0; background:#f8fafc;"></iframe>
+          <pre id="bs-html-view" class="mono" style="display:none; flex:1; overflow:auto; margin:0; padding:8px 10px; background:#060c18; color:#94a3b8; font-size:0.55rem; line-height:1.42; white-space:pre;"></pre>
         </div>
 
-        <div style="display:flex; flex-direction:column; gap:8px;">
-          <span class="mono" style="font-size:0.64rem; color:#5eead4; font-weight:700;">🧺 SPIDER’S HARVEST BASKET</span>
-          <pre id="bs-out" class="py-code" style="flex:1; color:#86efac; font-size:0.74rem;"></pre>
+        <div style="display:flex; flex-direction:column; gap:5px; height:320px;">
+          <div class="tr-code-head mono" style="display:flex; justify-content:space-between; align-items:center;">
+            <span id="bs-lbl" style="color:#7dd3fc;">1. FETCH &amp; PARSE</span>
+            <span id="bs-count" class="tr-out-chip is-ok">6 books</span>
+          </div>
+          <div id="bs-custom-bar" style="display:none; gap:5px;">
+            <input id="bs-sel-input" type="text" class="mono" value=".price" placeholder="Try: .price, .badge.hot, h3, td" style="flex:1; background:#071222; color:#f8fafc; border:1px solid #38bdf8; border-radius:6px; padding:4px 8px; font-size:0.62rem;" />
+            <button type="button" class="ui-btn" id="bs-run-sel" style="font-size:0.58rem; padding:3px 7px;">Run</button>
+          </div>
+          <pre id="bs-code" class="py-code" style="margin:0; font-size:0.57rem; line-height:1.40; color:#bae6fd; white-space:pre-wrap;"></pre>
+          <span class="mono" style="font-size:0.58rem; color:#5eead4; font-weight:700;">🧺 SCRAPED FROM LIVE IFRAME DOM</span>
+          <pre id="bs-out" class="py-code" style="margin:0; flex:1; overflow:auto; color:#86efac; font-size:0.59rem; line-height:1.38; white-space:pre-wrap;"></pre>
         </div>
       </div>
+
+      <div id="bs-note" class="mono" style="font-size:0.66rem; color:#fde047; text-align:center;"></div>
     </div>
 
     <div class="story-foot" data-reveal style="--stagger:2">
       <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
-      <div class="story-caption"><strong>Every webpage is a tree of boxes.</strong> BeautifulSoup sends a spider crawling through the tags so you can pluck out only the exact text you need!</div>
-      <div class="spell-pill">soup.find("h3").text</div>
+      <div class="story-caption"><strong>Real Embedded HTML Page:</strong> Every button queries the actual live <code>demo_bookstore.html</code> DOM inside the iframe — toggle <strong>Live Page</strong> ↔ <strong>Raw HTML</strong> to inspect the source!</div>
+      <div class="spell-pill">soup.find_all("article", class_="book-card")</div>
     </div>
   </div>
 </section>

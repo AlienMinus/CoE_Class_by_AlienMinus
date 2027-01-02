@@ -1,51 +1,83 @@
-<section aria-label="Act V Episode 19 The 3-Stage Data Factory">
+<section aria-label="Act V Episode 19 The 3D Data Engineering and ETL Factory">
   <div class="story-slide">
     <div class="story-head" data-reveal style="--stagger:0">
-      <div class="story-eyebrow">Act V · Ep 19 · Lab 26 · Data Engineering &amp; ETL</div>
-      <h2 class="story-title">The <span class="accent-text">3-Stage Data</span> Factory</h2>
+      <div class="story-eyebrow">Act V · Ep 19 · Lab 26 · Data Engineering, File Formats &amp; ETL</div>
+      <h2 class="story-title">The 3D <span class="accent-text">Data Engineering</span> Factory</h2>
     </div>
 
-    <div class="story-stage" style="display:flex; flex-direction:column; gap:12px;" data-reveal style="--stagger:1">
-      <div class="ui-btn-row" style="justify-content:center;">
-        <button type="button" class="ui-btn is-active" data-etl="0">1 · Extract Hopper</button>
-        <button type="button" class="ui-btn" data-etl="1">2 · Transform Wash</button>
-        <button type="button" class="ui-btn" data-etl="2">3 · Load Silo</button>
+    <div class="story-stage" style="display:flex; flex-direction:column; gap:7px;" data-reveal style="--stagger:1">
+      <!-- 4 Clean Sub-Section Tabs covering ALL of Lab 26 + Real-World Case -->
+      <div class="ui-btn-row" style="justify-content:center; flex-wrap:wrap; gap:6px; align-items:center;">
+        <button type="button" class="ui-btn is-active" data-etl-tab="etl" style="border-color:#38bdf8; font-weight:700;">1. Pipeline (E·T·L)</button>
+        <button type="button" class="ui-btn" data-etl-tab="formats" style="border-color:#a78bfa; font-weight:700;">2. File Formats</button>
+        <button type="button" class="ui-btn" data-etl-tab="clean" style="border-color:#facc15; font-weight:700;">3. Transform Steps</button>
+        <button type="button" class="ui-btn" data-etl-tab="case" style="border-color:#22c55e; font-weight:700;">4. Real Case: BrewHub</button>
+        <button type="button" class="ui-btn" id="etl-cam-btn">⌖ Cam</button>
       </div>
 
-      <svg viewBox="0 0 900 74" width="100%" height="64" aria-hidden="true">
-        <line x1="60" y1="37" x2="840" y2="37" stroke="#334155" stroke-width="8" stroke-linecap="round"/>
-        <circle r="10" fill="#38bdf8"><animateMotion dur="3.4s" repeatCount="indefinite" path="M60,37 L840,37"/></circle>
-        <circle r="10" fill="#facc15"><animateMotion dur="3.4s" begin="1.1s" repeatCount="indefinite" path="M60,37 L840,37"/></circle>
-        <circle r="10" fill="#22c55e"><animateMotion dur="3.4s" begin="2.2s" repeatCount="indefinite" path="M60,37 L840,37"/></circle>
-        <rect x="30" y="15" width="76" height="44" rx="10" fill="#0f2544" stroke="#38bdf8" stroke-width="2.5"/>
-        <text x="68" y="42" text-anchor="middle" font-family="monospace" font-size="11" fill="#7dd3fc" font-weight="700">CSV/API</text>
-        <rect x="412" y="15" width="76" height="44" rx="10" fill="#322305" stroke="#facc15" stroke-width="2.5"/>
-        <text x="450" y="42" text-anchor="middle" font-family="monospace" font-size="11" fill="#fde047" font-weight="700">CLEAN</text>
-        <rect x="794" y="15" width="76" height="44" rx="10" fill="#092919" stroke="#22c55e" stroke-width="2.5"/>
-        <text x="832" y="42" text-anchor="middle" font-family="monospace" font-size="11" fill="#86efac" font-weight="700">DB/PLOT</text>
-      </svg>
+      <!-- Tab 1: Extract -> Transform -> Load -->
+      <div id="etl-row-etl" class="ui-btn-row" style="justify-content:center; flex-wrap:wrap; gap:5px;">
+        <button type="button" class="ui-btn is-active" data-etl="all">Full Pipeline</button>
+        <button type="button" class="ui-btn" data-etl="extract">1. Extract</button>
+        <button type="button" class="ui-btn" data-etl="transform">2. Transform</button>
+        <button type="button" class="ui-btn" data-etl="load">3. Load</button>
+      </div>
 
-      <div class="etl-grid">
-        <div class="etl-stage is-active" id="etl-0">
-          <strong class="mono" style="color:#38bdf8;">📥 1 · EXTRACT</strong>
-          <div style="font-size:0.78rem; color:#cbd5e1;">Scoop messy raw data from CSV, JSON, XML, images, or APIs.</div>
-        </div>
-        <span class="mono" style="align-self:center; color:#facc15; font-size:1.3rem;">➜</span>
-        <div class="etl-stage" id="etl-1">
-          <strong class="mono" style="color:#facc15;">🧼 2 · TRANSFORM</strong>
-          <div style="font-size:0.78rem; color:#cbd5e1;">Scrub missing cells, standardize units, round numbers &amp; merge tables.</div>
-        </div>
-        <span class="mono" style="align-self:center; color:#facc15; font-size:1.3rem;">➜</span>
-        <div class="etl-stage" id="etl-2">
-          <strong class="mono" style="color:#22c55e;">🚀 3 · LOAD</strong>
-          <div style="font-size:0.78rem; color:#cbd5e1;">Store sparkling clean tables into SQLite, CSV, Parquet, or dashboards!</div>
+      <!-- Tab 2: All 5 Lab 26 File Formats -->
+      <div id="etl-row-formats" class="ui-btn-row" style="justify-content:center; flex-wrap:wrap; gap:5px; display:none;">
+        <button type="button" class="ui-btn" data-etl="csv">CSV</button>
+        <button type="button" class="ui-btn" data-etl="json">JSON (dump/dumps)</button>
+        <button type="button" class="ui-btn" data-etl="xlsx">XLSX (Excel)</button>
+        <button type="button" class="ui-btn" data-etl="xml">XML (ElementTree)</button>
+        <button type="button" class="ui-btn" data-etl="bin">Binary (Image)</button>
+      </div>
+
+      <!-- Tab 3: All 7 Core Data Transformation Steps + Analyze -->
+      <div id="etl-row-clean" class="ui-btn-row" style="justify-content:center; flex-wrap:wrap; gap:5px; display:none;">
+        <button type="button" class="ui-btn" data-etl="nan">1. Handle NaN</button>
+        <button type="button" class="ui-btn" data-etl="dup">2. Dedupe</button>
+        <button type="button" class="ui-btn" data-etl="cast">3. Type Cast</button>
+        <button type="button" class="ui-btn" data-etl="std">4. Standardize</button>
+        <button type="button" class="ui-btn" data-etl="filt">5. Filter Rows</button>
+        <button type="button" class="ui-btn" data-etl="xform">6. Derive / f(x)</button>
+        <button type="button" class="ui-btn" data-etl="agg">7. Merge / Group</button>
+        <button type="button" class="ui-btn" data-etl="analyze">8. describe() &amp; Plot</button>
+      </div>
+
+      <!-- Tab 4: End-to-End Real-World Scenario (BrewHub Cafe Multi-Branch ETL!) -->
+      <div id="etl-row-case" class="ui-btn-row" style="justify-content:center; flex-wrap:wrap; gap:5px; display:none;">
+        <button type="button" class="ui-btn" data-etl="case_ext">1. Read CSV+JSON+XML</button>
+        <button type="button" class="ui-btn" data-etl="case_clean">2. Scrub Dupes/$ /NaN</button>
+        <button type="button" class="ui-btn" data-etl="case_calc">3. Total + 10% Tax</button>
+        <button type="button" class="ui-btn" data-etl="case_load">4. Save &amp; Branch Chart</button>
+      </div>
+
+      <div class="trapeze-split">
+        <aside class="trapeze-code-panel" style="gap:6px;">
+          <div class="tr-code-head mono">
+            <span id="etl-lbl">FULL ETL PIPELINE</span>
+            <span id="etl-chip" class="tr-out-chip is-ok">E → T → L</span>
+          </div>
+          <pre id="etl-code" class="mono" style="margin:0; font-size:0.60rem; line-height:1.42; color:#bae6fd; white-space:pre-wrap;"></pre>
+          <pre id="etl-sample" class="mono" style="margin:0; font-size:0.59rem; line-height:1.38; color:#86efac; background:rgba(5,12,24,0.75); border:1px solid rgba(56,189,248,0.22); border-radius:8px; padding:6px 8px; white-space:pre-wrap; flex:1; overflow:auto;"></pre>
+          <p id="etl-note" class="tr-combo-note"></p>
+        </aside>
+
+        <div class="trapeze-3d-wrap">
+          <div id="etl-3d-stage" class="trapeze-3d-host"></div>
+          <div class="trapeze-hud">
+            <span id="etl-hud-pill" class="tr-pill is-try">RAW → CLEAN → SILO</span>
+          </div>
+          <span class="trapeze-hint mono">Drag to orbit · Watch raw crates wash into sparkling CLEAN crates under the Transform arch!</span>
         </div>
       </div>
+
+      <div id="etl-out" class="mono" style="font-size:0.69rem; color:#fde047; text-align:center;"></div>
     </div>
 
     <div class="story-foot" data-reveal style="--stagger:2">
       <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
-      <div class="story-caption"><strong>Real data engineers build automated assembly lines</strong> so Codeville never cleans spreadsheets by hand twice!</div>
+      <div class="story-caption"><strong>Data Engineering = Automated Factory:</strong> Extract from CSV/JSON/XLSX/XML/Binary, scrub &amp; transform once, then Load into clean files, databases, or charts!</div>
       <div class="spell-pill">extract() → transform() → load()</div>
     </div>
   </div>

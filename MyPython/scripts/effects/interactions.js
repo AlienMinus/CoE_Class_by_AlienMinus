@@ -13,7 +13,7 @@ import { MYPYTHON_CHEATSHEET } from '../data/cheatsheet.data.js';
 import { PYTHON_BUILTINS, BUILTIN_CATS } from '../data/builtins.data.js';
 import { runPy, sliceSeq } from './py-runner.js';
 import { COACHES } from '../three/coaches.data.js';
-import { mountTrainViewer } from '../three/train-viewer.js';
+import { mountTrainViewer } from '../three/train-viewer.js?v=12';
 import { mountBaggageScanner } from '../three/baggage-scanner.js';
 import { mountFunctionStudio3D } from '../three/chai-machine-3d.js';
 import { mountTrapeze3D } from '../three/trapeze-3d.js';
@@ -24,6 +24,7 @@ import { mountPandasWarehouse3D } from '../three/pandas-warehouse-3d.js?v=2';
 import { mountNumpyLab3D } from '../three/numpy-lab-3d.js?v=4';
 import { mountApiBistro3D } from '../three/api-bistro-3d.js?v=3';
 import { mountGdpDesk3D } from '../three/gdp-desk-3d.js?v=4';
+import { mountEtlFactory3D } from '../three/etl-factory-3d.js?v=2';
 
 let cleanups = [];
 const addCleanup = (fn) => cleanups.push(fn);
@@ -51,7 +52,52 @@ function initAdventureMap(el, router) {
   const prevBtn = el.querySelector('#tr-prev');
   const nextBtn = el.querySelector('#tr-next');
   const playBtn = el.querySelector('#tr-play');
+  const departBtn = el.querySelector('#tr-depart');
+  const returnBtn = el.querySelector('#tr-return');
   const rainBtn = el.querySelector('#tr-rain');
+  const soundBtn = el.querySelector('#tr-sound');
+  const throttleEl = el.querySelector('#tr-throttle');
+  const leverGate = el.querySelector('#tr-lever-gate');
+  const leverHandle = el.querySelector('#tr-lever-handle');
+  const leverFill = el.querySelector('#tr-lever-fill');
+  const leverLed = el.querySelector('#tr-lever-led');
+  const thSpdEl = el.querySelector('#tr-th-spd');
+  const thNotchEl = el.querySelector('#tr-th-notch');
+  const thTicks = [...el.querySelectorAll('.tr3d-tick[data-notch]')];
+
+  function paintLever(notch) {
+    // Notch range -2 (bottom, 100% top offset) .. +8 (top, 0% top offset)
+    const fracFromTop = (8 - notch) / 10;
+    const pct = fracFromTop * 100;
+    if (leverHandle) {
+      leverHandle.style.top = `${pct}%`;
+      leverHandle.setAttribute('aria-valuenow', String(notch));
+    }
+    if (leverFill) {
+      if (notch > 0) {
+        leverFill.style.bottom = '20%';
+        leverFill.style.height = `${notch * 10}%`;
+        leverFill.style.background = notch >= 7
+          ? 'linear-gradient(180deg, #facc15, #10b981)'
+          : 'linear-gradient(180deg, #34d399, #059669)';
+        leverFill.style.boxShadow = '0 0 8px rgba(16, 185, 129, 0.75)';
+      } else if (notch < 0) {
+        const dropPct = Math.abs(notch) * 10;
+        leverFill.style.bottom = `${20 - dropPct}%`;
+        leverFill.style.height = `${dropPct}%`;
+        leverFill.style.background = 'linear-gradient(180deg, #fb7185, #be123c)';
+        leverFill.style.boxShadow = '0 0 8px rgba(244, 63, 94, 0.8)';
+      } else {
+        leverFill.style.height = '0%';
+      }
+    }
+    if (leverLed) {
+      const col = notch < 0 ? '#fb7185' : notch === 0 ? '#facc15' : notch >= 7 ? '#fde047' : '#34d399';
+      leverLed.style.background = col;
+      leverLed.style.boxShadow = `0 0 8px ${col}`;
+    }
+  }
+  paintLever(0);
   const posBadge = el.querySelector('#tr-pos-badge');
   const spellEl = el.querySelector('#tr-spell');
   const camBtns = [...el.querySelectorAll('[data-tr-cam]')];
@@ -157,40 +203,72 @@ function initAdventureMap(el, router) {
   }
 
   function renderTicketPanel() {
-    panel.style.setProperty('--pc', '#38bdf8');
+    panel.style.setProperty('--pc', '#dc2626');
+    const buildTicketHtml = (idx, pnr) => {
+      const dest = COACHES[idx] || COACHES[0];
+      const berth = String((idx * 3 + 7) % 72 + 1).padStart(3, '0');
+      const fare = (120 + idx * 14.75).toFixed(2);
+      const retFare = (parseFloat(fare) * 2).toFixed(2);
+      return `
+        <div class="tr-tkt-card">
+          <div class="tr-tkt-head">
+            <div class="tr-tkt-head-left">
+              <strong>Boarding Pass</strong>
+              <span>Codeville Express · ${esc(dest.code)}</span>
+            </div>
+            <div class="tr-tkt-head-right">TRAIN TICKET 🚆</div>
+          </div>
+          <div class="tr-tkt-body">
+            <div class="tr-tkt-barcode" aria-hidden="true"></div>
+            <div class="tr-tkt-grid">
+              <div class="tr-tkt-field is-wide"><small>PASSENGER</small><b>Py Explorer</b></div>
+              <div class="tr-tkt-field"><small>FARE</small><b>₹${fare}</b></div>
+              <div class="tr-tkt-field"><small>FROM</small><b>BSW</b></div>
+              <div class="tr-tkt-field"><small>TO</small><b>${esc(dest.code)}</b></div>
+              <div class="tr-tkt-field"><small>RETURN</small><b>₹${retFare}</b></div>
+              <div class="tr-tkt-field"><small>CLASS</small><b>${esc(dest.code)}</b></div>
+              <div class="tr-tkt-field"><small>DEPART</small><b>18.45</b></div>
+              <div class="tr-tkt-field"><small>BERTH</small><b>${berth}</b></div>
+            </div>
+          </div>
+          <div class="tr-tkt-foot">
+            <span>PNR: ${esc(pnr)} · ${esc(dest.milestone)}</span>
+            <strong>CNF ✓</strong>
+          </div>
+        </div>
+      `;
+    };
+
+    let bookedIdx = cur;
+    let curPnr = `PY3-${Math.floor(1000 + Math.random() * 9000)}`;
     panel.innerHTML = `
       <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
-        <span class="mono" style="background:#38bdf8; color:#06101c; font-weight:800; font-size:0.66rem; padding:2px 8px; border-radius:999px;">🎫 TICKET COUNTER</span>
-        <span class="mono" style="font-size:0.62rem; color:#bae6fd;">UTS / PRS · BSW</span>
+        <span class="mono" style="background:#38bdf8; color:#06101c; font-weight:800; font-size:0.64rem; padding:2px 8px; border-radius:999px;">🎫 TICKET COUNTER</span>
+        <span class="mono" style="font-size:0.6rem; color:#bae6fd;">UTS / PRS · BSW</span>
       </div>
-      <div style="font-size:0.75rem; color:#e0f2fe; line-height:1.4;">Reserve your Python Express coach &amp; print an instant boarding ticket!</div>
-      <label class="mono" style="font-size:0.62rem; color:#94a3b8;">DESTINATION COACH:</label>
-      <select id="tkt-dest" class="py-input" style="font-size:0.72rem; padding:5px 8px;">
+      <label class="mono" for="tkt-dest" style="font-size:0.58rem; color:#94a3b8;">DESTINATION COACH:</label>
+      <select id="tkt-dest" class="py-input tkt-select" style="font-size:0.68rem; padding:5px 28px 5px 8px;">
         ${COACHES.map((c, i) => `<option value="${i}" ${i === cur ? 'selected' : ''}>${esc(c.code)} · ${esc(c.milestone)}</option>`).join('')}
       </select>
-      <button id="tkt-book-btn" type="button" class="board-btn" style="background:#38bdf8; border-color:#38bdf8; color:#06101c;">🎫 Print Boarding Ticket</button>
-      <div id="tkt-pass" class="mono" style="display:none; font-size:0.62rem; color:#fef08a; background:rgba(6,12,24,0.85); border:1px dashed #facc15; border-radius:8px; padding:7px 9px; line-height:1.48;"></div>
-      <button id="tkt-board-btn" type="button" class="board-btn" style="display:none;">Board Now →</button>
-      <button id="tkt-back-btn" type="button" class="ui-btn" style="margin-top:auto;">← Back to Train</button>
+      <div id="tkt-pass">${buildTicketHtml(bookedIdx, curPnr)}</div>
+      <div style="display:flex; gap:5px; margin-top:auto;">
+        <button id="tkt-book-btn" type="button" class="board-btn" style="flex:1; background:#dc2626; border-color:#ef4444; color:#fff;">🎫 Print</button>
+        <button id="tkt-board-btn" type="button" class="board-btn" style="flex:1.25;">Board ${esc(COACHES[bookedIdx].code)} →</button>
+      </div>
+      <button id="tkt-back-btn" type="button" class="ui-btn" style="padding:4px 8px; font-size:0.64rem;">← Back to Train</button>
     `;
-    let bookedIdx = cur;
-    panel.querySelector('#tkt-book-btn')?.addEventListener('click', () => {
-      bookedIdx = parseInt(panel.querySelector('#tkt-dest')?.value || '0', 10);
-      const dest = COACHES[bookedIdx];
-      const pnr = `PY3-${Math.floor(1000 + Math.random() * 9000)}`;
-      const seat = `LB-${String((bookedIdx * 3 + 7) % 72 + 1).padStart(2, '0')}`;
-      const pass = panel.querySelector('#tkt-pass');
-      const boardBtn = panel.querySelector('#tkt-board-btn');
-      if (pass) {
-        pass.style.display = 'block';
-        pass.innerHTML = `PNR: <strong>${pnr}</strong> · 12026 PYTHON EXP<br>FROM: BSW (PF 01) → <strong>${esc(dest.code)} (${esc(dest.milestone)})</strong><br>BERTH: ${seat} · STATUS: <span style="color:#4ade80;">CNF ✓</span>`;
-      }
-      if (boardBtn) {
-        boardBtn.style.display = 'block';
-        boardBtn.textContent = `Board ${dest.code} (${dest.milestone}) →`;
-      }
-    });
-    panel.querySelector('#tkt-board-btn')?.addEventListener('click', () => router?.goTo(COACHES[bookedIdx].slide));
+    const destSel = panel.querySelector('#tkt-dest');
+    const passEl = panel.querySelector('#tkt-pass');
+    const boardBtn = panel.querySelector('#tkt-board-btn');
+    const syncTicket = (regenPnr = false) => {
+      bookedIdx = parseInt(destSel?.value || '0', 10);
+      if (regenPnr) curPnr = `PY3-${Math.floor(1000 + Math.random() * 9000)}`;
+      if (passEl) passEl.innerHTML = buildTicketHtml(bookedIdx, curPnr);
+      if (boardBtn) boardBtn.textContent = `Board ${COACHES[bookedIdx].code} →`;
+    };
+    destSel?.addEventListener('change', () => syncTicket(false));
+    panel.querySelector('#tkt-book-btn')?.addEventListener('click', () => syncTicket(true));
+    boardBtn?.addEventListener('click', () => router?.goTo(COACHES[bookedIdx].slide));
     panel.querySelector('#tkt-back-btn')?.addEventListener('click', () => {
       renderPanel();
       viewer.focusCoach(cur);
@@ -243,6 +321,54 @@ function initAdventureMap(el, router) {
     onEnterCoach(idx) {
       stopAuto();
       router?.goTo(COACHES[idx].slide);
+    },
+    onTrainStatus({ notch = 0, departing, speedKmh, distanceM, atStation, zone, soundOn }) {
+      if (departBtn) {
+        departBtn.textContent = departing ? '■ Stop' : '🚆 Depart';
+        departBtn.style.background = departing ? '#be123c' : '#059669';
+        departBtn.style.borderColor = departing ? '#fb7185' : '#10b981';
+      }
+      if (returnBtn) {
+        returnBtn.style.display = atStation && !departing ? 'none' : '';
+      }
+      if (soundBtn && typeof soundOn === 'boolean') {
+        soundBtn.classList.toggle('is-active', soundOn);
+        soundBtn.textContent = soundOn ? '🔊 Sound' : '🔇 Sound';
+      }
+      // Sync right-most brushed-steel WAP-7 Master Controller Lever UI
+      if (throttleEl && String(notch) !== throttleEl.value) throttleEl.value = String(notch);
+      paintLever(notch);
+      if (thSpdEl) {
+        thSpdEl.textContent = String(speedKmh);
+        thSpdEl.style.color = notch < 0 ? '#fb7185' : notch >= 7 ? '#facc15' : '#4ade80';
+      }
+      if (thNotchEl) {
+        const lbl = notch === -2 ? 'EMERG · B2' : notch === -1 ? 'BRAKE · B1' : notch === 0 ? 'IDLE · N' : `NOTCH ${notch}`;
+        thNotchEl.textContent = lbl;
+        thNotchEl.style.color = notch < 0 ? '#fda4af' : notch === 0 ? '#cbd5e1' : '#6ee7b7';
+      }
+      if (thTicks.length) {
+        let best = thTicks[0];
+        let bestDiff = Infinity;
+        thTicks.forEach((b) => {
+          const d = Math.abs(parseInt(b.dataset.notch, 10) - notch);
+          if (d < bestDiff) { bestDiff = d; best = b; }
+        });
+        thTicks.forEach((b) => b.classList.toggle('is-active', b === best));
+      }
+      const zoneTag = zone === 'mountain'
+        ? ' · ⛰ HIMALAYA PASS TUNNEL'
+        : zone === 'underwater'
+          ? ' · 🌊 AQUA STRAIT UNDERWATER'
+          : '';
+      if (departing || speedKmh > 0) {
+        setText(posBadge, `🚆 ${departing ? 'CRUISING' : 'BRAKING'} · ${speedKmh} km/h · ${distanceM} m${zoneTag}`);
+      } else if (!atStation) {
+        setText(posBadge, `⏹ HALTED · ${distanceM} m from BSW${zoneTag}`);
+      } else {
+        const c = COACHES[cur];
+        setText(posBadge, c.isEngine ? 'WAP-7 · PYTHON 3 INTERPRETER' : `${c.code} · ${c.milestone}`);
+      }
     }
   });
 
@@ -278,10 +404,74 @@ function initAdventureMap(el, router) {
       viewer.setPreset(btn.dataset.trCam);
     });
   });
+  departBtn?.addEventListener('click', () => {
+    stopAuto();
+    viewer.toggleDepart();
+  });
+  returnBtn?.addEventListener('click', () => {
+    stopAuto();
+    viewer.returnToStation();
+  });
   rainBtn?.addEventListener('click', () => {
     const on = viewer.toggleRain();
     rainBtn.classList.toggle('is-active', on);
     rainBtn.textContent = on ? '❄ Snow' : '☁ Clear';
+  });
+  soundBtn?.addEventListener('click', () => {
+    const on = viewer.toggleSound();
+    soundBtn.classList.toggle('is-active', on);
+    soundBtn.textContent = on ? '🔊 Sound' : '🔇 Sound';
+  });
+  throttleEl?.addEventListener('input', () => {
+    stopAuto();
+    viewer.setNotch(parseInt(throttleEl.value, 10));
+  });
+  // Direct draggable / clickable / scrollable 3D-shaded train throttle lever!
+  if (leverGate && leverHandle) {
+    let dragging = false;
+    const notchFromClientY = (clientY) => {
+      const rect = leverGate.getBoundingClientRect();
+      const t = Math.max(0, Math.min(1, (clientY - rect.top) / Math.max(1, rect.height)));
+      return Math.round(8 - t * 10);
+    };
+    const applyNotch = (n) => {
+      stopAuto();
+      paintLever(n);
+      viewer.setNotch(n);
+    };
+    leverGate.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      leverHandle.classList.add('is-dragging');
+      leverGate.setPointerCapture?.(e.pointerId);
+      applyNotch(notchFromClientY(e.clientY));
+    });
+    leverGate.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      applyNotch(notchFromClientY(e.clientY));
+    });
+    const endDrag = () => {
+      dragging = false;
+      leverHandle.classList.remove('is-dragging');
+    };
+    leverGate.addEventListener('pointerup', endDrag);
+    leverGate.addEventListener('pointercancel', endDrag);
+    leverGate.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const curN = parseInt(leverHandle.getAttribute('aria-valuenow') || '0', 10);
+      applyNotch(Math.max(-2, Math.min(8, curN + (e.deltaY < 0 ? 1 : -1))));
+    }, { passive: false });
+    leverHandle.addEventListener('keydown', (e) => {
+      const curN = parseInt(leverHandle.getAttribute('aria-valuenow') || '0', 10);
+      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); applyNotch(Math.min(8, curN + 1)); }
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); applyNotch(Math.max(-2, curN - 1)); }
+      else if (e.key === '0' || e.key === ' ') { e.preventDefault(); applyNotch(0); }
+    });
+  }
+  thTicks.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      stopAuto();
+      viewer.setNotch(parseInt(btn.dataset.notch, 10));
+    });
   });
 
   addCleanup(() => {
@@ -4399,36 +4589,401 @@ function initGdp(el) {
   render('scrape');
 }
 
-/* ==================== EP 18: WEBPAGE SPIDER-BOT ==================== */
+/* ==================== EP 18: EMBEDDED CODEVILLE BOOKS SCRAPING LAB ==================== */
 function initBs4(el) {
   const btns = [...el.querySelectorAll('[data-bs]')];
-  const out = el.querySelector('#bs-out');
-  const card = el.querySelector('#bs-card');
-  const ids = {
-    h3:     { els: ['bs-h3'], out: '🕷 Grabbed <h3>:\n"LeBron James"' },
-    p:      { els: ['bs-p1', 'bs-p2'], out: '🕷 Grabbed all <p> tags:\n[\n  "Salary: $47.6M",\n  "Team: Lakers"\n]' },
-    a:      { els: ['bs-a1'], out: '🕷 Grabbed <a> link:\nhref = "/player/23"\ntext = "Profile →"' },
-    parent: { els: ['bs-card'], out: '🕷 Climbed up to h3.parent:\n<div class="mini-card"> (contains title, salary, team, link!)</div>' }
+  const viewBtns = [...el.querySelectorAll('[data-bs-view]')];
+  const iframe = el.querySelector('#bs-iframe');
+  const htmlView = el.querySelector('#bs-html-view');
+  const lblEl = el.querySelector('#bs-lbl');
+  const countEl = el.querySelector('#bs-count');
+  const codeEl = el.querySelector('#bs-code');
+  const outEl = el.querySelector('#bs-out');
+  const noteEl = el.querySelector('#bs-note');
+  const customBar = el.querySelector('#bs-custom-bar');
+  const selInput = el.querySelector('#bs-sel-input');
+  const runSelBtn = el.querySelector('#bs-run-sel');
+  if (!iframe || !outEl) return;
+
+  let curKey = 'parse';
+  let curView = 'render';
+  let rawSource = '';
+
+  const getDoc = () => {
+    try { return iframe.contentDocument || iframe.contentWindow?.document || null; } catch { return null; }
+  };
+
+  const clearHighlights = (doc) => {
+    if (!doc) return;
+    doc.querySelectorAll('.bs-hl-match, .bs-hl-parent, .bs-hl-child, .bs-hl-sib').forEach((n) => {
+      n.classList.remove('bs-hl-match', 'bs-hl-parent', 'bs-hl-child', 'bs-hl-sib');
+    });
+  };
+
+  const mark = (doc, nodes, cls = 'bs-hl-match', scrollFirst = true) => {
+    if (!doc) return;
+    nodes.forEach((n, i) => {
+      n.classList.add(cls);
+      if (scrollFirst && i === 0) n.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    });
   };
 
   function render(key) {
-    el.querySelectorAll('.is-caught').forEach((x) => x.classList.remove('is-caught'));
-    const q = ids[key] || ids.h3;
-    q.els.forEach((id) => el.querySelector(`#${id}`)?.classList.add('is-caught'));
-    setText(out, q.out);
-    void card;
+    curKey = key;
+    if (customBar) customBar.style.display = key === 'custom' ? 'flex' : 'none';
+    const doc = getDoc();
+    clearHighlights(doc);
+
+    if (key === 'parse') {
+      const books = doc ? doc.querySelectorAll('article.book-card').length : 6;
+      const imgs = doc ? doc.querySelectorAll('img').length : 6;
+      const rows = doc ? doc.querySelectorAll('#bestsellers tbody tr').length : 4;
+      setText(lblEl, '1. FETCH & PARSE');
+      setText(countEl, `${books} books`);
+      setText(codeEl, `from bs4 import BeautifulSoup\n\nsoup = BeautifulSoup(html, "html.parser")\nprint(soup.title.text)`);
+      setText(outEl, `Title: "${doc?.title || 'Codeville Books — Demo Storefront'}"\nParsed DOM tree:\n• ${books} <article class="book-card">\n• ${imgs} <img> covers\n• ${rows} <tr> table rows\n• Switch to "Raw HTML" to see exact markup!`);
+      setText(noteEl, 'BeautifulSoup parses raw HTML text into a searchable tree of tags — ready to query!');
+      doc?.scrollingElement && (doc.scrollingElement.scrollTop = 0);
+    } else if (key === 'find') {
+      const first = doc?.querySelector('h3.book-title');
+      if (first) mark(doc, [first]);
+      setText(lblEl, '2. soup.find() (FIRST)');
+      setText(countEl, '1 match');
+      setText(codeEl, `first = soup.find("h3", class_="book-title")\nprint(first.text)`);
+      setText(outEl, `FIRST match ONLY:\n"${first?.textContent?.trim() || 'Automate With Python'}"`);
+      setText(noteEl, 'find() stops immediately at the FIRST matching tag on the page (highlighted in green!).');
+    } else if (key === 'findall') {
+      const allH3 = doc ? [...doc.querySelectorAll('h3.book-title')] : [];
+      mark(doc, allH3);
+      setText(lblEl, '3. soup.find_all()');
+      setText(countEl, `${allH3.length || 6} matches`);
+      setText(codeEl, `titles = soup.find_all("h3", class_="book-title")\n[t.text for t in titles]`);
+      setText(outEl, allH3.length
+        ? allH3.map((n, i) => `[${i}] ${n.textContent.trim()}`).join('\n')
+        : '(iframe loading…)');
+      setText(noteEl, 'find_all() returns a Python list of EVERY matching tag across the entire webpage!');
+    } else if (key === 'filter') {
+      const hot = doc ? [...doc.querySelectorAll('span.badge.hot')] : [];
+      mark(doc, hot);
+      setText(lblEl, '4. class_ FILTER');
+      setText(countEl, `${hot.length} hits`);
+      setText(codeEl, `# class_ has underscore (Python keyword!)\nbestsellers = soup.find_all("span", class_="hot")\n[b.parent.h3.text for b in bestsellers]`);
+      setText(outEl, hot.length
+        ? hot.map((b) => `• ${b.parentElement?.querySelector('h3')?.textContent?.trim() || 'Book'} (${b.textContent.trim()})`).join('\n')
+        : '(iframe loading…)');
+      setText(noteEl, 'Filter by tag + HTML attributes (class_, id, data-sku) to grab only specific items!');
+    } else if (key === 'attrs') {
+      const links = doc ? [...doc.querySelectorAll('a.btn-link')] : [];
+      mark(doc, links);
+      setText(lblEl, "5. tag['href'] ATTRS");
+      setText(countEl, `${links.length} URLs`);
+      setText(codeEl, `for a in soup.find_all("a", class_="btn-link"):\n    print(a["href"])  # or a.get("href")`);
+      setText(outEl, links.length
+        ? links.map((a) => `${a.getAttribute('href')}`).join('\n')
+        : '(iframe loading…)');
+      setText(noteEl, 'Bracket syntax a["href"] extracts hidden URLs, data-sku values, and attributes!');
+    } else if (key === 'imgs') {
+      const imgs = doc ? [...doc.querySelectorAll('img')] : [];
+      mark(doc, imgs);
+      setText(lblEl, '6. SCRAPE <img> TAGS');
+      setText(countEl, `${imgs.length} images`);
+      setText(codeEl, `for img in soup.find_all("img"):\n    print(img["alt"], "→", img["src"][:28])`);
+      setText(outEl, imgs.length
+        ? imgs.map((im) => `• ${im.getAttribute('alt')}\n  src=${(im.getAttribute('src') || '').slice(0, 32)}…`).join('\n')
+        : '(iframe loading…)');
+      setText(noteEl, 'img["alt"] gives the description and img["src"] gives the image URL / data URI!');
+    } else if (key === 'text') {
+      const p = doc?.querySelector('.price');
+      if (p) mark(doc, [p]);
+      const raw = p?.outerHTML?.replace(/\s*bs-hl-match\s*/g, '') || '<span class="price">$29.99</span>';
+      const txt = p?.textContent?.trim() || '$29.99';
+      setText(lblEl, '7. .text vs RAW TAG');
+      setText(countEl, 'NavigableString');
+      setText(codeEl, `tag = soup.find("span", class_="price")\nprint(repr(tag))       # full Tag\nprint(repr(tag.text))  # clean string`);
+      setText(outEl, `Raw Tag object:\n${raw}\n\n.text (NavigableString):\n"${txt}"`);
+      setText(noteEl, '.text / .string strips all HTML wrapper tags so you get clean data ready for math!');
+    } else if (key === 'tree') {
+      const h3 = doc?.querySelector('article.book-card h3.book-title');
+      const card = h3?.parentElement;
+      const sib = h3?.nextElementSibling;
+      const kids = card ? [...card.children] : [];
+      if (card) mark(doc, [card], 'bs-hl-parent', true);
+      if (kids.length) mark(doc, kids, 'bs-hl-child', false);
+      if (sib) mark(doc, [sib], 'bs-hl-sib', false);
+      setText(lblEl, '8. DOM TREE NAV');
+      setText(countEl, `${kids.length} children`);
+      setText(codeEl, `h3 = soup.find("h3")\ncard = h3.parent         # Amber box\nkids = list(card.children)  # Dashed blue\nsib  = h3.next_sibling   # Purple <p>`);
+      setText(outEl, `↑ .parent: <article class="book-card" data-sku="${card?.dataset?.sku || 'PY-101'}">\n↓ .children: ${kids.map((k) => `<${k.tagName.toLowerCase()}>`).join(', ')}\n→ .next_sibling: <p class="author">${sib?.textContent?.trim() || 'By Al Sweigart'}</p>`);
+      setText(noteEl, 'Amber = .parent · Dashed cyan = .children · Purple = .next_sibling!');
+    } else if (key === 'table') {
+      const tbl = doc?.querySelector('table#bestsellers');
+      const rows = doc ? [...doc.querySelectorAll('table#bestsellers tbody tr')] : [];
+      if (tbl) mark(doc, [tbl], 'bs-hl-match', true);
+      setText(lblEl, '9. SCRAPE HTML <table>');
+      setText(countEl, `${rows.length} rows`);
+      setText(codeEl, `for tr in soup.select("#bestsellers tbody tr"):\n    cols = [td.text for td in tr.find_all("td")]\n# Or shortcut: pd.read_html(url)[0]`);
+      setText(outEl, rows.length
+        ? 'Rank | Title                | Price\n' + '—'.repeat(36) + '\n' + rows.map((r) => {
+          const c = [...r.querySelectorAll('td')].map((td) => td.textContent.trim());
+          return ` ${c[0]}   | ${c[1].padEnd(20)} | ${c[3]}`;
+        }).join('\n')
+        : '(iframe loading…)');
+      setText(noteEl, 'Scrape <table> rows with <tr> → <td> loops, or jump straight to pd.read_html(url)!');
+    } else if (key === 'custom') {
+      const sel = selInput?.value?.trim() || '.price';
+      setText(lblEl, '10. CUSTOM SELECTOR');
+      setText(codeEl, `hits = soup.select("${sel}")\n[el.get_text(strip=True) for el in hits]`);
+      setText(noteEl, 'Try: .price · .badge.hot · .badge.sale · h3 · a.btn-link · #bestsellers td · nav a');
+      if (doc) {
+        try {
+          const hits = [...doc.querySelectorAll(sel)];
+          mark(doc, hits);
+          setText(countEl, `${hits.length} hits`);
+          setText(outEl, hits.length
+            ? hits.slice(0, 16).map((h, i) => `[${i}] ${h.textContent.trim().replace(/\s+/g, ' ').slice(0, 48)}${h.getAttribute('href') ? ` (${h.getAttribute('href')})` : ''}`).join('\n')
+            : '(0 matches — try .price, h3, .badge.hot, or td)');
+        } catch (err) {
+          setText(countEl, 'Error');
+          setText(outEl, `Invalid selector: ${err.message}`);
+        }
+      }
+    }
   }
+
+  function setView(v) {
+    curView = v;
+    viewBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.bsView === v));
+    if (iframe) iframe.style.display = v === 'render' ? 'block' : 'none';
+    if (htmlView) {
+      htmlView.style.display = v === 'html' ? 'block' : 'none';
+      if (v === 'html' && rawSource && !htmlView.textContent) htmlView.textContent = rawSource;
+    }
+  }
+
+  iframe.addEventListener?.('load', () => render(curKey));
   btns.forEach((b) => b.addEventListener('click', () => { setActive(btns, b); render(b.dataset.bs); }));
-  render('h3');
+  viewBtns.forEach((b) => b.addEventListener('click', () => setView(b.dataset.bsView)));
+  runSelBtn?.addEventListener('click', () => render('custom'));
+  selInput?.addEventListener('keydown', (e) => { if (e.key === 'Enter') render('custom'); });
+
+  if (typeof fetch === 'function') {
+    const htmlUrl = new URL('../../assets/demo_bookstore.html', import.meta.url).href;
+    fetch(htmlUrl).then((r) => (r.ok ? r.text() : '')).then((t) => {
+      rawSource = t;
+      if (htmlView && curView === 'html') htmlView.textContent = t;
+    }).catch(() => {});
+  }
+
+  setView(curView);
+  render('parse');
 }
 
-/* ==================== EP 19: 3-STAGE DATA FACTORY ==================== */
+/* ==================== EP 19: 3D DATA ENGINEERING & ETL FACTORY ==================== */
 function initEtl(el) {
+  const host = el.querySelector('#etl-3d-stage');
+  const tabBtns = [...el.querySelectorAll('[data-etl-tab]')];
+  const rowEtl = el.querySelector('#etl-row-etl');
+  const rowFmt = el.querySelector('#etl-row-formats');
+  const rowClean = el.querySelector('#etl-row-clean');
+  const rowCase = el.querySelector('#etl-row-case');
   const btns = [...el.querySelectorAll('[data-etl]')];
-  const stages = [0, 1, 2].map((i) => el.querySelector(`#etl-${i}`));
-  const activate = (idx) => stages.forEach((st, i) => st?.classList.toggle('is-active', i === idx));
-  btns.forEach((b) => b.addEventListener('click', () => { setActive(btns, b); activate(parseInt(b.dataset.etl, 10)); }));
-  activate(0);
+  const lblEl = el.querySelector('#etl-lbl');
+  const chipEl = el.querySelector('#etl-chip');
+  const hudPill = el.querySelector('#etl-hud-pill');
+  const codeEl = el.querySelector('#etl-code');
+  const sampleEl = el.querySelector('#etl-sample');
+  const noteEl = el.querySelector('#etl-note');
+  const outEl = el.querySelector('#etl-out');
+  const camBtn = el.querySelector('#etl-cam-btn');
+  if (!host || !codeEl) return;
+
+  const MODES = {
+    all: {
+      focus: 'all', crate: 'all', lbl: 'FULL ETL PIPELINE', chip: 'E → T → L', hud: 'AUTOMATED ASSEMBLY LINE',
+      code: 'raw   = extract("orders.csv", "api.json")\nclean = transform(raw)\nload(clean, "analytics.db")',
+      sample: 'RAW (left):    NaN, dupes, "29.99"\nWASH (center): dropna, dedupe, float\nLOAD (right):  SQLite / CSV / Chart ✓',
+      note: 'Watch RAW crates ride into the glowing amber Transform arch and emerge sparkling GREEN into the silo!',
+      out: 'Extract gathers raw data → Transform cleans & reshapes → Load saves it for analysis.',
+    },
+    extract: {
+      focus: 'extract', crate: 'all', lbl: '1. EXTRACT (INGEST)', chip: 'STAGE 1', hud: 'MULTI-SOURCE HOPPER',
+      code: 'a = pd.read_csv("sales.csv")\nb = pd.read_json("users.json")\nc = pd.read_xml("catalog.xml")\nd = requests.get(url).json()',
+      sample: 'Sources pulled into one pipeline:\n• CSV / XLSX spreadsheets\n• JSON REST APIs\n• XML feeds & Binary images',
+      note: 'Extract collects data from many messy, different sources into Pandas DataFrames.',
+      out: 'Stage 1 (Extract): pull raw data without modifying the original source!',
+    },
+    transform: {
+      focus: 'transform', crate: 'xform', lbl: '2. TRANSFORM (CLEAN)', chip: 'STAGE 2', hud: 'WASH & RESHAPE ARCH',
+      code: 'df = df.drop_duplicates()\ndf["price"] = df["price"].astype(float)\ndf["price"] = df["price"].fillna(df["price"].mean())\ndf["total"] = df["qty"] * df["price"]',
+      sample: 'BEFORE:  price="29.99", qty=NaN, 2x dup\nAFTER:   price=29.99, qty=1, unique ✓',
+      note: 'Transform fixes types, fills missing cells, drops duplicates, and creates computed columns.',
+      out: 'Stage 2 (Transform): the quality wash — garbage in never reaches your dashboard!',
+    },
+    load: {
+      focus: 'load', crate: 'csv', lbl: '3. LOAD (STORE)', chip: 'STAGE 3', hud: 'SILO FILLING UP',
+      code: 'df.to_csv("clean.csv", index=False)\ndf.to_json("clean.json", orient="records")\ndf.to_excel("report.xlsx", index=False)\n# Or: df.to_sql("orders", conn)',
+      sample: 'Destinations:\n• Clean CSV / JSON / XLSX files\n• SQLite / Postgres warehouse\n• BI Dashboard / ML Model',
+      note: 'Load writes the finished, trusted table so analysts and apps can query it fast.',
+      out: 'Stage 3 (Load): store clean data ready for dashboards, reports, and ML!',
+    },
+    csv: {
+      focus: 'extract', crate: 'csv', lbl: 'FORMAT · CSV', chip: 'TEXT TABLE', hud: 'COMMA-SEPARATED VALUES',
+      code: 'df = pd.read_csv("addresses.csv", header=None)\ndf.columns = ["First", "Last", "City"]\ndf.to_csv("out.csv", index=False)',
+      sample: 'First,Last,City\nJohn,Doe,New York\nJane,Smith,Boston',
+      note: 'Plain-text rows separated by commas — universal, tiny, and opens in Excel & Python!',
+      out: 'CSV: best for simple flat tables (use header=None if the file lacks headers).',
+    },
+    json: {
+      focus: 'extract', crate: 'json', lbl: 'FORMAT · JSON', chip: 'KEY: VALUE', hud: 'DUMP vs DUMPS',
+      code: 'import json\n# dump()  -> writes straight to a FILE\nwith open("p.json", "w") as f:\n    json.dump(person, f, indent=2)\n# dumps() -> returns a JSON STRING\ns = json.dumps(person, indent=2)',
+      sample: '{\n  "name": "Alice",\n  "skills": ["Python", "SQL"]\n}',
+      note: 'Serialization converts Python dicts → JSON. Remember: dump = File, dumps = String!',
+      out: 'JSON: standard format for REST APIs & nested tree data; load()/loads() reverses it.',
+    },
+    xlsx: {
+      focus: 'extract', crate: 'xlsx', lbl: 'FORMAT · XLSX (EXCEL)', chip: 'WORKBOOK', hud: 'SHEETS + FORMULAS',
+      code: 'df = pd.read_excel("sales.xlsx",\n                   sheet_name="Q1")\ndf.to_excel("clean.xlsx", index=False)',
+      sample: 'Workbook: sales.xlsx\n├─ Sheet "Q1" (120 rows)\n├─ Sheet "Q2" (145 rows)',
+      note: 'Binary Excel workbook supporting multiple sheets, styling, and formulas (needs openpyxl).',
+      out: 'XLSX: great for business reports and multi-tab spreadsheets!',
+    },
+    xml: {
+      focus: 'extract', crate: 'xml', lbl: 'FORMAT · XML', chip: '<TAGS>', hud: 'TREE MARKUP',
+      code: 'import xml.etree.ElementTree as ET\ntree = ET.parse("sample.xml")\nroot = tree.getroot()\n# Or shortcut:\ndf = pd.read_xml("sample.xml")',
+      sample: '<employee>\n  <name>Bob</name>\n  <salary>55000</salary>\n</employee>',
+      note: 'Strict nested <tag>...</tag> format used in legacy banks, RSS feeds & configs.',
+      out: 'XML: parse with ElementTree for fine control or pd.read_xml() for flat tables!',
+    },
+    bin: {
+      focus: 'extract', crate: 'bin', lbl: 'FORMAT · BINARY (IMG)', chip: 'RAW BYTES', hud: 'NOT PLAIN TEXT',
+      code: 'from PIL import Image\nimport numpy as np\nimg = Image.open("photo.jpg")\narr = np.asarray(img)  # (H, W, 3)',
+      sample: '01101001 01101101 01100111\nImage shape: (480, 640, 3) RGB\nMode: "rb" (read binary)',
+      note: 'Images, audio, PDFs & videos are raw bytes (0s & 1s), unreadable in Notepad without a library.',
+      out: 'Binary files require specialized decoders like Pillow (PIL), soundfile, or open(f, "rb").',
+    },
+    nan: {
+      focus: 'transform', crate: 'nan', lbl: 'TRANSFORM 1 · MISSING (NaN)', chip: 'isnull()', hud: 'SCRUBBING NULL CELLS',
+      code: 'df.isnull().sum()           # count NaN\ndf["Age"] = df["Age"].fillna(df["Age"].mean())\n# or drop broken rows:\ndf = df.dropna(subset=["Email"])',
+      sample: 'BEFORE: [25, NaN, 35, 30]  (mean=30)\nRULE:   fillna(mean) or dropna()\nAFTER:  [25, 30.0, 35, 30] ✓',
+      note: 'Step 1 of Transform: never ignore NaN — impute with mean/median/mode or drop incomplete rows.',
+      out: 'Missing values break ML models & sums — always inspect df.isnull().sum() first!',
+    },
+    dup: {
+      focus: 'transform', crate: 'dup', lbl: 'TRANSFORM 2 · DEDUPLICATE', chip: 'dedupe()', hud: 'REMOVING 2x ROWS',
+      code: 'print(df.duplicated().sum())  # 2\ndf = df.drop_duplicates()\n# Or keep 1 per key:\ndf = df.drop_duplicates(subset=["OrderID"])',
+      sample: 'BEFORE: #101 Espresso | #101 Espresso | #102 Latte\nRULE:   drop_duplicates(subset=["OrderID"])\nAFTER:  #101 Espresso | #102 Latte ✓',
+      note: 'Step 2 of Transform: duplicate rows double-count revenue — remove repeats cleanly!',
+      out: 'Deduplication prevents inflated totals and skewed analytics.',
+    },
+    cast: {
+      focus: 'transform', crate: 'cast', lbl: 'TRANSFORM 3 · TYPE CAST', chip: 'astype()', hud: 'TEXT → NUMERIC / DATE',
+      code: 'df["price"] = df["price"].str.replace("$", "")\ndf["price"] = df["price"].astype(float)\ndf["date"]  = pd.to_datetime(df["date"])',
+      sample: 'BEFORE: price="$5.00" (str), date="01/02/27"\nRULE:   strip "$", astype(float), to_datetime\nAFTER:  price=5.0 (float64), 2027-01-02 ✓',
+      note: 'Step 3 of Transform: convert raw text strings into math-ready floats, ints & dates.',
+      out: 'Type casting unlocks arithmetic, sorting by date, and aggregations!',
+    },
+    std: {
+      focus: 'transform', crate: 'std', lbl: 'TRANSFORM 4 · STANDARDIZE', chip: 'normalize', hud: 'UNIFORM TEXT & UNITS',
+      code: 'df["city"] = df["city"].str.strip().str.title()\ndf["city"] = df["city"].replace({"Nyc": "New York"})\ndf["wt_kg"] = (df["wt_g"] / 1000).round(2)',
+      sample: 'BEFORE: "  nyc ", "BOSTON", "2500 g"\nRULE:   strip + title + replace + ÷1000\nAFTER:  "New York", "Boston", "2.50 kg" ✓',
+      note: 'Step 4 of Transform: make casing, spelling, dates, and units 100% consistent across sources.',
+      out: 'Without standardization, "nyc" and "New York" split into separate groups!',
+    },
+    filt: {
+      focus: 'transform', crate: 'filt', lbl: 'TRANSFORM 5 · FILTER & PRUNE', chip: 'mask', hud: 'KEEP VALID ROWS/COLS',
+      code: 'df = df[df["qty"] >= 2]          # row filter\ndf = df[["branch", "item", "price"]]  # cols\ndf = df.query("price > 0")       # drop bad',
+      sample: 'BEFORE: 6 rows × 8 cols (incl. qty=0, notes)\nRULE:   qty >= 2 & keep 3 key cols\nAFTER:  3 rows × 3 cols ✓',
+      note: 'Step 5 of Transform: drop invalid/negative records and unused columns early for speed!',
+      out: 'Filtering & pruning shrinks memory and keeps analytics strictly relevant.',
+    },
+    xform: {
+      focus: 'transform', crate: 'xform', lbl: 'TRANSFORM 6 · DERIVE / f(x)', chip: 'transform()', hud: 'COMPUTED COLUMNS',
+      code: 'df["total"] = df["qty"] * df["price"]\n# Lab 26 transform() example:\ndef add_bonus(x): return x + 10\ndf["boost"] = df[["Score"]].transform(add_bonus)',
+      sample: 'BEFORE: Score = [70, 82, 91]\nRULE:   transform(add_bonus) -> x + 10\nAFTER:  Score = [80, 92, 101] ✓',
+      note: 'Step 6 of Transform: create derived features (total, tax, ratios) or run df.transform(fn).',
+      out: 'Derived columns turn raw logs into meaningful business KPIs!',
+    },
+    agg: {
+      focus: 'transform', crate: 'agg', lbl: 'TRANSFORM 7 · MERGE & GROUP', chip: 'groupby()', hud: 'ENRICH & ROLL UP',
+      code: 'full = pd.merge(orders, menu, on="item")\nsummary = full.groupby("branch")["total"].agg(\n    orders="count", revenue="sum", avg="mean"\n)',
+      sample: 'BEFORE: orders table + menu lookup table\nRULE:   merge(on="item") → groupby("branch")\nAFTER:  Mall $12.10 | Downtown $11.55 | Airport $11.00 ✓',
+      note: 'Step 7 of Transform: combine tables with merge() and summarize KPIs with groupby()!',
+      out: 'Aggregating rolls thousands of raw events into executive-ready summary rows.',
+    },
+    analyze: {
+      focus: 'load', crate: 'all', lbl: 'ANALYZE & VISUALIZE', chip: 'describe()', hud: 'READY FOR CHARTS',
+      code: 'df.info()                  # types & nulls\nprint(df.describe())       # count/mean/std\ndf["Category"].value_counts().plot(kind="bar")',
+      sample: 'Coffee  ██████████ 12\nTea     ███████     8\nPastry  █████       6\nmean=4.17 · std=1.28 · 0 NaN ✓',
+      note: 'Lab 26 ends with statistical overview (describe) + plots to uncover real patterns!',
+      out: 'Clean data unlocks accurate stats, histograms, bar charts & ML predictions.',
+    },
+    case_ext: {
+      focus: 'extract', crate: 'all', lbl: 'CASE · 1. EXTRACT (3 FILES)', chip: '6 raw rows', hud: 'BREWHUB: CSV + JSON + XML',
+      code: 'd = pd.read_csv("downtown.csv")\na = pd.read_json("airport.json")\nm = pd.read_xml("mall.xml")\nraw = pd.concat([d, a, m], ignore_index=True)',
+      sample: 'Downtown (CSV): #101 Espresso 2x 3.00\nDowntown (CSV): #102 Latte    1x 4.50\nDowntown (CSV): #102 Latte    1x 4.50 [DUP!]\nAirport (JSON): #201 Matcha   2x "$5.00" [STR!]\nMall (XML):     #301 Croissant 2x 3.50\nMall (XML):     #302 Muffin   1x NaN   [NULL!]',
+      note: 'Real life: 3 cafe branches export nightly sales in 3 messy formats with 3 real data bugs!',
+      out: 'BrewHub Step 1: 6 raw rows ingested — spotted 1 duplicate, 1 "$5.00" string, and 1 NaN!',
+    },
+    case_clean: {
+      focus: 'transform', crate: 'nan', lbl: 'CASE · 2. SCRUB BUGS', chip: '5 clean rows', hud: 'DUPES · "$" · NaN FIXED!',
+      code: 'df = raw.drop_duplicates(subset=["OrderID"])\ndf["price"] = df["price"].str.replace("$","").astype(float)\nmean_p = df["price"].mean()   # 4.00\ndf["price"] = df["price"].fillna(mean_p)',
+      sample: '✓ Dropped dup #102 Latte (6 → 5 rows)\n✓ Parsed "$5.00" → 5.00 (float64)\n✓ Filled #302 Muffin NaN → 4.00\n   mean([3.00, 4.50, 5.00, 3.50]) = 4.00!',
+      note: 'Every bug fixed automatically — no manual Excel editing needed ever again!',
+      out: 'BrewHub Step 2: 5 unique, typed, 0-NaN rows ready for revenue math!',
+    },
+    case_calc: {
+      focus: 'transform', crate: 'xform', lbl: 'CASE · 3. TOTAL + 10% TAX', chip: 'transform()', hud: 'COMPUTED COLUMNS',
+      code: 'df["total"] = df["qty"] * df["price"]\ndf["with_tax"] = (df["total"] * 1.10).round(2)\n# Or: df["total"].transform(lambda x: round(x*1.1,2))',
+      sample: '#101 Espresso  Downtown : $6.00  → $6.60\n#102 Latte     Downtown : $4.50  → $4.95\n#201 Matcha    Airport  : $10.00 → $11.00\n#301 Croissant Mall     : $7.00  → $7.70\n#302 Muffin    Mall     : $4.00  → $4.40',
+      note: 'Vectorized business rules compute line totals and 10% sales tax across all branches at once.',
+      out: 'BrewHub Step 3: Grand Total = $31.50 pre-tax ($34.65 including 10% tax)!',
+    },
+    case_load: {
+      focus: 'load', crate: 'csv', lbl: 'CASE · 4. LOAD & REPORT', chip: 'groupby()', hud: 'DAILY REPORT READY ✓',
+      code: 'df.to_csv("brewhub_daily.csv", index=False)\nreport = df.groupby("branch")["with_tax"].sum()\nreport.plot(kind="bar", title="Daily Revenue")',
+      sample: 'Saved: brewhub_daily.csv (5 rows) ✓\n\nBranch Revenue (incl. 10% tax):\nMall      ████████████  $12.10\nDowntown  ███████████   $11.55\nAirport   ███████████   $11.00\nTotal:    $34.65 ✓',
+      note: 'CEO opens one clean daily chart instead of juggling 3 broken CSV/JSON/XML attachments!',
+      out: 'BrewHub Complete ✓ — Mall leads at $12.10, Downtown $11.55, Airport $11.00 (Total $34.65)!',
+    },
+  };
+
+  let factory = null;
+  try {
+    factory = mountEtlFactory3D(host);
+    addCleanup(() => factory?.dispose());
+  } catch (err) {
+    console.error('[Ep19 3D etl factory failed]', err);
+    host.innerHTML = `<div class="mono" style="padding:20px;color:#7dd3fc;">WebGL unavailable (${esc(err?.message || 'error')})</div>`;
+  }
+
+  function applyMode(key) {
+    const m = MODES[key] || MODES.all;
+    setText(lblEl, m.lbl);
+    setText(chipEl, m.chip);
+    setText(hudPill, m.hud);
+    setText(codeEl, m.code);
+    setText(sampleEl, m.sample);
+    setText(noteEl, m.note);
+    setText(outEl, m.out);
+    factory?.setMode({ focus: m.focus, crate: m.crate });
+  }
+
+  function switchTab(tab) {
+    tabBtns.forEach((t) => t.classList.toggle('is-active', t.dataset.etlTab === tab));
+    if (rowEtl) rowEtl.style.display = tab === 'etl' ? 'flex' : 'none';
+    if (rowFmt) rowFmt.style.display = tab === 'formats' ? 'flex' : 'none';
+    if (rowClean) rowClean.style.display = tab === 'clean' ? 'flex' : 'none';
+    if (rowCase) rowCase.style.display = tab === 'case' ? 'flex' : 'none';
+    const defKey = tab === 'formats' ? 'csv' : (tab === 'clean' ? 'nan' : (tab === 'case' ? 'case_ext' : 'all'));
+    const defBtn = btns.find((b) => b.dataset.etl === defKey);
+    if (defBtn) setActive(btns, defBtn);
+    applyMode(defKey);
+  }
+
+  tabBtns.forEach((t) => t.addEventListener('click', () => switchTab(t.dataset.etlTab)));
+  btns.forEach((b) => b.addEventListener('click', () => { setActive(btns, b); applyMode(b.dataset.etl); }));
+  camBtn?.addEventListener('click', () => factory?.resetCam());
+  switchTab('etl');
 }
 
 /* ==================== EP 20: HERO GADGETS & ASYNC RACE ==================== */
@@ -4468,13 +5023,173 @@ function initNotesTools(el) {
 }
 
 /* ==================== EP 21: LIVE CODING ARCADE (ZERO AUTO-RUN) ==================== */
+/* ==================== EP 21: PY'S LIVE CODING ARCADE (MONACO IDE) ==================== */
+let monacoLoadPromise = null;
+function loadMonacoEditor() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return Promise.resolve(null);
+  if (window.monaco?.editor) return Promise.resolve(window.monaco);
+  if (monacoLoadPromise) return monacoLoadPromise;
+  monacoLoadPromise = new Promise((resolve) => {
+    const CDN = 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs';
+    const fail = () => resolve(null);
+    const initAmd = () => {
+      try {
+        window.MonacoEnvironment = {
+          getWorkerUrl: () => {
+            const code = `self.MonacoEnvironment={baseUrl:'${CDN}/..'};importScripts('${CDN}/base/worker/workerMain.js');`;
+            return URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+          },
+        };
+        window.require.config({ paths: { vs: CDN } });
+        window.require(['vs/editor/editor.main'], () => resolve(window.monaco || null), fail);
+      } catch { fail(); }
+    };
+    if (window.require?.config) { initAmd(); return; }
+    const s = document.createElement('script');
+    s.src = `${CDN}/loader.js`;
+    s.async = true;
+    s.onload = initAmd;
+    s.onerror = fail;
+    document.head?.appendChild(s);
+    setTimeout(() => { if (!window.monaco?.editor) fail(); }, 9000);
+  });
+  return monacoLoadPromise;
+}
+
+let pyodideLoadPromise = null;
+function loadPyodideEngine(onStatus) {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return Promise.resolve(null);
+  if (window.__codevillePyodide) return Promise.resolve(window.__codevillePyodide);
+  if (pyodideLoadPromise) return pyodideLoadPromise;
+  const CDN = 'https://cdn.jsdelivr.net/pyodide/v0.27.5/full/';
+  pyodideLoadPromise = new Promise((resolve) => {
+    onStatus?.('Downloading Full Python 3 (Pyodide WASM)… first run only (~10 MB)');
+    const init = async () => {
+      try {
+        const py = await window.loadPyodide({ indexURL: CDN });
+        window.__codevillePyodide = py;
+        resolve(py);
+      } catch {
+        pyodideLoadPromise = null;
+        resolve(null);
+      }
+    };
+    if (typeof window.loadPyodide === 'function') { init(); return; }
+    const s = document.createElement('script');
+    s.src = `${CDN}pyodide.js`;
+    s.async = true;
+    s.onload = init;
+    s.onerror = () => { pyodideLoadPromise = null; resolve(null); };
+    document.head?.appendChild(s);
+  });
+  return pyodideLoadPromise;
+}
+
+const CUSTOM_STORAGE_KEY = 'mypython_custom_scripts_v1';
+const DEFAULT_SCRATCH = `# Write your own Python 3 script here!\n# Tip: Switch to "Full Python 3 (Pyodide)" above for math, json, re, f-strings & more.\n\nname = "Coder"\nscores = [85, 92, 78, 96]\navg = sum(scores) / len(scores)\nprint("Hello,", name)\nprint("Scores:", scores)\nprint("Average:", avg)\n`;
+
+function loadCustomScripts() {
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(CUSTOM_STORAGE_KEY) : null;
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (parsed && typeof parsed === 'object' && Object.keys(parsed).length) return parsed;
+  } catch {}
+  return { 'scratch.py': DEFAULT_SCRATCH };
+}
+
+function saveCustomScripts(map) {
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(map));
+  } catch {}
+}
+
 function initPlayground(el) {
+  const monacoHost = el.querySelector('#mp-pg-monaco');
   const editor = el.querySelector('#mp-pg-editor');
   const shell = el.querySelector('#mp-pg-shell');
   const runBtn = el.querySelector('#mp-pg-run');
+  const newBtn = el.querySelector('#mp-pg-new');
+  const dlBtn = el.querySelector('#mp-pg-dl');
+  const copyBtn = el.querySelector('#mp-pg-copy');
+  const resetBtn = el.querySelector('#mp-pg-reset');
+  const clearBtn = el.querySelector('#mp-pg-clear');
+  const runtimeSel = el.querySelector('#mp-pg-runtime');
+  const customList = el.querySelector('#mp-pg-custom-list');
+  const fileEl = el.querySelector('#mp-pg-file');
+  const progEl = el.querySelector('#mp-pg-progress');
+  const engineEl = el.querySelector('#mp-pg-engine');
+  const savedEl = el.querySelector('#mp-pg-saved');
+  const cursorEl = el.querySelector('#mp-pg-cursor');
+  const termLbl = el.querySelector('#mp-pg-term-lbl');
   const preBtns = [...el.querySelectorAll('[data-mp-pre]')];
   const missions = [...el.querySelectorAll('[data-pm]')];
   if (!editor || !shell || !runBtn) return;
+
+  const FILE_NAMES = {
+    shopping: 'lab5_shop.py',
+    words: 'lab11_words.py',
+    except: 'lab12_try.py',
+    vehicle: 'lab13_oop.py',
+    analyzer: 'lab14_text.py',
+    cleanfiles: 'lab16_comp.py',
+  };
+  let customScripts = loadCustomScripts();
+  let curPreset = 'shopping';
+  let curCustom = null;
+  let monacoEd = null;
+  let disposed = false;
+
+  const activeFileName = () => curCustom || FILE_NAMES[curPreset] || 'lab.py';
+  const getCode = () => (monacoEd ? monacoEd.getValue() : editor.value);
+  const setCode = (val) => {
+    editor.value = val;
+    if (monacoEd && monacoEd.getValue() !== val) monacoEd.setValue(val);
+  };
+
+  function persistIfCustom() {
+    if (!curCustom) return;
+    customScripts[curCustom] = getCode();
+    saveCustomScripts(customScripts);
+    setText(savedEl, 'Saved ✓');
+    setTimeout(() => { if (!disposed) setText(savedEl, ''); }, 900);
+  }
+
+  function renderCustomList() {
+    if (!customList) return;
+    const names = Object.keys(customScripts);
+    customList.innerHTML = names.map((name) => {
+      const act = curCustom === name ? 'is-active' : '';
+      return `<div style="display:flex; gap:3px; align-items:center;">
+        <button type="button" class="ui-btn ${act}" data-mp-custom="${esc(name)}" style="flex:1; min-width:0; justify-content:flex-start; font-size:0.63rem; padding:5px 7px; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📝 ${esc(name)}</button>
+        ${names.length > 1 ? `<button type="button" class="mono" data-mp-del="${esc(name)}" title="Delete ${esc(name)}" style="background:transparent; border:0; color:#94a3b8; cursor:pointer; font-size:0.75rem; padding:2px 4px;">×</button>` : ''}
+      </div>`;
+    }).join('');
+    customList.querySelectorAll('[data-mp-custom]').forEach((b) => {
+      b.addEventListener('click', () => openCustom(b.dataset.mpCustom));
+    });
+    customList.querySelectorAll('[data-mp-del]').forEach((b) => {
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const victim = b.dataset.mpDel;
+        delete customScripts[victim];
+        saveCustomScripts(customScripts);
+        if (curCustom === victim) {
+          const fallback = Object.keys(customScripts)[0];
+          if (fallback) openCustom(fallback);
+        } else renderCustomList();
+      });
+    });
+  }
+
+  function openCustom(name) {
+    if (!(name in customScripts)) return;
+    curCustom = name;
+    preBtns.forEach((b) => b.classList.remove('is-active'));
+    setCode(customScripts[name]);
+    setText(fileEl, `📝 ${name}`);
+    renderCustomList();
+    showReady(name);
+  }
 
   function markMissions(src) {
     const checks = {
@@ -4483,17 +5198,74 @@ function initPlayground(el) {
       exc: /\btry\s*:/.test(src) && /\bexcept\b/.test(src),
       oop: /\bclass\s+\w+/.test(src),
       ta: /replace\(|lower\(|freqAll|freqOf/.test(src),
-      comp: /\[\s*.+\s+for\s+\w+\s+in\s+.+\]/.test(src)
+      comp: /\[\s*.+\s+for\s+\w+\s+in\s+.+\]/.test(src),
     };
-    missions.forEach((m) => { if (checks[m.dataset.pm]) m.classList.add('is-done'); });
+    let done = 0;
+    missions.forEach((m) => {
+      if (checks[m.dataset.pm]) m.classList.add('is-done');
+      const isDone = m.classList.contains('is-done');
+      if (isDone) done++;
+      const badge = m.querySelector?.('.mp-badge');
+      if (badge) { badge.textContent = isDone ? '✓' : '○'; badge.style.color = isDone ? '#4ade80' : '#64748b'; }
+    });
+    setText(progEl, `${done} / ${missions.length} badges`);
   }
+
   const showReady = (label) => {
-    shell.innerHTML = `<span style="color:#64748b;">Loaded ${esc(label)} — press <strong>▶ Run Code</strong> or <strong>Ctrl+Enter</strong> to execute.</span>`;
+    shell.innerHTML = `<span style="color:#64748b;">Loaded ${esc(label)} — edit freely and press <strong style="color:#4ade80;">▶ Run Code</strong> or <strong style="color:#e2e8f0;">Ctrl+Enter</strong>.</span>`;
   };
-  function execute() {
-    const src = editor.value;
+
+  async function execute() {
+    const src = getCode();
+    persistIfCustom();
+    const fname = activeFileName();
+    const engine = runtimeSel?.value || 'offline';
+
+    if (engine === 'pyodide') {
+      shell.innerHTML = `<span style="color:#38bdf8;">&gt;&gt;&gt; %Run ${esc(fname)} (Full Python 3 · Pyodide)</span>\n<span style="color:#facc15;">Starting Python 3 WebAssembly runtime…</span>`;
+      const py = await loadPyodideEngine((msg) => {
+        shell.innerHTML = `<span style="color:#38bdf8;">&gt;&gt;&gt; %Run ${esc(fname)}</span>\n<span style="color:#facc15;">${esc(msg)}</span>`;
+      });
+      if (!py) {
+        shell.innerHTML = `<span style="color:#fca5a5;">Could not load Pyodide (offline/blocked CDN). Switching to Fast Offline sandbox…</span>`;
+        if (runtimeSel) runtimeSel.value = 'offline';
+      } else {
+        const t0 = performance.now();
+        const lines = [`<span style="color:#38bdf8;">&gt;&gt;&gt; %Run ${esc(fname)} (CPython WASM)</span>`];
+        let hadErr = false;
+        try {
+          py.globals.set('__user_code__', src);
+          const out = await py.runPythonAsync(`
+import sys, io, builtins, traceback
+_buf_out, _buf_err = io.StringIO(), io.StringIO()
+_orig_out, _orig_err, _orig_in = sys.stdout, sys.stderr, builtins.input
+sys.stdout, sys.stderr = _buf_out, _buf_err
+try:
+    exec(compile(__user_code__, "${fname.replace(/"/g, '')}", "exec"), {"__name__": "__main__"})
+except Exception:
+    traceback.print_exc(file=_buf_err)
+finally:
+    sys.stdout, sys.stderr, builtins.input = _orig_out, _orig_err, _orig_in
+(_buf_out.getvalue(), _buf_err.getvalue())
+`);
+          const [stdoutStr, stderrStr] = out.toJs();
+          out.destroy?.();
+          if (stdoutStr) stdoutStr.split(/\r?\n/).filter((l, i, a) => i < a.length - 1 || l !== '').forEach((l) => lines.push(`<span style="color:#86efac;">${esc(l)}</span>`));
+          if (stderrStr) { hadErr = true; stderrStr.split(/\r?\n/).forEach((l) => lines.push(`<span style="color:#fca5a5;">${esc(l)}</span>`)); }
+          if (!stdoutStr && !stderrStr) lines.push('<span style="color:#94a3b8;">(no output)</span>');
+        } catch (err) {
+          hadErr = true;
+          lines.push(`<span style="color:#fca5a5;">${esc(err?.message || String(err))}</span>`);
+        }
+        lines.push(`<span style="color:#64748b;">&gt;&gt;&gt; Done (${(performance.now() - t0).toFixed(1)} ms)</span>`);
+        shell.innerHTML = lines.join('\n');
+        if (!hadErr) markMissions(src);
+        return;
+      }
+    }
+
     const res = runPy(src);
-    const lines = [`<span style="color:#38bdf8;">&gt;&gt;&gt; %Run lab.py</span>`];
+    const lines = [`<span style="color:#38bdf8;">&gt;&gt;&gt; %Run ${esc(fname)}</span>`];
     res.stdout.forEach((l) => lines.push(`<span style="color:#86efac;">${esc(l)}</span>`));
     res.errors.forEach((e) => lines.push(`<span style="color:#fca5a5;">${esc(e)}</span>`));
     if (!res.stdout.length && !res.errors.length) lines.push('<span style="color:#94a3b8;">(no output)</span>');
@@ -4501,14 +5273,73 @@ function initPlayground(el) {
     shell.innerHTML = lines.join('\n');
     if (!res.errors.length) markMissions(src);
   }
+
   preBtns.forEach((btn) => btn.addEventListener('click', () => {
-    if (LAB_PRESETS[btn.dataset.mpPre]) {
+    const key = btn.dataset.mpPre;
+    if (LAB_PRESETS[key]) {
+      curCustom = null;
+      curPreset = key;
       setActive(preBtns, btn);
-      editor.value = LAB_PRESETS[btn.dataset.mpPre];
-      showReady(btn.textContent.trim());
+      renderCustomList();
+      setCode(LAB_PRESETS[key]);
+      setText(fileEl, `🐍 ${FILE_NAMES[key] || 'lab.py'}`);
+      showReady(FILE_NAMES[key] || btn.textContent.trim());
     }
   }));
+
+  newBtn?.addEventListener('click', () => {
+    const suggested = `script_${Object.keys(customScripts).length + 1}.py`;
+    let name = (typeof window !== 'undefined' && typeof window.prompt === 'function')
+      ? window.prompt('New Python script filename:', suggested)
+      : suggested;
+    if (!name) return;
+    name = name.trim().replace(/[^a-zA-Z0-9_.-]/g, '_');
+    if (!name.endsWith('.py')) name += '.py';
+    if (!(name in customScripts)) {
+      customScripts[name] = `# ${name}\nprint("Hello from ${name}!")\n`;
+      saveCustomScripts(customScripts);
+    }
+    openCustom(name);
+  });
+
+  dlBtn?.addEventListener('click', () => {
+    const blob = new Blob([getCode()], { type: 'text/x-python' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = activeFileName();
+    a.click?.();
+    setTimeout(() => URL.revokeObjectURL?.(a.href), 1000);
+  });
+
+  runtimeSel?.addEventListener('change', () => {
+    const isPy = runtimeSel.value === 'pyodide';
+    if (termLbl) termLbl.innerHTML = isPy
+      ? '<strong style="color:#4ade80;">TERMINAL</strong> · Full Python 3 (Pyodide WASM)'
+      : '<strong style="color:#38bdf8;">TERMINAL</strong> · Python 3 (Fast Offline Sandbox)';
+  });
+
   runBtn.addEventListener('click', execute);
+  copyBtn?.addEventListener('click', () => {
+    navigator.clipboard?.writeText(getCode()).catch(() => {});
+    const prev = copyBtn.textContent;
+    copyBtn.textContent = '✓ Copied';
+    setTimeout(() => { copyBtn.textContent = prev; }, 900);
+  });
+  resetBtn?.addEventListener('click', () => {
+    if (curCustom) {
+      setCode(DEFAULT_SCRATCH);
+      persistIfCustom();
+      showReady(curCustom);
+    } else {
+      setCode(LAB_PRESETS[curPreset] || LAB_PRESETS.shopping);
+      showReady(FILE_NAMES[curPreset] || 'lab.py');
+    }
+  });
+  clearBtn?.addEventListener('click', () => {
+    shell.innerHTML = '<span style="color:#64748b;">Terminal cleared.</span>';
+  });
+
+  editor.addEventListener('input', persistIfCustom);
   editor.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); execute(); }
     else if (e.key === 'Tab') {
@@ -4516,11 +5347,63 @@ function initPlayground(el) {
       const s = editor.selectionStart, end = editor.selectionEnd;
       editor.value = editor.value.slice(0, s) + '    ' + editor.value.slice(end);
       editor.selectionStart = editor.selectionEnd = s + 4;
+      persistIfCustom();
     }
   });
-  editor.value = LAB_PRESETS.shopping;
+
+  renderCustomList();
+  setCode(LAB_PRESETS.shopping);
+  setText(fileEl, '🐍 lab5_shop.py');
   preBtns[0]?.classList.add('is-active');
-  showReady('Lab 5 Shop');
+  showReady('lab5_shop.py');
+
+  // Upgrade seamlessly to real VS Code Monaco Editor!
+  addCleanup(() => { disposed = true; try { monacoEd?.dispose(); } catch {} });
+  if (monacoHost) {
+    loadMonacoEditor().then((monaco) => {
+      if (disposed || !monaco?.editor) {
+        setText(engineEl, '● Fallback Editor (offline)');
+        return;
+      }
+      try {
+        monaco.editor.defineTheme('codeville-dark', {
+          base: 'vs-dark',
+          inherit: true,
+          rules: [],
+          colors: {
+            'editor.background': '#0d1424',
+            'editor.lineHighlightBackground': '#162036',
+            'editorGutter.background': '#0a101d',
+          },
+        });
+        monacoEd = monaco.editor.create(monacoHost, {
+          value: editor.value,
+          language: 'python',
+          theme: 'codeville-dark',
+          automaticLayout: true,
+          fontSize: 13,
+          lineHeight: 20,
+          fontFamily: '"JetBrains Mono", "Cascadia Code", Consolas, monospace',
+          tabSize: 4,
+          minimap: { enabled: false },
+          scrollBeyondLastLine: false,
+          roundedSelection: true,
+          bracketPairColorization: { enabled: true },
+          padding: { top: 10, bottom: 10 },
+          renderLineHighlight: 'all',
+        });
+        monacoEd.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, execute);
+        monacoEd.onDidChangeModelContent(() => persistIfCustom());
+        monacoEd.onDidChangeCursorPosition((e) => {
+          setText(cursorEl, `Ln ${e.position.lineNumber}, Col ${e.position.column}`);
+        });
+        editor.style.display = 'none';
+        setText(engineEl, '● Monaco Editor (VS Code)');
+      } catch {
+        setText(engineEl, '● Fallback Editor');
+      }
+    });
+  }
 }
 
 /* ==================== EP 22: SPELLBOOK CHEAT SHEET ==================== */

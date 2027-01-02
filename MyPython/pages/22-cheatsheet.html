@@ -29,6 +29,6 @@
     </table>
   </div>
   <div class="errata-bar" data-reveal style="--stagger:3">
-    <strong>Source PDF Errata Fixed:</strong> Page 2 of <code>python_cheatsheet.pdf</code> writes <code>file.append(content)</code>. In Python 3, open in append mode instead: <code>with open(name, "a") as f: f.write(content)</code>.
+    <strong>Top 3 Gotchas &amp; PDF Errata Fixed:</strong> (1) <code>file.append()</code> → use <code>open(f, "a")</code> + <code>write()</code> · (2) Lab 22 <code>df.rename(...)</code> discards copy unless you write <code>df = df.rename(...)</code> · (3) NumPy <code>A * B</code> (element-wise) ≠ <code>A @ B</code> / <code>np.dot(A, B)</code> (dot/matmul)!
   </div>
 </section>

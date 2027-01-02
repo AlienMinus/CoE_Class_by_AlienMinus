@@ -1,14 +1,17 @@
 import * as THREE from 'three';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { buildNightHDRI } from './night-env.js';
-import { buildRailwayWorld } from './train-builder.js';
-import { createAtmosphereAndPostFX } from './postfx.js';
+import { buildRailwayWorld } from './train-builder.js?v=11';
+import { TRAIN_SPEC } from './coaches.data.js';
+import { createTrainAudio } from './train-audio.js?v=1';
+import { getTunnelZone } from './tunnels.js?v=1';
+import { createAtmosphereAndPostFX } from './postfx.js?v=2';
 
 /**
  * Mounts the high-magnification interactive night-rain Three.js Python 3 Express viewer.
  * Returns a control API with `focusCoach`, `setPreset`, `toggleRain`, and `dispose`.
  */
-export function mountTrainViewer(container, { onSelectCoach, onEnterCoach, onHoverDoor, onVisitShop, onHoverShop, onVisitTicket, onHoverTicket, initialCoach = 0 } = {}) {
+export function mountTrainViewer(container, { onSelectCoach, onEnterCoach, onHoverDoor, onVisitShop, onHoverShop, onVisitTicket, onHoverTicket, onTrainStatus, initialCoach = 0 } = {}) {
   const width = Math.max(container.clientWidth || 780, 320);
   const height = Math.max(container.clientHeight || 420, 260);
   const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
@@ -32,10 +35,10 @@ export function mountTrainViewer(container, { onSelectCoach, onEnterCoach, onHov
   renderer.domElement.style.width = '100%';
   renderer.domElement.style.height = '100%';
 
-  // Deep stormy night scene with cool exponential mist
+  // Deep stormy night scene with atmospheric horizon mist
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x060d1b);
-  scene.fog = new THREE.FogExp2(0x071122, 0.016);
+  scene.background = new THREE.Color(0x050d1e);
+  scene.fog = new THREE.FogExp2(0x0b1a30, 0.0115);
 
   // Night HDRI environment map for wet metal & glass specular reflections
   const nightEnv = buildNightHDRI(renderer);
@@ -56,8 +59,8 @@ export function mountTrainViewer(container, { onSelectCoach, onEnterCoach, onHov
   rimLight.position.set(18, 14, -20);
   scene.add(rimLight);
 
-  // High-magnification telephoto perspective camera
-  const camera = new THREE.PerspectiveCamera(36, width / height, 0.25, 220);
+  // High-magnification telephoto perspective camera (extended far plane for atmospheric sky dome!)
+  const camera = new THREE.PerspectiveCamera(36, width / height, 0.25, 620);
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -83,14 +86,51 @@ export function mountTrainViewer(container, { onSelectCoach, onEnterCoach, onHov
   let autoGlide = true;
   let wheelSpinVel = 0;
 
+  // Train departure + WAP-7 notch controller + 2nd-order spring-damper suspension physics!
+  let notch = 0; // -2: B2 Emerg, -1: B1 Service, 0: Neutral, 1..8: Power Notches (up to 130 km/h!)
+  let departing = false;
+  let trainX = 0;
+  let trainSpeed = 0;
+  const maxNotchSpeed = 36.1; // 130 km/h superfast express scale!
+  const notchSpeedMap = [0, 4.4, 8.9, 13.5, 18.5, 22.8, 27.2, 31.6, maxNotchSpeed];
+  const steamBaseX = world.steamEmitters.map((v) => v.x);
+  const audio = createTrainAudio();
+  let soundUserMuted = false;
+  let lastStatusEmit = 0;
+  let currentZone = 'open';
+  const fogOpenCol = new THREE.Color(0x0b1a30);
+  const fogMtCol = new THREE.Color(0x060b14);
+  const fogUwCol = new THREE.Color(0x04243d);
+  // Coupled secondary air-spring mass-spring-damper states
+  let susY = 0, susVy = 0;
+  let susPitch = 0, susVp = 0;
+  let susRoll = 0, susVr = 0;
+  let lastJointIdx = 0;
+  const rightCamVec = new THREE.Vector3();
+
+  function emitTrainStatus(force = false) {
+    if (!onTrainStatus) return;
+    if (!force && elapsed - lastStatusEmit < 0.14) return;
+    lastStatusEmit = elapsed;
+    onTrainStatus({
+      notch,
+      departing,
+      speedKmh: Math.round(trainSpeed * 3.6),
+      distanceM: Math.round(Math.abs(trainX)),
+      atStation: Math.abs(trainX) < 0.5 && trainSpeed < 0.2,
+      zone: currentZone,
+      soundOn: audio.isEnabled(),
+    });
+  }
+
   function computeGoal(idx) {
     const info = world.coachPositions[idx] || world.coachPositions[0];
-    const x = info.x;
+    const x = info.x + trainX;
     if (preset === 'side') {
       targetGoal.set(x, 2.25, 0);
       camGoal.set(x, 2.65, 10.6);
     } else if (preset === 'loco') {
-      const lx = world.coachPositions[0].x - 1.2;
+      const lx = world.coachPositions[0].x + trainX - 1.2;
       targetGoal.set(lx, 2.15, 0);
       camGoal.set(lx - 6.8, 2.25, 7.6);
     } else {
@@ -186,6 +226,20 @@ export function mountTrainViewer(container, { onSelectCoach, onEnterCoach, onHov
       }
     }
 
+    // 1.5 Clicking the real 3D "Python Programming Notes" book at the shop zooms in & flips pages!
+    if (world.shopBookMeshes?.length && world.shopBookCtrl) {
+      const bookHits = raycaster.intersectObjects(world.shopBookMeshes, false);
+      if (bookHits.length) {
+        world.shopBookCtrl.flipNext();
+        const wp = new THREE.Vector3();
+        world.shopBookCtrl.bookWrap.getWorldPosition(wp);
+        targetGoal.set(wp.x, wp.y + 0.44, wp.z);
+        camGoal.set(wp.x + 0.06, wp.y + 0.92, wp.z + 1.85);
+        autoGlide = true;
+        return;
+      }
+    }
+
     // 2. Clicking any CHAI & PY BOOKS station shop glides right up to the counter!
     if (world.shopMeshes?.length) {
       const shopHits = raycaster.intersectObjects(world.shopMeshes, false);
@@ -261,6 +315,61 @@ export function mountTrainViewer(container, { onSelectCoach, onEnterCoach, onHov
     return next;
   }
 
+  function toggleSound() {
+    const on = audio.toggle();
+    soundUserMuted = !on;
+    emitTrainStatus(true);
+    return on;
+  }
+
+  function setNotch(nextNotch) {
+    const n = Math.max(-2, Math.min(8, Math.round(nextNotch)));
+    const wasIdle = notch <= 0 && trainSpeed < 0.2;
+    notch = n;
+    departing = n > 0;
+    if (departing) {
+      hoveredDoorEntry = null;
+      if (!soundUserMuted && !audio.isEnabled()) audio.setEnabled(true);
+      if (wasIdle) audio.playHorn(1.35);
+    }
+    emitTrainStatus(true);
+    return notch;
+  }
+
+  function toggleDepart() {
+    if (notch <= 0) {
+      setNotch(4); // Jump straight to crisp Notch 4 (~67 km/h)!
+      computeGoal(activeCoachIdx);
+    } else {
+      setNotch(-1); // Smooth B1 service braking
+    }
+    return departing;
+  }
+
+  function returnToStation() {
+    notch = 0;
+    departing = false;
+    trainSpeed = 0;
+    susY = 0; susVy = 0; susPitch = 0; susVp = 0; susRoll = 0; susVr = 0;
+    lastJointIdx = 0;
+    const dx = -trainX;
+    trainX = 0;
+    currentZone = 'open';
+    world.rakeGroup.position.x = 0;
+    world.rakeGroup.position.y = 0;
+    world.rakeGroup.rotation.x = 0;
+    world.rakeGroup.rotation.z = 0;
+    for (let i = 0; i < world.steamEmitters.length; i++) {
+      world.steamEmitters[i].x = steamBaseX[i];
+    }
+    controls.target.x += dx;
+    camera.position.x += dx;
+    postFX.setMotionBlur(0, 0);
+    computeGoal(activeCoachIdx);
+    autoGlide = true;
+    emitTrainStatus(true);
+  }
+
   // Animation loop with pantograph arc sparks, damped focus glide, spinning bogies & rain
   const clock = new THREE.Clock();
   let rafId = null;
@@ -274,6 +383,85 @@ export function mountTrainViewer(container, { onSelectCoach, onEnterCoach, onHov
     rafId = requestAnimationFrame(animate);
     const dt = Math.min(clock.getDelta(), 0.05);
     elapsed += dt;
+
+    // WAP-7 Notch Throttle Physics + Real 2nd-Order Spring-Damper Suspension!
+    const targetSpeed = notch > 0 ? notchSpeedMap[notch] : 0;
+    const prevSpeed = trainSpeed;
+    let rate;
+    if (notch === -2) rate = 9.5;      // B2 Emergency Air Brake!
+    else if (notch === -1) rate = 4.5; // B1 Service Brake
+    else if (notch === 0) rate = 0.75; // N Coasting rolling friction
+    else rate = trainSpeed < targetSpeed ? (1.6 + notch * 0.34) : 2.1;
+
+    if (Math.abs(trainSpeed - targetSpeed) > 0.01) {
+      const step = Math.sign(targetSpeed - trainSpeed) * rate * dt;
+      trainSpeed = Math.abs(step) >= Math.abs(targetSpeed - trainSpeed) ? targetSpeed : trainSpeed + step;
+    } else {
+      trainSpeed = targetSpeed;
+    }
+    const accel = dt > 0.0001 ? (trainSpeed - prevSpeed) / dt : 0;
+    const speedNorm = Math.min(1.6, trainSpeed / 18.5);
+
+    if (trainSpeed > 0.001) {
+      const dx = -trainSpeed * dt; // WAP-7 nose faces -X!
+      trainX += dx;
+      world.rakeGroup.position.x = trainX;
+      // Accurate rolling wheel spin synced to exact track velocity without slipping
+      const dRot = (trainSpeed * dt) / TRAIN_SPEC.bogieWheelR;
+      for (let i = 0; i < world.wheelSets.length; i++) {
+        world.wheelSets[i].rotation.z += dRot;
+      }
+      // Trigger realistic vertical impulse kick at every 12m rail joint!
+      const jIdx = Math.floor(Math.abs(trainX) / 12.0);
+      if (jIdx !== lastJointIdx) {
+        lastJointIdx = jIdx;
+        susVy -= 0.14 * Math.min(1.4, speedNorm);
+        susVr += ((jIdx % 2 === 0 ? 1 : -1) * 0.035) * Math.min(1.4, speedNorm);
+      }
+
+      // Keep steam emitters anchored to moving pantry/EOG stacks
+      for (let i = 0; i < world.steamEmitters.length; i++) {
+        world.steamEmitters[i].x = steamBaseX[i] + trainX;
+      }
+      // Ride alongside the train seamlessly (free 360° orbit still works!)
+      controls.target.x += dx;
+      camera.position.x += dx;
+      targetGoal.x += dx;
+      camGoal.x += dx;
+      emitTrainStatus(false);
+    }
+
+    // Integrate coupled LHB Secondary Air-Spring Suspension (bounce Y, squat/dive Pitch, cross-level Roll)
+    const railWaveY = trainSpeed > 0.2 ? Math.sin(trainX * 0.29) * 0.014 * speedNorm : 0;
+    const railWaveR = trainSpeed > 0.2 ? (Math.sin(trainX * 0.17) + 0.5 * Math.cos(trainX * 0.41)) * 0.006 * speedNorm : 0;
+    const targetPitch = Math.max(-0.018, Math.min(0.018, -accel * 0.0022)); // nose rises on accel, dives on brake!
+    susVy += (82.0 * (railWaveY - susY) - 7.4 * susVy) * dt;
+    susY += susVy * dt;
+    susVp += (54.0 * (targetPitch - susPitch) - 6.2 * susVp) * dt;
+    susPitch += susVp * dt;
+    susVr += (46.0 * (railWaveR - susRoll) - 5.2 * susVr) * dt;
+    susRoll += susVr * dt;
+    world.rakeGroup.position.y = susY;
+    world.rakeGroup.rotation.z = susPitch;
+    world.rakeGroup.rotation.x = susRoll;
+
+    // Velocity-scaled directional Motion Blur aligned to camera horizontal axis!
+    rightCamVec.set(1, 0, 0).applyQuaternion(camera.quaternion);
+    const motionMag = trainSpeed > 2.0 ? Math.min(0.022, Math.pow(trainSpeed / maxNotchSpeed, 1.45) * 0.019) : 0.0;
+    const tunnelBoost = currentZone === 'open' ? 1.0 : 1.32;
+    postFX.setMotionBlur(rightCamVec.x * motionMag * tunnelBoost, 0.0);
+
+    // Track tunnel zone (Mountain Pass / Aqua Strait Underwater) + acoustic fog tint
+    const locoX = world.coachPositions[0].x + trainX;
+    currentZone = getTunnelZone(locoX);
+    const targetFog = currentZone === 'underwater' ? fogUwCol : currentZone === 'mountain' ? fogMtCol : fogOpenCol;
+    scene.fog.color.lerp(targetFog, 1 - Math.exp(-dt * 3.5));
+
+    // Update synthesized Web Audio engine (clickety-clack, IGBT motor, horn & tunnel reverb)
+    audio.update(dt, { speed: trainSpeed, cruiseSpeed: 18.5, departing, zone: currentZone });
+
+    // Animate underwater tunnel waves & swimming 3D fish
+    world.tunnels?.update(elapsed);
 
     if (autoGlide) {
       const k = 1 - Math.exp(-dt * 4.2);
@@ -306,7 +494,7 @@ export function mountTrainViewer(container, { onSelectCoach, onEnterCoach, onHov
     // Animate sliding plug doors (hover / click slides door open revealing warm golden portal!)
     if (world.doorAnimEntries) {
       world.doorAnimEntries.forEach((entry) => {
-        const wantOpen = entry === hoveredDoorEntry || (enteringDoor && entry.coachIdx === enteringDoor.coachIdx);
+        const wantOpen = !departing && (entry === hoveredDoorEntry || (enteringDoor && entry.coachIdx === enteringDoor.coachIdx));
         const goal = wantOpen ? 1 : 0;
         entry.openAmount += (goal - entry.openAmount) * (1 - Math.exp(-dt * 9.5));
         entry.group.position.x = entry.closedX + entry.openSlideX * entry.openAmount;
@@ -325,6 +513,63 @@ export function mountTrainViewer(container, { onSelectCoach, onEnterCoach, onHov
       }
     }
 
+    // Animate seated working employees inside the Ticket Counter & Chai Shops!
+    if (world.workers?.length) {
+      world.workers.forEach((w) => {
+        const t = elapsed + w.phase;
+        // Gentle breathing torso sway
+        w.upper.rotation.x = Math.sin(t * 1.4) * 0.04;
+        if (w.role === 'clerk') {
+          // Typing smoothly on keyboard + glancing between monitor & passenger window
+          w.armL.rotation.x = 0.25 + Math.sin(t * 11.0) * 0.09;
+          w.armR.rotation.x = 0.25 + Math.cos(t * 12.5) * 0.09;
+          w.headGrp.rotation.y = Math.sin(t * 0.7) * 0.28;
+          w.headGrp.rotation.x = 0.06 + Math.sin(t * 1.4) * 0.04;
+        } else {
+          // Shopkeeper stirring chai & serving books out the window!
+          w.armR.rotation.x = 0.20 + Math.sin(t * 3.8) * 0.24;
+          w.armR.rotation.y = Math.cos(t * 3.8) * 0.16;
+          w.armL.rotation.x = 0.12 + Math.sin(t * 1.8) * 0.10;
+          w.headGrp.rotation.y = Math.sin(t * 0.9) * 0.24;
+        }
+      });
+    }
+
+    // Animate platform people (waiting passengers breathe/look around; walkers stroll smoothly!)
+    if (world.walkers?.length) {
+      world.walkers.forEach((p) => {
+        const t = elapsed + p.phase;
+        if (p.walking) {
+          p.x += p.dir * p.speed * dt;
+          if (p.x > p.maxX) { p.x = p.maxX; p.dir = -1; p.group.rotation.y = -Math.PI / 2; }
+          else if (p.x < p.minX) { p.x = p.minX; p.dir = 1; p.group.rotation.y = Math.PI / 2; }
+          p.group.position.x = p.x;
+          const swing = Math.sin(t * 6.5) * 0.42;
+          p.legL.rotation.x = swing;
+          p.legR.rotation.x = -swing;
+          p.armL.rotation.x = -swing * 0.65;
+          p.armR.rotation.x = swing * 0.65;
+        } else {
+          p.head.rotation.y = Math.sin(t * 0.8) * 0.25;
+          p.armR.rotation.x = Math.sin(t * 1.4) * 0.08;
+        }
+      });
+    }
+
+    // Animate flipping real PDF pages on the 3D shop book
+    world.shopBookCtrl?.update(dt);
+
+    // Subtle head movement for real 3D seated passengers visible inside coach windows & Vistadome
+    if (world.coachPassengers?.length) {
+      for (let i = 0; i < world.coachPassengers.length; i++) {
+        const cp = world.coachPassengers[i];
+        cp.headGrp.rotation.y = Math.sin(elapsed * 0.9 + cp.phase) * 0.22;
+      }
+    }
+
+    // Stream 3x3 Perlin terrain chunks & drive wind shader + volumetric clouds + sky dome!
+    world.openWorld?.update(controls.target.x, controls.target.z, elapsed, camera.position);
+
     postFX.updateEffects(dt, elapsed, controls.target.x);
     postFX.renderFrame();
   }
@@ -335,8 +580,14 @@ export function mountTrainViewer(container, { onSelectCoach, onEnterCoach, onHov
     focusShop,
     setPreset,
     toggleRain,
+    toggleSound,
+    toggleDepart,
+    setNotch,
+    returnToStation,
+    getTrainState: () => ({ notch, departing, trainX, speedKmh: Math.round(trainSpeed * 3.6), zone: currentZone }),
     dispose() {
       disposed = true;
+      audio.dispose();
       if (rafId) cancelAnimationFrame(rafId);
       ro.disconnect();
       controls.dispose();

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Codeville Books — Demo Storefront for Web Scraping</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f8fafc; color: #0f172a; padding: 12px 14px 20px; font-size: 13px;
+    }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #0f172a; color: #f8fafc; padding: 10px 14px; border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    h1.site-logo { font-size: 16px; letter-spacing: -0.02em; }
+    h1.site-logo span { color: #38bdf8; }
+    nav a { color: #cbd5e1; text-decoration: none; margin-left: 12px; font-size: 12px; font-weight: 600; }
+    nav a:hover { color: #38bdf8; }
+    .hero {
+      background: linear-gradient(120deg, #1d4ed8, #0ea5e9);
+      color: #fff; padding: 12px 16px; border-radius: 10px; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .hero h2 { font-size: 14px; margin-bottom: 2px; }
+    .hero p { font-size: 11px; opacity: 0.92; }
+    .hero .promo { background: #facc15; color: #0f172a; font-weight: 800; padding: 4px 9px; border-radius: 6px; font-size: 11px; }
+    .grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px;
+    }
+    .book-card {
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px;
+      padding: 9px; display: flex; flex-direction: column; gap: 4px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05); transition: transform 0.15s;
+    }
+    .book-card img { width: 100%; height: 68px; object-fit: cover; border-radius: 6px; }
+    .badge {
+      display: inline-block; align-self: flex-start; font-size: 9px; font-weight: 800;
+      text-transform: uppercase; padding: 2px 6px; border-radius: 4px; letter-spacing: 0.03em;
+    }
+    .badge.hot { background: #dcfce7; color: #166534; }
+    .badge.new { background: #dbeafe; color: #1e40af; }
+    .badge.sale { background: #fef3c7; color: #92400e; }
+    .book-title { font-size: 12px; font-weight: 800; color: #0f172a; line-height: 1.25; }
+    .author { font-size: 10.5px; color: #475569; }
+    .meta { display: flex; justify-content: space-between; align-items: center; margin-top: 2px; }
+    .price { font-size: 12.5px; font-weight: 800; color: #0f766e; }
+    .rating { font-size: 10px; color: #d97706; font-weight: 700; }
+    .btn-link {
+      display: inline-block; margin-top: 4px; font-size: 10.5px; font-weight: 700;
+      color: #2563eb; text-decoration: none;
+    }
+    h2.sec-title { font-size: 13px; color: #0f172a; margin-bottom: 6px; }
+    table#bestsellers {
+      width: 100%; border-collapse: collapse; background: #fff;
+      border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; font-size: 11px;
+    }
+    table#bestsellers th {
+      background: #1e293b; color: #f8fafc; text-align: left; padding: 6px 8px; font-weight: 700;
+    }
+    table#bestsellers td { padding: 5px 8px; border-top: 1px solid #e2e8f0; color: #1e293b; }
+    table#bestsellers tr:nth-child(even) td { background: #f1f5f9; }
+    footer {
+      margin-top: 12px; padding-top: 8px; border-top: 1px solid #cbd5e1;
+      display: flex; justify-content: space-between; font-size: 10px; color: #64748b;
+    }
+    footer a { color: #2563eb; text-decoration: none; }
+
+    /* Live highlight styles applied by BeautifulSoup Lab! */
+    .bs-hl-match {
+      outline: 3px solid #16a34a !important;
+      outline-offset: 2px !important;
+      background-color: rgba(34, 197, 94, 0.22) !important;
+      border-radius: 4px !important;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.20) !important;
+    }
+    .bs-hl-parent {
+      outline: 3px solid #f59e0b !important;
+      outline-offset: 2px !important;
+      background-color: rgba(245, 158, 11, 0.16) !important;
+    }
+    .bs-hl-child {
+      outline: 2px dashed #0284c7 !important;
+      outline-offset: 1px !important;
+      background-color: rgba(14, 165, 233, 0.14) !important;
+    }
+    .bs-hl-sib {
+      outline: 2.5px solid #a855f7 !important;
+      outline-offset: 1px !important;
+      background-color: rgba(168, 85, 247, 0.16) !important;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 class="site-logo">Codeville <span>Books</span></h1>
+    <nav>
+      <a href="/catalog">Catalog</a>
+      <a href="/bestsellers">Bestsellers</a>
+      <a href="/deals">Deals</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h2>Weekend Python Reading Sale</h2>
+      <p>Practice <code>find()</code>, <code>find_all()</code>, attributes, images, DOM navigation &amp; tables right here.</p>
+    </div>
+    <span class="promo">20% OFF</span>
+  </section>
+
+  <section class="catalog">
+    <h2 class="sec-title">Featured Books</h2>
+    <div class="grid">
+      <article class="book-card" data-sku="PY-101">
+        <img alt="Python Basics cover" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='90'%3E%3Crect width='220' height='90' fill='%231d4ed8'/%3E%3Ccircle cx='185' cy='25' r='32' fill='%2338bdf8' opacity='0.45'/%3E%3Ctext x='14' y='52' font-family='sans-serif' font-size='18' font-weight='bold' fill='%23fff'%3EPython 101%3C/text%3E%3C/svg%3E" />
+        <span class="badge hot">Bestseller</span>
+        <h3 class="book-title">Automate With Python</h3>
+        <p class="author">By Al Sweigart</p>
+        <div class="meta"><span class="price">$29.99</span><span class="rating">★ 4.9</span></div>
+        <a class="btn-link" href="/books/automate-python">View Details →</a>
+      </article>
+
+      <article class="book-card" data-sku="PD-202">
+        <img alt="Pandas Handbook cover" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='90'%3E%3Crect width='220' height='90' fill='%230f766e'/%3E%3Ccircle cx='180' cy='68' r='38' fill='%235eead4' opacity='0.35'/%3E%3Ctext x='14' y='52' font-family='sans-serif' font-size='18' font-weight='bold' fill='%23fff'%3EPandas Lab%3C/text%3E%3C/svg%3E" />
+        <span class="badge new">New</span>
+        <h3 class="book-title">Pandas DataFrames</h3>
+        <p class="author">By Wes McKinney</p>
+        <div class="meta"><span class="price">$39.50</span><span class="rating">★ 4.8</span></div>
+        <a class="btn-link" href="/books/pandas-dataframes">View Details →</a>
+      </article>
+
+      <article class="book-card" data-sku="NP-303">
+        <img alt="NumPy Speed cover" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='90'%3E%3Crect width='220' height='90' fill='%236d28d9'/%3E%3Ccircle cx='40' cy='20' r='36' fill='%23c4b5fd' opacity='0.3'/%3E%3Ctext x='14' y='52' font-family='sans-serif' font-size='18' font-weight='bold' fill='%23fff'%3ENumPy Fast%3C/text%3E%3C/svg%3E" />
+        <span class="badge sale">Sale</span>
+        <h3 class="book-title">NumPy Arrays Fast</h3>
+        <p class="author">By Travis Oliphant</p>
+        <div class="meta"><span class="price">$24.00</span><span class="rating">★ 4.7</span></div>
+        <a class="btn-link" href="/books/numpy-arrays">View Details →</a>
+      </article>
+
+      <article class="book-card" data-sku="BS-404">
+        <img alt="Web Scraping Guide cover" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='90'%3E%3Crect width='220' height='90' fill='%23be123c'/%3E%3Ccircle cx='195' cy='30' r='36' fill='%23fda4af' opacity='0.35'/%3E%3Ctext x='14' y='52' font-family='sans-serif' font-size='18' font-weight='bold' fill='%23fff'%3EBS4 Guide%3C/text%3E%3C/svg%3E" />
+        <span class="badge hot">Bestseller</span>
+        <h3 class="book-title">Scraping With BS4</h3>
+        <p class="author">By Ryan Mitchell</p>
+        <div class="meta"><span class="price">$34.00</span><span class="rating">★ 4.8</span></div>
+        <a class="btn-link" href="/books/scraping-bs4">View Details →</a>
+      </article>
+
+      <article class="book-card" data-sku="API-505">
+        <img alt="REST APIs cover" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='90'%3E%3Crect width='220' height='90' fill='%23b45309'/%3E%3Ccircle cx='185' cy='70' r='38' fill='%23fde047' opacity='0.35'/%3E%3Ctext x='14' y='52' font-family='sans-serif' font-size='18' font-weight='bold' fill='%23fff'%3EREST APIs%3C/text%3E%3C/svg%3E" />
+        <span class="badge new">New</span>
+        <h3 class="book-title">Designing REST APIs</h3>
+        <p class="author">By Leonard Richardson</p>
+        <div class="meta"><span class="price">$31.25</span><span class="rating">★ 4.6</span></div>
+        <a class="btn-link" href="/books/designing-rest-apis">View Details →</a>
+      </article>
+
+      <article class="book-card" data-sku="ETL-606">
+        <img alt="Data Pipelines cover" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='90'%3E%3Crect width='220' height='90' fill='%231e293b'/%3E%3Ccircle cx='190' cy='25' r='34' fill='%234ade80' opacity='0.35'/%3E%3Ctext x='14' y='52' font-family='sans-serif' font-size='18' font-weight='bold' fill='%23fff'%3EETL Flows%3C/text%3E%3C/svg%3E" />
+        <span class="badge sale">Sale</span>
+        <h3 class="book-title">Clean ETL Pipelines</h3>
+        <p class="author">By Joe Reis</p>
+        <div class="meta"><span class="price">$42.00</span><span class="rating">★ 4.9</span></div>
+        <a class="btn-link" href="/books/clean-etl-pipelines">View Details →</a>
+      </article>
+    </div>
+  </section>
+
+  <section class="rankings">
+    <h2 class="sec-title">Top 4 Weekly Bestsellers (HTML &lt;table&gt;)</h2>
+    <table id="bestsellers">
+      <thead>
+        <tr><th>Rank</th><th>Title</th><th>Author</th><th>Price</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>Automate With Python</td><td>Al Sweigart</td><td>$29.99</td></tr>
+        <tr><td>2</td><td>Pandas DataFrames</td><td>Wes McKinney</td><td>$39.50</td></tr>
+        <tr><td>3</td><td>Scraping With BS4</td><td>Ryan Mitchell</td><td>$34.00</td></tr>
+        <tr><td>4</td><td>Clean ETL Pipelines</td><td>Joe Reis</td><td>$42.00</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>
+    <span>© 2027 Codeville Books (Local Demo Page)</span>
+    <a href="/contact">Contact Support</a>
+  </footer>
+</body>
+</html>

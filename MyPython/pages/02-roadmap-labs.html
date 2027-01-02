@@ -10,10 +10,14 @@
       <button id="tr-play" type="button" class="ui-btn is-active" style="background:#facc15; border-color:#facc15; color:#06101c;">▶ Auto</button>
       <button id="tr-next" type="button" class="ui-btn" title="Next coach">Next ▶</button>
       <span class="tr3d-sep" aria-hidden="true"></span>
+      <button id="tr-depart" type="button" class="ui-btn" style="background:#059669; border-color:#10b981; color:#ecfdf5; font-weight:700;" title="Depart Python 3 Express along the infinite tracks">🚆 Depart</button>
+      <button id="tr-return" type="button" class="ui-btn" style="display:none;" title="Return train to Browser Window (BSW) Station">↩ BSW</button>
+      <span class="tr3d-sep" aria-hidden="true"></span>
       <button type="button" class="ui-btn is-active" data-tr-cam="hero">Hero 3/4</button>
       <button type="button" class="ui-btn" data-tr-cam="side">Side</button>
       <button type="button" class="ui-btn" data-tr-cam="loco">WAP-7</button>
       <button id="tr-rain" type="button" class="ui-btn is-active">❄ Snow</button>
+      <button id="tr-sound" type="button" class="ui-btn" title="Toggle synthesized WAP-7 train sound & tunnel echo">🔇 Sound</button>
     </div>
   </div>
 
@@ -25,7 +29,7 @@
       <div class="tr3d-hud-hint">Drag 360° · Scroll zoom · Click any 🚪 door to enter!</div>
     </div>
 
-    <!-- RIGHT (~26%): Compact Coach Inspector & Quick Jump Strip -->
+    <!-- RIGHT (~24%): Compact Coach Inspector & Quick Jump Strip -->
     <aside class="tr3d-side">
       <div id="metro-tooltip" class="tr3d-info-card"></div>
       <div class="tr3d-jump-wrap">
@@ -35,6 +39,40 @@
         </div>
         <div id="tr-coach-strip" class="tr3d-coach-strip"></div>
       </div>
+    </aside>
+
+    <!-- RIGHT-MOST: Realistic Brushed-Steel WAP-7 Master Controller Lever -->
+    <aside class="tr3d-throttle" aria-label="WAP-7 Speed Controller Lever">
+      <div class="tr3d-th-head">
+        <span class="mono tr3d-th-title">WAP-7</span>
+        <span id="tr-th-spd" class="mono tr3d-th-spd">0</span>
+        <span class="mono tr3d-th-unit">km/h</span>
+      </div>
+      <div class="tr3d-th-body">
+        <div id="tr-lever-gate" class="tr3d-lever-gate" title="Drag lever up for power (1–8), down for brakes (B1–B2), or scroll wheel">
+          <div class="tr3d-lever-slot">
+            <div class="tr3d-lever-neutral-line" aria-hidden="true"></div>
+            <div id="tr-lever-fill" class="tr3d-lever-fill" aria-hidden="true"></div>
+          </div>
+          <div id="tr-lever-handle" class="tr3d-lever-handle" role="slider" tabindex="0" aria-valuemin="-2" aria-valuemax="8" aria-valuenow="0" aria-label="Train throttle lever">
+            <span class="tr3d-lever-shaft" aria-hidden="true"></span>
+            <span class="tr3d-lever-grip" aria-hidden="true">
+              <span id="tr-lever-led" class="tr3d-lever-led"></span>
+            </span>
+          </div>
+          <input id="tr-throttle" type="range" min="-2" max="8" step="1" value="0" class="tr3d-th-hidden" tabindex="-1" aria-hidden="true">
+        </div>
+        <div class="tr3d-th-ticks" role="group" aria-label="Throttle detent notches">
+          <button type="button" data-notch="8" class="tr3d-tick is-pwr">8</button>
+          <button type="button" data-notch="6" class="tr3d-tick is-pwr">6</button>
+          <button type="button" data-notch="4" class="tr3d-tick is-pwr">4</button>
+          <button type="button" data-notch="2" class="tr3d-tick is-pwr">2</button>
+          <button type="button" data-notch="0" class="tr3d-tick is-active">N</button>
+          <button type="button" data-notch="-1" class="tr3d-tick is-brk">B1</button>
+          <button type="button" data-notch="-2" class="tr3d-tick is-brk">B2</button>
+        </div>
+      </div>
+      <div id="tr-th-notch" class="mono tr3d-th-badge">IDLE · N</div>
     </aside>
   </div>
 </section>

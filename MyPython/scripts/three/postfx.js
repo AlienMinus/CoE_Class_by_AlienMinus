@@ -40,6 +40,9 @@ const COMPOSITE_FRAG = /* glsl */ `
   uniform sampler2D tBloom;
   uniform float uBloomStrength;
   uniform float uExposure;
+  uniform vec2 uBlurVec;
+  uniform float uAoStrength;
+  uniform vec2 uTexelSize;
   varying vec2 vUv;
 
   vec3 acesFilm(vec3 x) {
@@ -51,8 +54,46 @@ const COMPOSITE_FRAG = /* glsl */ `
     return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
   }
 
+  float luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
+
   void main() {
-    vec3 sceneCol = texture2D(tScene, vUv).rgb;
+    // 1. Velocity-scaled directional Motion Blur (stronger toward screen edges for crisp speed sense!)
+    vec2 edgeBoost = (vUv - 0.5);
+    float radialFactor = mix(0.42, 1.25, clamp(length(edgeBoost) * 1.9, 0.0, 1.0));
+    vec2 blurStep = uBlurVec * radialFactor;
+    vec3 sceneCol = vec3(0.0);
+    if (length(blurStep) > 0.0002) {
+      float wSum = 0.0;
+      for (int i = -4; i <= 4; i++) {
+        float fi = float(i) / 4.0;
+        float wt = exp(-fi * fi * 2.2);
+        vec2 suv = clamp(vUv + blurStep * fi, 0.001, 0.999);
+        sceneCol += texture2D(tScene, suv).rgb * wt;
+        wSum += wt;
+      }
+      sceneCol /= wSum;
+    } else {
+      sceneCol = texture2D(tScene, vUv).rgb;
+    }
+
+    // 2. Fast Crevice Ambient Occlusion (darkens tight contact seams without dulling glowing lights!)
+    float cL = luma(sceneCol);
+    float aoSum = 0.0;
+    vec2 r = uTexelSize * 3.5;
+    aoSum += luma(texture2D(tScene, vUv + vec2( r.x,  0.0)).rgb);
+    aoSum += luma(texture2D(tScene, vUv + vec2(-r.x,  0.0)).rgb);
+    aoSum += luma(texture2D(tScene, vUv + vec2( 0.0,  r.y)).rgb);
+    aoSum += luma(texture2D(tScene, vUv + vec2( 0.0, -r.y)).rgb);
+    aoSum += luma(texture2D(tScene, vUv + vec2( r.x,  r.y) * 0.72).rgb);
+    aoSum += luma(texture2D(tScene, vUv + vec2(-r.x,  r.y) * 0.72).rgb);
+    aoSum += luma(texture2D(tScene, vUv + vec2( r.x, -r.y) * 0.72).rgb);
+    aoSum += luma(texture2D(tScene, vUv + vec2(-r.x, -r.y) * 0.72).rgb);
+    float avgN = aoSum * 0.125;
+    float occlude = smoothstep(0.0, 0.35, max(0.0, avgN - cL));
+    float emissiveProtect = 1.0 - smoothstep(0.65, 1.4, cL);
+    float aoFactor = 1.0 - occlude * uAoStrength * emissiveProtect;
+    sceneCol *= aoFactor;
+
     vec3 bloomCol = texture2D(tBloom, vUv).rgb;
     vec3 col = (sceneCol + bloomCol * uBloomStrength) * uExposure;
 
@@ -257,7 +298,10 @@ export function createAtmosphereAndPostFX(renderer, scene, camera, { platformBou
       tScene: { value: sceneRT.texture },
       tBloom: { value: blurRT_B.texture },
       uBloomStrength: { value: 0.48 },
-      uExposure: { value: 1.24 }
+      uExposure: { value: 1.24 },
+      uBlurVec: { value: new THREE.Vector2(0, 0) },
+      uAoStrength: { value: 0.48 },
+      uTexelSize: { value: new THREE.Vector2(1 / w, 1 / h) }
     }
   }));
   const fsMesh = new THREE.Mesh(fsQuadGeo, brightMat);
@@ -275,6 +319,7 @@ export function createAtmosphereAndPostFX(renderer, scene, camera, { platformBou
     blurRT_A.setSize(hw, hh);
     blurRT_B.setSize(hw, hh);
     reflRT.setSize(hw, hh);
+    compMat.uniforms.uTexelSize.value.set(1 / w, 1 / h);
   }
 
   function updateEffects(dt, time, focusX) {
@@ -388,6 +433,9 @@ export function createAtmosphereAndPostFX(renderer, scene, camera, { platformBou
     resize,
     updateEffects,
     renderFrame,
+    setMotionBlur(bx, by) {
+      compMat.uniforms.uBlurVec.value.set(bx, by);
+    },
     setRain(on) { rainEnabled = Boolean(on); },
     isRainOn() { return rainEnabled; },
     dispose() {
