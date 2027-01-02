@@ -20,6 +20,10 @@ import { mountTrapeze3D } from '../three/trapeze-3d.js';
 import { mountOopShowroom3D } from '../three/oop-showroom-3d.js?v=9';
 import { mountTextScanner3D } from '../three/text-scanner-3d.js?v=3';
 import { mountDiaryDesk3D } from '../three/diary-desk-3d.js?v=5';
+import { mountPandasWarehouse3D } from '../three/pandas-warehouse-3d.js?v=2';
+import { mountNumpyLab3D } from '../three/numpy-lab-3d.js?v=4';
+import { mountApiBistro3D } from '../three/api-bistro-3d.js?v=3';
+import { mountGdpDesk3D } from '../three/gdp-desk-3d.js?v=4';
 
 let cleanups = [];
 const addCleanup = (fn) => cleanups.push(fn);
@@ -3610,151 +3614,789 @@ function initCleanFiles(el) {
   showTab('w');
 }
 
-/* ==================== EP 14: PANDAS SPREADSHEET CRANE ==================== */
+/* ==================== EP 14: 3D PANDAS CAFE SALES CRANE ==================== */
 function initPandas(el) {
-  const table = el.querySelector('#df-table');
-  const out = el.querySelector('#df-out');
-  const btns = [...el.querySelectorAll('[data-df-q]')];
-  if (!table || !out) return;
+  const host = el.querySelector('#pd-3d-stage');
+  const btns = [...el.querySelectorAll('[data-pd-op]')];
+  const lblEl = el.querySelector('#pd-lbl');
+  const shapeEl = el.querySelector('#pd-shape');
+  const codeEl = el.querySelector('#pd-code');
+  const noteEl = el.querySelector('#pd-note');
+  const outEl = el.querySelector('#pd-out');
+  const hudPill = el.querySelector('#pd-hud-pill');
+  const resetBtn = el.querySelector('#pd-reset-btn');
+  const camBtn = el.querySelector('#pd-cam-btn');
+  if (!host || !codeEl) return;
 
-  const cols = ['Name', 'ID', 'Dept', 'Salary'];
-  const queries = {
-    all:    { msg: 'Showing full warehouse grid — shape (4, 4)', hit: () => false },
-    dept:   { msg: 'Column grab: df[["Name", "Dept"]]', hit: (_, c) => c === 'Name' || c === 'Dept' },
-    loc:    { msg: 'Label slice (inclusive!): rows 1..2, Name..Dept', hit: (r, c) => (r === 1 || r === 2) && ['Name', 'ID', 'Dept'].includes(c) },
-    iloc:   { msg: 'Exact numeric slot: row 0, col 3 → 100000', hit: (r, c) => r === 0 && c === 'Salary' },
-    filter: { msg: 'Salary >= 80000 spotlight → Rose & John!', hit: (r) => DF_ROWS[r].Salary >= 80000 }
+  const OPS = {
+    all: {
+      lbl: 'FULL DATAFRAME', hud: 'CAFE ORDERS · SHAPE (6, 5)',
+      code: 'import pandas as pd\ndf = pd.read_csv("orders.csv")\nprint(df.shape)  # (6, 5)\n# Red crate = missing NaN!',
+      note: 'A DataFrame is a labeled 2D table of rows & columns. Notice the blinking red NaN crate in Rating!',
+      out: 'Real cafe sales table ready — click any button above or any 3D crate to aim the crane!',
+    },
+    col: {
+      lbl: '1D SERIES SELECT', hud: 'df["Price"] → 1D SERIES',
+      code: 'prices = df["Price"]\nprint(type(prices))\n# <class pandas.Series>\nprint(prices.mean())  # 4.17',
+      note: 'Grabbing ONE column gives a 1D Series (single vertical stack of values sharing the same index).',
+      out: 'Series df["Price"] = [4, 5, 3, 5, 4, 4] · mean = $4.17',
+    },
+    loc: {
+      lbl: '.loc (INCLUSIVE)', hud: 'df.loc[1:3, "Item":"Price"]',
+      code: 'sub = df.loc[1:3, "Item":"Price"]\n# Labels 1, 2, AND 3!\n# Matcha, Croissant, Latte',
+      note: '.loc selects by LABEL and INCLUDES the stop label (3 rows selected: r1, r2, r3!).',
+      out: '.loc[1:3, "Item":"Price"] → 3 rows × 3 cols (stop label INCLUDED!)',
+    },
+    iloc: {
+      lbl: '.iloc (EXCLUSIVE)', hud: 'df.iloc[0:2, 0:3]',
+      code: 'sub = df.iloc[0:2, 0:3]\n# Positions 0 and 1 ONLY!\n# Stop index 2 excluded!',
+      note: '.iloc selects by integer POSITION like Python slicing — stops BEFORE index 2 (only r0, r1!).',
+      out: '.iloc[0:2, 0:3] → 2 rows × 3 cols (stop index EXCLUDED!)',
+    },
+    filter: {
+      lbl: 'BOOLEAN FILTER', hud: 'df[df["Qty"] >= 10]',
+      code: 'top = df[df["Qty"] >= 10]\n# Espresso (12), Croissant (15),\n# Latte (10) elevated!',
+      note: 'Pass a True/False condition to lift only the best-selling items (Qty >= 10).',
+      out: 'Matched 3 best-sellers: Espresso (12), Croissant (15), Latte (10)!',
+    },
+    sort: {
+      lbl: 'SORT ROWS LIVE', hud: 'sort_values("Qty", asc=False)',
+      code: 'df.sort_values(\n    "Qty", ascending=False\n)\n# Moves entire rows together!',
+      note: 'Watch all 6 entire rows glide across the warehouse floor into top-selling order!',
+      out: 'Sorted by Qty desc → Croissant (15) #1, Espresso (12) #2, Latte (10) #3!',
+    },
+    fillna: {
+      lbl: 'CLEAN MISSING NaN', hud: 'fillna(df["Rating"].mean())',
+      code: 'avg = df["Rating"].mean() # 4.64\ndf["Rating"] = (\n    df["Rating"].fillna(4.6)\n)',
+      note: 'Replaces the broken red NaN rating on Croissant with a clean emerald average (4.6)!',
+      out: 'Fixed Croissant Rating: NaN → 4.6 (0 missing values remaining!).',
+    },
+    addcol: {
+      lbl: 'COMPUTED COLUMN', hud: 'df["Total"] = Price * Qty',
+      code: 'df["Total"] = (\n    df["Price"] * df["Qty"]\n)\n# Vectorized across ALL rows!',
+      note: 'Creates a brand-new gold 6th column multiplying Price × Qty without any for-loop!',
+      out: 'Added column "Total" → [$48, $40, $45, $50, $24, $36]!',
+    },
+    groupby: {
+      lbl: 'GROUPBY AGGREGATE', hud: 'groupby("Category")["Total"].sum()',
+      code: 'df.groupby("Category")["Total"]\n  .sum()\n# Coffee: 98 | Tea: 76 | Pastry: 69',
+      note: 'Splits rows into Coffee, Tea & Pastry islands and stacks their total revenue!',
+      out: 'Grouped revenue → Coffee: $98 · Tea: $76 · Pastry: $69 (Total $243)!',
+    },
   };
 
-  function render(key) {
-    const q = queries[key] || queries.all;
-    table.innerHTML =
-      `<tr><th>#</th>${cols.map((c) => `<th>${c}</th>`).join('')}</tr>` +
-      DF_ROWS.map((row, ri) => `<tr><th>${ri}</th>${cols.map((c) => `<td class="${q.hit(ri, c) ? 'is-sel' : ''}">${esc(row[c])}</td>`).join('')}</tr>`).join('');
-    setText(out, q.msg);
+  let room = null;
+  try {
+    room = mountPandasWarehouse3D(host, {
+      onCellClick(ud) {
+        setText(outEl, `Clicked ${ud.item} → df.loc[${ud.r}, "${ud.col}"] == df.iloc[${ud.r}, ${ud.c}] == ${ud.val}`);
+        if (outEl) outEl.style.color = '#38bdf8';
+      },
+      onState({ hasTotalCol }) {
+        setText(shapeEl, `(6, ${hasTotalCol ? 6 : 5})`);
+      },
+    });
+    addCleanup(() => room?.dispose());
+  } catch (err) {
+    console.error('[Ep14 3D pandas crane failed]', err);
+    host.innerHTML = `<div class="mono" style="padding:20px;color:#7dd3fc;">WebGL unavailable (${esc(err?.message || 'error')})</div>`;
   }
-  btns.forEach((b) => b.addEventListener('click', () => { setActive(btns, b); render(b.dataset.dfQ); }));
-  render('all');
+
+  function applyOp(key) {
+    const info = OPS[key] || OPS.all;
+    setText(lblEl, info.lbl);
+    setText(hudPill, info.hud);
+    setText(codeEl, info.code);
+    setText(noteEl, info.note);
+    setText(outEl, info.out);
+    if (outEl) outEl.style.color = '#86efac';
+    room?.setOp(key);
+  }
+
+  btns.forEach((b) => b.addEventListener('click', () => { setActive(btns, b); applyOp(b.dataset.pdOp); }));
+  resetBtn?.addEventListener('click', () => {
+    const first = btns.find((b) => b.dataset.pdOp === 'all');
+    if (first) setActive(btns, first);
+    applyOp('all');
+    room?.setOp('reset');
+  });
+  camBtn?.addEventListener('click', () => room?.resetCam());
+  applyOp('all');
 }
 
-/* ==================== EP 15: MATRIX POWER GRID ==================== */
+/* ==================== EP 15: 3D NUMPY MATRIX POWER LAB ==================== */
 function initNumpy(el) {
-  const stage = el.querySelector('#np-stage');
-  const code = el.querySelector('#np-code');
+  const host = el.querySelector('#np-3d-stage');
+  const tabBtns = [...el.querySelectorAll('[data-np-tab]')];
+  const row1d = el.querySelector('#np-1d-row');
+  const rowNd = el.querySelector('#np-nd-row');
   const btns = [...el.querySelectorAll('[data-np-op]')];
-  if (!stage || !code) return;
+  const lblEl = el.querySelector('#np-lbl');
+  const shapeEl = el.querySelector('#np-shape');
+  const codeEl = el.querySelector('#np-code');
+  const noteEl = el.querySelector('#np-note');
+  const outEl = el.querySelector('#np-out');
+  const hudPill = el.querySelector('#np-hud-pill');
+  const hintEl = el.querySelector('#np-hint');
+  const camBtn = el.querySelector('#np-cam-btn');
+  if (!host || !codeEl) return;
 
-  const A = [[1, 2], [3, 4]];
-  const B = [[5, 6], [7, 8]];
+  const MODES = {
+    /* ---------- SUB-SECTION 1: 1D ARRAY (Lab 19) ---------- */
+    arr1d: {
+      lbl: '1D · 1. CREATE & TYPE', shape: '(4,) · 1D', hud: '1D CONTIGUOUS VECTOR',
+      code: 'import numpy as np\na = np.array([10, 20, 30, 40])\nprint(a.shape, a.ndim)\n# (4,) 1   dtype: int64',
+      note: 'Real life: A row of 4 sensor readings or LED pixels stored side-by-side in C memory!',
+      out: 'Created 1D NumPy array [10, 20, 30, 40] — shape (4,), ndim = 1.',
+    },
+    slice1d: {
+      lbl: '1D · 2. SLICE a[1:3]', shape: '(2,) · 1D', hud: 'START INCLUSIVE · STOP EXCL',
+      code: 'a = np.array([10, 20, 30, 40])\nmid = a[1:3]\n# -> [20, 30]  (stops before 3!)',
+      note: 'Grab a slice of a 1D vector in O(1) time without copying data (like trimming audio clips!).',
+      out: 'a[1:3] lit up indices 1 & 2 → [20, 30] (index 3 excluded!).',
+    },
+    add1d: {
+      lbl: '1D · 3. u + v (ELEM)', shape: '(3,) · 1D', hud: 'SLOT + SLOT',
+      code: 'u = np.array([1, 2, 3])\nv = np.array([4, 5, 6])\nu + v\n# -> [5, 7, 9]',
+      note: 'Adds matching slots of two 1D vectors directly: [1+4, 2+5, 3+6]!',
+      out: 'u + v (Element-wise): [1+4, 2+5, 3+6] = [5, 7, 9].',
+    },
+    mul1d: {
+      lbl: '1D · 4. u * v (ELEM)', shape: '(3,) · 1D', hud: 'u * v  ≠  u · v',
+      code: 'u = np.array([1, 2, 3])\nv = np.array([4, 5, 6])\nu * v   # np.multiply(u, v)\n# -> [4, 10, 18]  (3 values!)',
+      note: 'Multiplies slot-by-slot and RETURNS A 1D ARRAY [4, 10, 18] — NOT a single number like np.dot!',
+      out: 'u * v (Element-wise): [1×4, 2×5, 3×6] = [4, 10, 18]  (NOT 32!)',
+    },
+    dot1d: {
+      lbl: '1D · 5. u · v (DOT)', shape: 'scalar · 1 NUM', hud: 'np.dot(u, v) = SUM(u*v)',
+      code: 'u = np.array([1, 2, 3])\nv = np.array([4, 5, 6])\nnp.dot(u, v)  # or u @ v\n# 1*4 + 2*5 + 3*6 = 32',
+      note: 'Multiplies matching slots AND ADDS them into ONE scalar number (32)! Compare with 4. u * v!',
+      out: 'np.dot(u, v) = (1×4) + (2×5) + (3×6) = 32  (1 single scalar, NOT [4, 10, 18]!)',
+    },
+    stats1d: {
+      lbl: '1D · 6. +10 & STATS', shape: '(4,) · 1D', hud: 'SCALAR BROADCAST & STATS',
+      code: 'a = np.array([10, 20, 30, 40])\na + 10     # [20, 30, 40, 50]\na.mean()   # 25.0\na.std()    # 11.18  (max: 40)',
+      note: 'Add a constant (+10) to every element at once, or summarize with sum(), mean(), max(), std()!',
+      out: 'a + 10 = [20, 30, 40, 50] · sum=100 · mean=25.0 · max=40 · std=11.18',
+    },
+    linspace: {
+      lbl: '1D · 7. np.linspace', shape: '(5,) · 1D', hud: 'EVENLY SPACED POINTS',
+      code: 'x = np.linspace(0, 10, 5)\n# -> [0., 2.5, 5., 7.5, 10.]\n# Great for plotting sine waves!',
+      note: 'Real life: Generates smooth time steps or x-axis points for Matplotlib charts!',
+      out: 'np.linspace(0, 10, 5) → [0, 2.5, 5, 7.5, 10] (5 evenly spaced stops!).',
+    },
+    cross: {
+      lbl: '1D · 8. CROSS PRODUCT', shape: '(3,) · ⊥ 90°', hud: 'RIGHT-HAND RULE (u × v)',
+      code: 'u = np.array([1, 0, 0])\nv = np.array([0, 1, 0])\nnp.cross(u, v)\n# -> [0, 0, 1]  (area = 1)',
+      note: 'Real life: 3D game surface normals (lighting) & physics torque (r × F)! Length = parallelogram area.',
+      out: 'u × v = [0, 0, 1] — perpendicular (+Z) to both u and v! Click "v × u Flip"!',
+    },
+    cross_rev: {
+      lbl: '1D · ANTI-COMMUTATIVE!', shape: '(3,) · REVERSED', hud: 'v × u = -(u × v)',
+      code: 'u = np.array([1, 0, 0])\nv = np.array([0, 1, 0])\nnp.cross(v, u)\n# -> [0, 0, -1]  (flipped!)',
+      note: 'Swapping order flips the result 180° opposite (right-hand rule): v × u = -(u × v)!',
+      out: 'v × u = [0, 0, -1] — arrow flipped straight backward (-Z)!',
+    },
 
-  function matHtml(mat, color, prefix, hi = false) {
-    return `<div class="mat-box" style="grid-template-columns:repeat(${mat[0].length}, auto); --mc:${color};">
-      ${mat.map((row, r) => row.map((v, c) => `<div class="mat-cell ${hi ? 'is-hi' : ''}" data-mat="${prefix}-${r}-${c}">${v}</div>`).join('')).join('')}
-    </div>`;
+    /* ---------- SUB-SECTION 2: 2D / ND ARRAY (Lab 20) ---------- */
+    reshape: {
+      lbl: 'ND · 1. reshape(2, 2)', shape: '(2, 2) · 2D', hud: 'ZERO-COPY MORPH',
+      code: 'grid = a.reshape(2, 2)\n# [[10, 20],\n#  [30, 40]]\nprint(grid.ndim)  # 2',
+      note: 'Watch the 4 cubes snap into a 2×2 grid! Same memory, just a brand-new 2D shape view.',
+      out: 'Reshaped (4,) → (2, 2) without copying data!',
+    },
+    slice: {
+      lbl: 'ND · 2. SLICE A[0, :]', shape: '(2,) · ROW 0', hud: 'FAST ROW/COL GRAB',
+      code: 'A = np.array([[1, 2], [3, 4]])\nrow0 = A[0, :]  # [1, 2]\ncol1 = A[:, 1]  # [2, 4]',
+      note: 'Use [row, col] with : to grab an entire row or column instantly (like cropping a photo!).',
+      out: 'A[0, :] lit up Row 0 → [1, 2] (yellow)!',
+    },
+    broadcast: {
+      lbl: 'ND · 3. BROADCAST +10', shape: '(2, 2) · SCALAR', hud: 'PHOTO BRIGHTNESS FILTER',
+      code: 'bright = A + 10\n# [[11, 12],\n#  [13, 14]]\n# No for-loop needed!',
+      note: 'Real life: Turning up photo brightness adds +10 to millions of pixels simultaneously!',
+      out: 'Broadcasting fired +10 into all 4 cells → [[11, 12], [13, 14]]!',
+    },
+    add: {
+      lbl: 'ND · 4. A + B (ELEM)', shape: 'Slot + Slot', hud: 'ELEMENT-WISE ADD',
+      code: 'C = A + B\n# [[1+5, 2+6],\n#  [3+7, 4+8]]\n# -> [[6, 8], [10, 12]]',
+      note: 'Pairs 1 matching slot from A with 1 matching slot from B at C speed! Click any yellow C cell.',
+      out: 'A + B (Element-wise): C[0,0] = 1 + 5 = 6  (1 slot from A + 1 slot from B)',
+    },
+    mul: {
+      lbl: 'ND · 5. A * B (ELEM)', shape: 'Slot × Slot', hud: 'A * B  ≠  A @ B',
+      code: 'C = A * B   # np.multiply(A, B)\n# [[1*5, 2*6],\n#  [3*7, 4*8]]\n# -> [[5, 12], [21, 32]]',
+      note: 'Multiplies MATCHING slots only (1×5=5)! NOT matrix/dot product! Click any yellow C cell & compare with 6. A @ B.',
+      out: 'A * B (Element-wise): C[0,0] = 1 × 5 = 5  (NOT 19! Only matching slot!)',
+    },
+    dot: {
+      lbl: 'ND · 6. A @ B (DOT)', shape: 'Row · Col', hud: 'A @ B  =  np.dot(A, B)',
+      code: 'C = A @ B   # or np.dot(A, B)\n# C[r,c] = sum(A[r,:] * B[:,c])\n# C[0,0] = (1*5)+(2*7) = 19\n# -> [[19, 22], [43, 50]]',
+      note: 'Multiplies ROW of A by COL of B and ADDS them! NOT A * B! (Try clicking any yellow C cell!)',
+      out: 'A @ B (Dot / Matrix Mul): C[0,0] = (1×5) + (2×7) = 19  (NOT 5!)',
+    },
+    T: {
+      lbl: 'ND · 7. A.T (TRANSPOSE)', shape: '(2, 2)', hud: 'DIAGONAL MIRROR FLIP',
+      code: 'AT = A.T\n# [[1, 3],\n#  [2, 4]]\n# Rows become columns!',
+      note: 'Watch [0,1] (2) and [1,0] (3) physically arc across the red diagonal mirror line!',
+      out: 'Transposed A.T → [[1, 3], [2, 4]] (rows ↔ columns!).',
+    },
+    stats: {
+      lbl: 'ND · 8. STATS & AXIS', shape: 'axis=0 / axis=1', hud: 'AGGREGATION LAB',
+      code: 'A.sum(axis=0)  # [4, 6] cols\nA.sum(axis=1)  # [3, 7] rows\nA.mean()       # 2.5\nA.std()        # 1.12',
+      note: 'axis=0 collapses DOWN columns; axis=1 collapses ACROSS rows!',
+      out: 'col sum=[4, 6] · row sum=[3, 7] · mean=2.5 · max=4 · std=1.12',
+    },
+  };
+
+  let lab = null;
+  try {
+    lab = mountNumpyLab3D(host, {
+      onDotCell({ mode, formula }) {
+        setText(outEl, formula);
+        if (outEl) outEl.style.color = mode === 'add' ? '#86efac' : (mode === 'mul' ? '#fdba74' : '#fde047');
+      },
+    });
+    addCleanup(() => lab?.dispose());
+  } catch (err) {
+    console.error('[Ep15 3D numpy lab failed]', err);
+    host.innerHTML = `<div class="mono" style="padding:20px;color:#7dd3fc;">WebGL unavailable (${esc(err?.message || 'error')})</div>`;
   }
 
-  function render(op) {
-    if (op === 'add') {
-      const C = A.map((r, i) => r.map((v, j) => v + B[i][j]));
-      stage.innerHTML = `${matHtml(A, '#38bdf8', 'A')}<span class="mono" style="font-size:1.3rem;">+</span>${matHtml(B, '#a78bfa', 'B')}<span class="mono" style="font-size:1.3rem;">=</span>${matHtml(C, '#facc15', 'C', true)}`;
-      setText(code, 'A + B combines matching slots: 1+5=6, 2+6=8, 3+7=10, 4+8=12');
-    } else if (op === 'mul') {
-      const C = A.map((r, i) => r.map((v, j) => v * B[i][j]));
-      stage.innerHTML = `${matHtml(A, '#38bdf8', 'A')}<span class="mono" style="font-size:1.3rem;">×</span>${matHtml(B, '#a78bfa', 'B')}<span class="mono" style="font-size:1.3rem;">=</span>${matHtml(C, '#facc15', 'C', true)}`;
-      setText(code, 'A * B multiplies slot-by-slot: 1×5=5, 2×6=12, 3×7=21, 4×8=32');
-    } else if (op === 'dot') {
-      const C = [
-        [A[0][0]*B[0][0]+A[0][1]*B[1][0], A[0][0]*B[0][1]+A[0][1]*B[1][1]],
-        [A[1][0]*B[0][0]+A[1][1]*B[1][0], A[1][0]*B[0][1]+A[1][1]*B[1][1]]
-      ];
-      stage.innerHTML = `${matHtml(A, '#38bdf8', 'A')}<span class="mono" style="font-size:1.2rem;">@</span>${matHtml(B, '#a78bfa', 'B')}<span class="mono" style="font-size:1.3rem;">=</span>${matHtml(C, '#facc15', 'C', true)}`;
-      setText(code, 'Hover any golden output cell to trace its Row · Column laser beam!');
-      stage.querySelectorAll('[data-mat^="C-"]').forEach((cell) => {
-        cell.addEventListener('mouseenter', () => {
-          const [, r, c] = cell.dataset.mat.split('-').map(Number);
-          stage.querySelectorAll('.mat-cell').forEach((x) => x.classList.remove('is-hi'));
-          cell.classList.add('is-hi');
-          [0, 1].forEach((k) => {
-            stage.querySelector(`[data-mat="A-${r}-${k}"]`)?.classList.add('is-hi');
-            stage.querySelector(`[data-mat="B-${k}-${c}"]`)?.classList.add('is-hi');
-          });
-          setText(code, `C[${r},${c}] = (${A[r][0]}×${B[0][c]}) + (${A[r][1]}×${B[1][c]}) = ${C[r][c]}`);
-        });
-      });
-    } else {
-      const T = [[A[0][0], A[1][0]], [A[0][1], A[1][1]]];
-      stage.innerHTML = `${matHtml(A, '#38bdf8', 'A')}<span class="mono" style="font-size:1.2rem;">.T ➜</span>${matHtml(T, '#facc15', 'C', true)}`;
-      setText(code, 'A.T flips rows into columns across the diagonal!');
-    }
+  function applyMode(key) {
+    const m = MODES[key] || MODES.arr1d;
+    setText(lblEl, m.lbl);
+    setText(shapeEl, m.shape);
+    setText(hudPill, m.hud);
+    setText(codeEl, m.code);
+    setText(noteEl, m.note);
+    setText(outEl, m.out);
+    const col = (key === 'add' || key === 'add1d' || key === 'linspace') ? '#86efac' : ((key === 'mul' || key === 'mul1d' || key === 'stats1d') ? '#fdba74' : '#fde047');
+    if (outEl) outEl.style.color = col;
+    lab?.setMode(key);
   }
-  btns.forEach((b) => b.addEventListener('click', () => { setActive(btns, b); render(b.dataset.npOp); }));
-  render('add');
+
+  function switchTab(tab) {
+    const is1d = tab === '1d';
+    tabBtns.forEach((t) => t.classList.toggle('is-active', t.dataset.npTab === tab));
+    if (row1d) row1d.style.display = is1d ? 'flex' : 'none';
+    if (rowNd) rowNd.style.display = is1d ? 'none' : 'flex';
+    setText(hintEl, is1d
+      ? 'Drag to orbit · Compare 4. u * v (3 values) vs 5. u · v (1 scalar)!'
+      : 'Drag to orbit · In A+B, A*B & A@B click any yellow C cell to compare beams!');
+    const defaultKey = is1d ? 'arr1d' : 'reshape';
+    const defBtn = btns.find((b) => b.dataset.npOp === defaultKey);
+    if (defBtn) setActive(btns, defBtn);
+    applyMode(defaultKey);
+  }
+
+  tabBtns.forEach((t) => t.addEventListener('click', () => switchTab(t.dataset.npTab)));
+  btns.forEach((b) => b.addEventListener('click', () => { setActive(btns, b); applyMode(b.dataset.npOp); }));
+  camBtn?.addEventListener('click', () => lab?.resetCam());
+  switchTab('1d');
 }
 
-/* ==================== EP 16: CLOUD COURIER DRONE ==================== */
+/* ==================== EP 16: 3D CLOUD BISTRO API & REST ==================== */
 function initApis(el) {
+  const host = el.querySelector('#api-3d-stage');
+  const tabBtns = [...el.querySelectorAll('[data-api-tab]')];
+  const rowStory = el.querySelector('#api-story-row');
+  const rowCrud = el.querySelector('#api-crud-row');
+  const rowStatus = el.querySelector('#api-status-row');
   const btns = [...el.querySelectorAll('[data-api]')];
-  const drone = el.querySelector('#api-drone');
-  const tag = el.querySelector('#api-drone-tag');
-  const urlEl = el.querySelector('#api-url');
+  const lblEl = el.querySelector('#api-lbl');
   const statusEl = el.querySelector('#api-status');
+  const urlEl = el.querySelector('#api-url');
   const jsonEl = el.querySelector('#api-json');
-  if (!drone || !urlEl || !jsonEl) return;
+  const noteEl = el.querySelector('#api-note');
+  const outEl = el.querySelector('#api-out');
+  const hudPill = el.querySelector('#api-hud-pill');
+  const hintEl = el.querySelector('#api-hint');
+  const camBtn = el.querySelector('#api-cam-btn');
+  if (!host || !urlEl || !jsonEl) return;
 
-  let t1 = null;
-  let t2 = null;
-  addCleanup(() => { clearTimeout(t1); clearTimeout(t2); });
+  // Stateful miniature cafe database sitting on the 3D Server Shelf!
+  const orders = [
+    { id: 101, item: 'Espresso', qty: 1, status: 'done' },
+    { id: 102, item: 'Latte', qty: 2, status: 'done' },
+  ];
+  const MENU_ADD = ['Matcha', 'Croissant', 'Mocha', 'Chai'];
+  let nextId = 103;
+  let addIdx = 0;
 
-  function fly(key) {
-    const s = API_SAMPLES[key] || API_SAMPLES.nba;
-    setText(urlEl, s.url + '\n' + s.code);
-    setText(statusEl, 'Fetching...');
-    setText(jsonEl, '// Drone en route to cloud server...');
-    setText(tag, 'GET →');
-    drone.style.left = 'calc(100% - 170px)';
-    clearTimeout(t1); clearTimeout(t2);
-    t1 = setTimeout(() => {
-      setText(statusEl, '200 OK ✓');
-      setText(tag, '← JSON');
-      drone.style.left = '90px';
-    }, 680);
-    t2 = setTimeout(() => {
-      setText(jsonEl, s.json);
-      setText(tag, 'DELIVERED!');
-    }, 1360);
+  let bistro = null;
+  try {
+    bistro = mountApiBistro3D(host, {
+      onPhase({ phase, status }) {
+        if (phase === 'sending') setText(statusEl, 'Sending…');
+        else if (phase === 'returning') {
+          const ok = status < 400;
+          setText(statusEl, statusLabel(status));
+          if (statusEl) statusEl.className = `tr-out-chip ${ok ? 'is-ok' : 'is-err'}`;
+        }
+      },
+    });
+    bistro.setOrders(orders);
+    addCleanup(() => bistro?.dispose());
+  } catch (err) {
+    console.error('[Ep16 3D api bistro failed]', err);
+    host.innerHTML = `<div class="mono" style="padding:20px;color:#7dd3fc;">WebGL unavailable (${esc(err?.message || 'error')})</div>`;
   }
 
-  btns.forEach((b) => b.addEventListener('click', () => { setActive(btns, b); fly(b.dataset.api); }));
-  fly('nba');
+  function statusLabel(code) {
+    const map = { 200: '200 OK', 201: '201 CREATED', 204: '204 DELETED', 301: '301 MOVED', 401: '401 NO KEY', 404: '404 MISSING', 500: '500 CRASH' };
+    return map[code] || String(code);
+  }
+
+  function buildScenario(key) {
+    if (key === 'overview') {
+      return {
+        kind: 'overview', verb: 'GET', status: 200,
+        lbl: '1. API = WAITER', hud: 'CLIENT ↔ API ↔ DB',
+        code: '# Pandas is a local API too!\n# Web APIs talk over HTTP:\nr = requests.get("https://api.cafe.io/v1/menu")\nprint(r.status_code)  # 200',
+        json: JSON.stringify({ menu: ['Espresso', 'Latte', 'Matcha'], tip: 'App never touches DB!' }, null, 2),
+        note: 'Real life: You (Client) ask the Waiter (API) — you never walk into the Kitchen (Database)!',
+        out: 'Round trip complete: Client → API Request → Server/DB → JSON Response (200 OK).',
+      };
+    }
+    if (key === 'url') {
+      return {
+        kind: 'url', verb: 'GET', status: 200,
+        lbl: '2. URL ANATOMY', hud: '4 PARTS OF A URL',
+        code: 'https://api.cafe.io/v1/orders?limit=2\n# https://     → Scheme (encrypted TLS)\n# api.cafe.io  → Host (server address)\n# /v1/orders   → Endpoint (resource)\n# ?limit=2     → Query Parameter',
+        json: JSON.stringify({ scheme: 'https', host: 'api.cafe.io', path: '/v1/orders', query: { limit: 2 } }, null, 2),
+        note: 'Watch the drone fly through all 4 color-coded arches: Scheme → Host → Endpoint → Query!',
+        out: 'Every REST URL pinpoints WHO (host), WHAT (endpoint), and WHICH filter (?query).',
+      };
+    }
+    if (key === 'params') {
+      return {
+        kind: 'params', verb: 'GET', status: 200,
+        lbl: '3. PARAMS & HEADERS', hud: 'AUTH GATE PASSED ✓',
+        code: 'requests.get(\n  "https://api.cafe.io/v1/orders",\n  params={"status": "done", "limit": 2},\n  headers={"Authorization": "Bearer sk_live"}\n)',
+        json: JSON.stringify({ auth: 'valid', count: orders.length, data: orders.slice(0, 2) }, null, 2),
+        note: 'Params filter the data (?status=done). Headers carry metadata like your secret API key!',
+        out: 'Security arch verified Bearer token → 200 OK with filtered JSON orders.',
+      };
+    }
+    if (key === 'rest') {
+      return {
+        kind: 'rest', verb: 'GET', status: 200,
+        lbl: '4. 6 REST RULES', hud: 'ARCHITECTURAL CONSTRAINTS',
+        code: '# REST = Representational State Transfer\n# 1. Client-Server  (UI ≠ Backend)\n# 2. Stateless      (no server memory)\n# 3. Cacheable      (Cache-Control)\n# 4. Uniform API    (URL + HTTP verb)\n# 5. Layered        (CDN / proxy)\n# 6. JSON format    ({ "key": val })',
+        json: JSON.stringify({ rest: true, stateless: true, format: 'application/json', verbs: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] }, null, 2),
+        note: 'Stateless is key: every request must carry its own token & data — the server forgets past trips!',
+        out: 'REST keeps APIs simple, scalable, and predictable across web, mobile, and Python apps.',
+      };
+    }
+    if (key === 'cache') {
+      return {
+        kind: 'overview', verb: 'GET', status: 200, cached: true,
+        lbl: '5. CACHE HIT ⚡', hud: 'CACHE-CONTROL: MAX-AGE=60',
+        code: '# Server previously sent header:\n# Cache-Control: max-age=60\nr = requests.get("https://api.cafe.io/v1/menu")\n# Served from nearby edge cache!',
+        json: JSON.stringify({ source: 'edge-cache', latency_ms: 4, menu: ['Espresso', 'Latte'] }, null, 2),
+        note: 'Watch the drone turn around early! Caching skips the DB trip for faster, cheaper APIs.',
+        out: 'Cache HIT ⚡ — returned in 4ms without even reaching the origin server!',
+      };
+    }
+    if (key === 'get') {
+      return {
+        kind: 'crud', verb: 'GET', status: 200,
+        lbl: 'CRUD · GET (READ)', hud: 'SAFE & IDEMPOTENT',
+        code: 'r = requests.get("https://api.cafe.io/v1/orders")\nprint(r.status_code)  # 200 OK\nitems = r.json()      # Read-only!',
+        json: JSON.stringify(orders, null, 2),
+        note: 'GET only reads — calling it 100 times never modifies the database shelf!',
+        out: `GET /orders → 200 OK · ${orders.length} order crate(s) currently on the DB shelf.`,
+      };
+    }
+    if (key === 'post') {
+      const item = MENU_ADD[addIdx++ % MENU_ADD.length];
+      const newOrd = { id: nextId++, item, qty: 1, status: 'done' };
+      return {
+        kind: 'crud', verb: 'POST', status: 201,
+        lbl: 'CRUD · POST (CREATE)', hud: 'NOT IDEMPOTENT!',
+        code: `payload = {"item": "${item}", "qty": 1}\nr = requests.post(\n  "https://api.cafe.io/v1/orders",\n  json=payload\n)  # -> 201 Created`,
+        json: JSON.stringify(newOrd, null, 2),
+        note: 'POST sends a JSON body and creates a brand-new row! Calling it twice creates 2 orders.',
+        out: `POST /orders → 201 Created · added #${newOrd.id} ${item} to the 3D DB shelf!`,
+        onArrive: () => {
+          if (orders.length >= 4) orders.shift();
+          orders.push(newOrd);
+          bistro?.setOrders(orders);
+        },
+      };
+    }
+    if (key === 'put') {
+      const target = orders[0];
+      if (!target) {
+        return {
+          kind: 'status_404', verb: 'PUT', status: 404,
+          lbl: 'CRUD · PUT (EMPTY)', hud: 'NO ORDER TO REPLACE',
+          code: 'requests.put(".../orders/101", json={"item":"Oat Latte","qty":2})',
+          json: JSON.stringify({ error: 'Order not found — click POST first!' }, null, 2),
+          note: 'Server shelf is empty — click POST Create to add a crate first.',
+          out: 'PUT /orders/101 → 404 Not Found (click POST first!).',
+        };
+      }
+      const replaced = { id: target.id, item: 'OatLatte', qty: 3, status: 'updated' };
+      return {
+        kind: 'crud', verb: 'PUT', status: 200,
+        lbl: 'CRUD · PUT (REPLACE)', hud: 'REPLACES FULL RECORD',
+        code: `requests.put(\n  "https://api.cafe.io/v1/orders/${target.id}",\n  json={"item": "OatLatte", "qty": 3}\n)  # Full replace (idempotent!)`,
+        json: JSON.stringify(replaced, null, 2),
+        note: 'PUT replaces the ENTIRE resource at that URL. Running it twice leaves the exact same state.',
+        out: `PUT /orders/${target.id} → 200 OK · replaced entire crate #${target.id} with OatLatte!`,
+        onArrive: () => { orders[0] = replaced; bistro?.setOrders(orders); },
+      };
+    }
+    if (key === 'patch') {
+      const target = orders[0];
+      if (!target) {
+        return {
+          kind: 'status_404', verb: 'PATCH', status: 404,
+          lbl: 'CRUD · PATCH (EMPTY)', hud: 'NO ORDER TO EDIT',
+          code: 'requests.patch(".../orders/101", json={"qty": 5})',
+          json: JSON.stringify({ error: 'Order not found — click POST first!' }, null, 2),
+          note: 'Server shelf is empty — click POST Create first.',
+          out: 'PATCH → 404 Not Found (click POST first!).',
+        };
+      }
+      const newQty = (target.qty || 1) + 1;
+      return {
+        kind: 'crud', verb: 'PATCH', status: 200,
+        lbl: 'CRUD · PATCH (EDIT)', hud: 'PARTIAL UPDATE',
+        code: `requests.patch(\n  "https://api.cafe.io/v1/orders/${target.id}",\n  json={"qty": ${newQty}}\n)  # Only qty changes!`,
+        json: JSON.stringify({ ...target, qty: newQty, status: 'updated' }, null, 2),
+        note: 'PATCH edits just 1 field (qty) without touching the rest of the record!',
+        out: `PATCH /orders/${target.id} → 200 OK · updated qty → ${newQty}!`,
+        onArrive: () => { orders[0] = { ...orders[0], qty: newQty, status: 'updated' }; bistro?.setOrders(orders); },
+      };
+    }
+    if (key === 'delete') {
+      if (!orders.length) {
+        return {
+          kind: 'status_404', verb: 'DELETE', status: 404,
+          lbl: 'CRUD · DELETE (EMPTY)', hud: 'ALREADY GONE',
+          code: 'requests.delete("https://api.cafe.io/v1/orders/101")\n# -> 404 Not Found',
+          json: JSON.stringify({ error: 'No orders left to delete' }, null, 2),
+          note: 'Nothing left on the DB shelf — click POST Create to add a new crate!',
+          out: 'DELETE → 404 Not Found (shelf empty!).',
+        };
+      }
+      const victim = orders[orders.length - 1];
+      return {
+        kind: 'crud', verb: 'DELETE', status: 204,
+        lbl: 'CRUD · DELETE', hud: '204 NO CONTENT',
+        code: `r = requests.delete(\n  "https://api.cafe.io/v1/orders/${victim.id}"\n)\nprint(r.status_code)  # 204`,
+        json: '// 204 No Content (empty body — crate deleted!)',
+        note: 'DELETE removes the resource from the DB shelf and usually returns 204 No Content.',
+        out: `DELETE /orders/${victim.id} → 204 Deleted · removed crate #${victim.id}!`,
+        onArrive: () => { orders.pop(); bistro?.setOrders(orders); },
+      };
+    }
+    if (key === 'ok200') {
+      return {
+        kind: 'overview', verb: 'GET', status: 200,
+        lbl: 'STATUS · 2xx SUCCESS', hud: '200 OK / 201 CREATED',
+        code: 'r = requests.get("https://api.cafe.io/v1/orders")\nassert r.ok  # True for 200..299!\n# 200 OK · 201 Created · 204 No Content',
+        json: JSON.stringify({ status: '2xx = Success!', examples: { 200: 'OK', 201: 'Created', 204: 'No Content' } }, null, 2),
+        note: 'Green 2xx codes mean the server understood and succeeded! (3xx means redirect.)',
+        out: '2xx Success — green beacon lit! Always check r.raise_for_status() in Python.',
+      };
+    }
+    if (key === 'err401') {
+      return {
+        kind: 'status_401', verb: 'GET', status: 401, blocked: true,
+        lbl: 'STATUS · 401 UNAUTH', hud: '4xx = CLIENT ERROR',
+        code: 'requests.get("https://api.cafe.io/v1/admin")\n# Forgot headers={"Authorization": "Bearer ..."}!\n# -> 401 Unauthorized',
+        json: JSON.stringify({ error: 'Unauthorized', fix: 'Add Authorization Bearer header' }, null, 2),
+        note: 'Watch the drone bounce off the amber shield gate! Missing or invalid API key.',
+        out: '401 Unauthorized — bounced at Security Gate! Add your Bearer token header.',
+      };
+    }
+    if (key === 'err404') {
+      return {
+        kind: 'status_404', verb: 'GET', status: 404,
+        lbl: 'STATUS · 404 MISSING', hud: '4xx = CLIENT ERROR',
+        code: 'requests.get("https://api.cafe.io/v1/orders/999")\n# ID 999 does not exist!\n# -> 404 Not Found',
+        json: JSON.stringify({ error: 'Not Found', path: '/v1/orders/999' }, null, 2),
+        note: '4xx means something was wrong with YOUR request (typo in URL, missing ID, or auth).',
+        out: '404 Not Found — server reached fine, but /orders/999 does not exist!',
+      };
+    }
+    if (key === 'err500') {
+      return {
+        kind: 'status_500', verb: 'GET', status: 500,
+        lbl: 'STATUS · 500 CRASH', hud: '5xx = SERVER ERROR',
+        code: 'r = requests.get("https://api.cafe.io/v1/boom")\n# Backend threw an unhandled exception!\n# -> 500 Internal Server Error',
+        json: JSON.stringify({ error: 'Internal Server Error', tip: 'Retry with backoff!' }, null, 2),
+        note: '5xx means the SERVER broke (not your URL!). Watch the red beacon & smoke puffs.',
+        out: '500 Internal Server Error — retry politely with exponential backoff!',
+      };
+    }
+    // Original Lab 21 / 24 Public APIs!
+    const s = API_SAMPLES[key] || API_SAMPLES.nba;
+    return {
+      kind: 'overview', verb: 'GET', status: 200,
+      lbl: `LAB API · ${key.toUpperCase()}`, hud: 'REAL-WORLD PUBLIC API',
+      code: `${s.url}\n${s.code}`,
+      json: s.json,
+      note: 'Same HTTP GET pattern works for NBA stats, RandomUser profiles, Fruityvice nutrition, and more!',
+      out: `Fetched ${key} JSON via requests.get(url).json() → 200 OK!`,
+    };
+  }
+
+  function runScenario(key) {
+    const sc = buildScenario(key);
+    setText(lblEl, sc.lbl);
+    setText(hudPill, sc.hud);
+    setText(urlEl, sc.code);
+    setText(jsonEl, sc.json);
+    setText(noteEl, sc.note);
+    setText(outEl, sc.out);
+    const ok = sc.status < 400;
+    if (outEl) outEl.style.color = ok ? '#86efac' : '#fca5a5';
+    bistro?.dispatch(sc);
+  }
+
+  function switchTab(tab) {
+    tabBtns.forEach((t) => t.classList.toggle('is-active', t.dataset.apiTab === tab));
+    if (rowStory) rowStory.style.display = tab === 'story' ? 'flex' : 'none';
+    if (rowCrud) rowCrud.style.display = tab === 'crud' ? 'flex' : 'none';
+    if (rowStatus) rowStatus.style.display = tab === 'status' ? 'flex' : 'none';
+    setText(hintEl, tab === 'crud'
+      ? 'Drag to orbit · Watch POST add crates, PUT/PATCH update, and DELETE remove them on the DB shelf!'
+      : (tab === 'status'
+        ? 'Drag to orbit · Compare 200 OK, 401 Shield Block, 404 Missing, 500 Smoke & Lab APIs!'
+        : 'Drag to orbit · Click all 5 tabs to master APIs, URLs, Auth, REST & Caching!'));
+    const defKey = tab === 'crud' ? 'get' : (tab === 'status' ? 'ok200' : 'overview');
+    const defBtn = btns.find((b) => b.dataset.api === defKey);
+    if (defBtn) setActive(btns, defBtn);
+    runScenario(defKey);
+  }
+
+  tabBtns.forEach((t) => t.addEventListener('click', () => switchTab(t.dataset.apiTab)));
+  btns.forEach((b) => b.addEventListener('click', () => { setActive(btns, b); runScenario(b.dataset.api); }));
+  camBtn?.addEventListener('click', () => bistro?.resetCam());
+  switchTab('story');
 }
 
-/* ==================== EP 17: WORLD ECONOMY BAR RACE ==================== */
+/* ==================== EP 17: 3D GDP SPREADSHEET RESCUE ==================== */
 function initGdp(el) {
-  const bars = el.querySelector('#gdp-bars');
-  const note = el.querySelector('#gdp-step-note');
-  const btns = [...el.querySelectorAll('[data-gdp-unit]')];
-  if (!bars) return;
+  const host = el.querySelector('#gdp-3d-stage');
+  const stepBtns = [...el.querySelectorAll('[data-gdp-step]')];
+  const lblEl = el.querySelector('#gdp-lbl');
+  const chipEl = el.querySelector('#gdp-chip');
+  const hudPill = el.querySelector('#gdp-hud-pill');
+  const codeEl = el.querySelector('#gdp-code');
+  const ctrlEl = el.querySelector('#gdp-controls');
+  const noteEl = el.querySelector('#gdp-note');
+  const kpis = el.querySelector('#gdp-kpis');
+  const playBtn = el.querySelector('#gdp-play-btn');
+  const camBtn = el.querySelector('#gdp-cam-btn');
+  if (!host || !codeEl) return;
 
-  const palette = ['#38bdf8', '#f43f5e', '#facc15', '#a78bfa', '#22c55e'];
+  const ORDER = ['scrape', 'select', 'cast', 'convert', 'rename', 'csv'];
+  let curStep = 'scrape';
+  let tableIdx = 3;
+  let dropWorld = true;
+  let castFixed = true;
+  let selectedRow = 0;
+  let renameFixed = true;
+  let csvIncludeIndex = true;
+  let playTimer = null;
 
-  function render(unit) {
-    const isB = unit === 'billion';
-    const max = GDP_ROWS[0].millions;
-    bars.innerHTML = GDP_ROWS.map((row, i) => {
-      const pct = Math.max(14, (row.millions / max) * 100);
-      const val = isB ? `$${(row.millions / 1000).toFixed(2)}B` : `$${row.millions.toLocaleString('en-US')}M`;
-      return `
-        <div class="gdp-row">
-          <strong style="color:#f1f5f9;">#${row.rank} ${esc(row.country)}</strong>
-          <div class="gdp-track"><div class="gdp-fill" style="width:${pct}%; background:${palette[i]};">${isB ? 'ROUNDED' : 'RAW'}</div></div>
-          <span style="text-align:right; color:${isB ? '#4ade80' : '#fde047'}; font-weight:700;">${val}</span>
-        </div>
-      `;
-    }).join('');
-    setText(note, isB ? 'Transformed! df["GDP"] = np.round(df["GDP"] / 1000, 2) → ready for Largest_economies.csv' : 'Raw scraped Wikipedia values (in Million USD). Click "Cleaned ÷ 1000"!');
+  const stopPlay = () => {
+    if (playTimer) { clearInterval(playTimer); playTimer = null; }
+    if (playBtn) playBtn.textContent = '▶ Play All';
+  };
+  addCleanup(stopPlay);
+
+  const fmtCsv = () => {
+    const hdr = renameFixed ? 'Country,GDP (Billion USD)' : 'Country,GDP (Million USD)';
+    const lines = [csvIncludeIndex ? `,${hdr}` : hdr];
+    GDP_ROWS.forEach((r) => {
+      const val = r.billions.toFixed(2);
+      lines.push(csvIncludeIndex ? `${r.rank},${r.country},${val}` : `${r.country},${val}`);
+    });
+    return lines.join('\n');
+  };
+
+  let desk = null;
+  try {
+    desk = mountGdpDesk3D(host, GDP_ROWS, {
+      onInteract(ev) {
+        stopPlay();
+        if (ev.type === 'table') tableIdx = ev.value;
+        else if (ev.type === 'toggle-world') dropWorld = !dropWorld;
+        else if (ev.type === 'toggle-cast') castFixed = !castFixed;
+        else if (ev.type === 'select-row') selectedRow = ev.value;
+        else if (ev.type === 'toggle-rename') renameFixed = !renameFixed;
+        else if (ev.type === 'toggle-csv-idx') csvIncludeIndex = !csvIncludeIndex;
+        else if (ev.type === 'copy-csv') {
+          navigator.clipboard?.writeText(fmtCsv()).catch(() => {});
+          if (kpis) kpis.innerHTML = '<span style="color:#4ade80;">✓ Copied Largest_economies.csv to clipboard!</span>';
+          return;
+        } else if (ev.type === 'next-step') {
+          const nxt = ORDER[(ORDER.indexOf(curStep) + 1) % ORDER.length];
+          const btn = stepBtns.find((b) => b.dataset.gdpStep === nxt);
+          if (btn) setActive(stepBtns, btn);
+          render(nxt);
+          return;
+        }
+        render(curStep);
+      },
+    });
+    addCleanup(() => desk?.dispose());
+  } catch (err) {
+    console.error('[Ep17 3D gdp desk failed]', err);
+    host.innerHTML = `<div class="mono" style="padding:20px;color:#7dd3fc;">WebGL unavailable (${esc(err?.message || 'error')})</div>`;
   }
-  btns.forEach((b) => b.addEventListener('click', () => { setActive(btns, b); render(b.dataset.gdpUnit); }));
-  render('million');
+
+  function setControls(items) {
+    if (!ctrlEl) return;
+    ctrlEl.innerHTML = items.map((it) =>
+      `<button type="button" class="ui-btn ${it.active ? 'is-active' : ''}" data-gdp-act="${it.id}" style="font-size:0.62rem; padding:4px 8px;">${esc(it.label)}</button>`
+    ).join('');
+    ctrlEl.querySelectorAll('[data-gdp-act]').forEach((b) => {
+      b.addEventListener('click', () => {
+        stopPlay();
+        const id = b.dataset.gdpAct;
+        if (id === 'tbl1') tableIdx = 1;
+        else if (id === 'tbl2') tableIdx = 2;
+        else if (id === 'tbl3') tableIdx = 3;
+        else if (id === 'world-drop') dropWorld = true;
+        else if (id === 'world-keep') dropWorld = false;
+        else if (id === 'cast-err') castFixed = false;
+        else if (id === 'cast-ok') castFixed = true;
+        else if (id === 'ren-bug') renameFixed = false;
+        else if (id === 'ren-fix') renameFixed = true;
+        else if (id === 'csv-idx1') csvIncludeIndex = true;
+        else if (id === 'csv-idx0') csvIncludeIndex = false;
+        else if (id === 'csv-copy') {
+          navigator.clipboard?.writeText(fmtCsv()).catch(() => {});
+          b.textContent = '✓ Copied!';
+          setTimeout(() => { b.textContent = 'Copy CSV'; }, 1100);
+          return;
+        }
+        render(curStep);
+      });
+    });
+  }
+
+  function render(step) {
+    curStep = step;
+    if (step === 'scrape') {
+      const ok = tableIdx === 3;
+      setText(lblEl, '1. PICK tables[3]');
+      setText(chipEl, ok ? 'tables[3] ✓' : `tables[${tableIdx}] ✗`);
+      setText(hudPill, ok ? 'FOUND IMF GDP TABLE ✓' : (tableIdx === 1 ? 'JUST A CHART IMAGE!' : 'NO GDP IN tables[2]!'));
+      if (chipEl) chipEl.className = `tr-out-chip ${ok ? 'is-ok' : 'is-err'}`;
+      setText(codeEl, `tables = pd.read_html(URL)\ndf = tables[${tableIdx}]  # ${ok ? '✓ Countries GDP' : (tableIdx === 1 ? '✗ Bar Chart' : '✗ World Map')}`);
+      setText(noteEl, 'Click Table 1, Table 2, or Table 3 right on the real Wikipedia page inside the 3D monitor!');
+      setControls([
+        { id: 'tbl1', label: 'Table 1', active: tableIdx === 1 },
+        { id: 'tbl2', label: 'Table 2', active: tableIdx === 2 },
+        { id: 'tbl3', label: 'Table 3 ✓', active: ok },
+      ]);
+      if (kpis) kpis.innerHTML = '<span>Tip: click directly on the <strong>Wikipedia tables</strong> inside the 3D monitor or tap the glowing <strong>lamp</strong>!</span>';
+    } else if (step === 'select') {
+      setText(lblEl, '2. REMOVE WORLD ROW');
+      setText(chipEl, dropWorld ? 'iloc[1:11] ✓' : 'WORLD KEPT ⚠');
+      setText(hudPill, dropWorld ? 'DROPPED ROW 0 ✓' : 'ROW 0 INCLUDED!');
+      if (chipEl) chipEl.className = `tr-out-chip ${dropWorld ? 'is-ok' : 'is-err'}`;
+      setText(codeEl, dropWorld
+        ? `df.columns = range(df.shape[1])\ndf = df[[0, 2]].iloc[1:11, :]  # ✓ Skip Row 0!\ndf.columns = ['Country', 'GDP (Million USD)']`
+        : `# ⚠ Using iloc[0:10] keeps "World"!\ndf = df[[0, 2]].iloc[0:10, :]`
+      );
+      setText(noteEl, 'Click Row 0 ("World") right on the 3D monitor to drop or restore it!');
+      setControls([
+        { id: 'world-keep', label: 'Keep World ⚠', active: !dropWorld },
+        { id: 'world-drop', label: 'Drop World ✓', active: dropWorld },
+      ]);
+      if (kpis) kpis.innerHTML = dropWorld
+        ? '<span>✓ <strong>iloc[1:11]</strong> cleanly drops Row 0 (World) → USA through Brazil!</span>'
+        : '<span style="color:#fca5a5;">⚠ Keeping Row 0 skews charts — World (105T) dwarfs every country!</span>';
+    } else if (step === 'cast') {
+      setText(lblEl, '3. FIX TEXT → INT');
+      setText(chipEl, castFixed ? 'int64 ✓' : 'ERROR (str)');
+      setText(hudPill, castFixed ? 'MATH-READY NUMBERS ✓' : "CAN'T DIVIDE TEXT!");
+      if (chipEl) chipEl.className = `tr-out-chip ${castFixed ? 'is-ok' : 'is-err'}`;
+      setText(codeEl, castFixed
+        ? `df['GDP (Million USD)'] = \\\n    df['GDP (Million USD)'].astype(int)`
+        : `# Error: dividing text strings!\n"26854599" / 1000  # TypeError!`
+      );
+      setText(noteEl, 'Click the GDP column directly on the 3D monitor to toggle str ↔ int64!');
+      setControls([
+        { id: 'cast-err', label: 'Keep Text (Error) ✗', active: !castFixed },
+        { id: 'cast-ok', label: 'Cast astype(int) ✓', active: castFixed },
+      ]);
+      if (kpis) kpis.innerHTML = '<span>Left-aligned red quotes = <strong>str</strong> · Green numbers = <strong>int64</strong>.</span>';
+    } else if (step === 'convert') {
+      const sel = GDP_ROWS[selectedRow] || GDP_ROWS[0];
+      setText(lblEl, '4. ÷ 1000 & ROUND');
+      setText(chipEl, 'np.round(2)');
+      setText(hudPill, `#${sel.rank} ${sel.country.toUpperCase()}: ${sel.billions.toFixed(2)}B`);
+      if (chipEl) chipEl.className = 'tr-out-chip is-ok';
+      setText(codeEl, `df[['GDP (Million USD)']] /= 1000\ndf[['GDP (Million USD)']] = \\\n    np.round(df[['GDP (Million USD)']], 2)`);
+      setText(noteEl, 'Click ANY country row right inside the 3D monitor to inspect its exact ÷1000 math!');
+      setControls([]);
+      if (kpis) kpis.innerHTML = `<span>#${sel.rank} <strong>${esc(sel.country)}</strong>: ${sel.millions.toLocaleString('en-US')} M ÷ 1000 = <strong style="color:#4ade80;">${sel.billions.toFixed(2)} B</strong></span>`;
+    } else if (step === 'rename') {
+      setText(lblEl, '5. FIX HEADER NAME');
+      setText(chipEl, renameFixed ? 'FIXED ✓' : 'LAB 22 BUG!');
+      setText(hudPill, renameFixed ? 'HEADER MATCHES ✓' : 'WRONG HEADER! ⚠');
+      if (chipEl) chipEl.className = `tr-out-chip ${renameFixed ? 'is-ok' : 'is-err'}`;
+      setText(codeEl, renameFixed
+        ? `# ✓ Reassign df so header saves!\ndf = df.rename(columns={\n  'GDP (Million USD)': 'GDP (Billion USD)'\n})`
+        : `# ⚠ Bug in Lab 22 (forgot df =):\ndf.rename(columns={\n  'GDP (Million USD)': 'GDP (Billion USD)'\n})`
+      );
+      setText(noteEl, 'Click the column HEADER bar on the 3D monitor to flip Million USD ⚠ ↔ Billion USD ✓!');
+      setControls([
+        { id: 'ren-bug', label: 'Forgot df = ⚠', active: !renameFixed },
+        { id: 'ren-fix', label: 'Fixed df = ... ✓', active: renameFixed },
+      ]);
+      if (kpis) kpis.innerHTML = '<span>Watch the table header flip from red <strong>Million USD ⚠</strong> → green <strong>Billion USD ✓</strong>!</span>';
+    } else if (step === 'csv') {
+      setText(lblEl, '6. SAVE CSV FILE');
+      setText(chipEl, csvIncludeIndex ? 'index=True' : 'index=False ✓');
+      setText(hudPill, 'SAVED TO CSV ✓');
+      if (chipEl) chipEl.className = 'tr-out-chip is-ok';
+      setText(codeEl, csvIncludeIndex
+        ? `df.to_csv('./Largest_economies.csv')`
+        : `df.to_csv('./Largest_economies.csv',\n          index=False)  # Clean!`
+      );
+      setText(noteEl, 'Click the monitor to toggle index=True/False, or click the green sheet on the desk tray to Copy!');
+      setControls([
+        { id: 'csv-idx1', label: 'index=True', active: csvIncludeIndex },
+        { id: 'csv-idx0', label: 'index=False ✓', active: !csvIncludeIndex },
+        { id: 'csv-copy', label: 'Copy CSV', active: false },
+      ]);
+      if (kpis) kpis.innerHTML = '<span>Output: <strong>./Largest_economies.csv</strong> (click green desk sheet to copy!)</span>';
+    }
+
+    desk?.setState({ step, tableIdx, dropWorld, castFixed, selectedRow, renameFixed, csvIdx: csvIncludeIndex });
+  }
+
+  playBtn?.addEventListener('click', () => {
+    if (playTimer) { stopPlay(); return; }
+    tableIdx = 3; dropWorld = true; castFixed = true; renameFixed = true;
+    let i = 0;
+    playBtn.textContent = '⏸ Stop';
+    const go = () => {
+      const k = ORDER[i++];
+      const btn = stepBtns.find((b) => b.dataset.gdpStep === k);
+      if (btn) setActive(stepBtns, btn);
+      render(k);
+      if (i >= ORDER.length) stopPlay();
+    };
+    go();
+    playTimer = setInterval(go, 2200);
+  });
+
+  stepBtns.forEach((b) => b.addEventListener('click', () => { stopPlay(); setActive(stepBtns, b); render(b.dataset.gdpStep); }));
+  camBtn?.addEventListener('click', () => desk?.resetCam());
+  render('scrape');
 }
 
 /* ==================== EP 18: WEBPAGE SPIDER-BOT ==================== */

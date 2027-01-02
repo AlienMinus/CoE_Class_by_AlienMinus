@@ -1,28 +1,52 @@
-<section aria-label="Act IV Episode 14 The Spreadsheet Crane">
+<section aria-label="Act IV Episode 14 3D Pandas Cafe Warehouse">
   <div class="story-slide">
     <div class="story-head" data-reveal style="--stagger:0">
-      <div class="story-eyebrow">Act IV · Ep 14 · Labs 17–18 · Pandas DataFrames</div>
-      <h2 class="story-title">The <span class="accent-text">Spreadsheet Crane</span></h2>
+      <div class="story-eyebrow">Act IV · Ep 14 · Labs 17–18 · Pandas DataFrames in 3D</div>
+      <h2 class="story-title">The 3D <span class="accent-text">Cafe Sales</span> Crane</h2>
     </div>
 
-    <div class="story-stage" style="display:flex; flex-direction:column; gap:12px;" data-reveal style="--stagger:1">
-      <div class="ui-btn-row" style="justify-content:center;">
-        <button type="button" class="ui-btn is-active" data-df-q="all">Full Grid (df)</button>
-        <button type="button" class="ui-btn" data-df-q="dept">df[["Name", "Dept"]]</button>
-        <button type="button" class="ui-btn" data-df-q="loc">df.loc[1:2, "Name":"Dept"]</button>
-        <button type="button" class="ui-btn" data-df-q="iloc">df.iloc[0, 3]</button>
-        <button type="button" class="ui-btn" data-df-q="filter">df[df["Salary"] &gt;= 80000]</button>
+    <div class="story-stage" style="display:flex; flex-direction:column; gap:8px;" data-reveal style="--stagger:1">
+      <!-- All 9 Core Pandas Concepts -->
+      <div class="ui-btn-row" style="justify-content:center; flex-wrap:wrap; gap:5px;">
+        <button type="button" class="ui-btn is-active" data-pd-op="all">df (Full)</button>
+        <button type="button" class="ui-btn" data-pd-op="col">Series ["Price"]</button>
+        <button type="button" class="ui-btn" data-pd-op="loc">.loc (incl)</button>
+        <button type="button" class="ui-btn" data-pd-op="iloc">.iloc (excl)</button>
+        <button type="button" class="ui-btn" data-pd-op="filter">Filter Qty≥10</button>
+        <button type="button" class="ui-btn" data-pd-op="sort">sort_values</button>
+        <button type="button" class="ui-btn" data-pd-op="fillna">fillna(mean)</button>
+        <button type="button" class="ui-btn" data-pd-op="addcol">+ Total Col</button>
+        <button type="button" class="ui-btn" data-pd-op="groupby">groupby()</button>
+        <button type="button" class="ui-btn" id="pd-reset-btn">↺ Reset</button>
+        <button type="button" class="ui-btn" id="pd-cam-btn">⌖ Cam</button>
       </div>
-      <div class="df-table-wrap">
-        <table class="df-table" id="df-table"></table>
+
+      <div class="trapeze-split">
+        <aside class="trapeze-code-panel" style="gap:7px;">
+          <div class="tr-code-head mono">
+            <span id="pd-lbl">FULL DATAFRAME</span>
+            <span id="pd-shape" class="tr-out-chip is-ok">(6, 5)</span>
+          </div>
+          <pre id="pd-code" class="mono" style="margin:0; font-size:0.63rem; line-height:1.48; color:#bae6fd; white-space:pre-wrap; flex:1;"></pre>
+          <p id="pd-note" class="tr-combo-note"></p>
+        </aside>
+
+        <div class="trapeze-3d-wrap">
+          <div id="pd-3d-stage" class="trapeze-3d-host"></div>
+          <div class="trapeze-hud">
+            <span id="pd-hud-pill" class="tr-pill is-try">CAFE ORDERS · 6×5</span>
+          </div>
+          <span class="trapeze-hint mono">Drag to orbit · Click any 3D crate to inspect df.loc / df.iloc!</span>
+        </div>
       </div>
-      <div id="df-out" class="mono" style="font-size:0.78rem; color:#c4b5fd; text-align:center;"></div>
+
+      <div id="pd-out" class="mono" style="font-size:0.74rem; color:#86efac; text-align:center;"></div>
     </div>
 
     <div class="story-foot" data-reveal style="--stagger:2">
       <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
-      <div class="story-caption"><strong>Two ways to aim the crane:</strong> <code>.loc</code> reads <em>shelf labels</em> (inclusive stop!), while <code>.iloc</code> counts <em>numeric positions</em>.</div>
-      <div class="spell-pill">df.loc[row, col]  # vs .iloc</div>
+      <div class="story-caption"><strong>Real world:</strong> Every cafe, bank &amp; store uses Pandas to clean <code>NaN</code>, filter rows, sort best-sellers, add computed columns, and summarize with <code>groupby()</code>!</div>
+      <div class="spell-pill">df.groupby("Category").sum()</div>
     </div>
   </div>
 </section>

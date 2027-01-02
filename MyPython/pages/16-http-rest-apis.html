@@ -1,44 +1,75 @@
-<section aria-label="Act V Episode 16 The Cloud Courier Drone">
+<section aria-label="Act V Episode 16 The 3D Cloud Bistro API and REST Lab">
   <div class="story-slide">
     <div class="story-head" data-reveal style="--stagger:0">
-      <div class="story-eyebrow">Act V · Ep 16 · Labs 21, 23–24 · HTTP &amp; REST APIs</div>
-      <h2 class="story-title">The <span class="accent-text">Cloud Courier</span> Drone</h2>
+      <div class="story-eyebrow">Act V · Ep 16 · Labs 21, 23–24 · APIs &amp; REST Architecture</div>
+      <h2 class="story-title">The 3D <span class="accent-text">Cloud Bistro</span> API</h2>
     </div>
 
-    <div class="story-stage" style="display:flex; flex-direction:column; gap:12px;" data-reveal style="--stagger:1">
-      <div class="ui-btn-row" style="justify-content:center;">
-        <button type="button" class="ui-btn is-active" data-api="nba">🏀 Launch NBA Teams</button>
-        <button type="button" class="ui-btn" data-api="randomuser">👤 Launch RandomUser</button>
-        <button type="button" class="ui-btn" data-api="fruityvice">🍓 Launch Fruityvice</button>
+    <div class="story-stage" style="display:flex; flex-direction:column; gap:7px;" data-reveal style="--stagger:1">
+      <!-- 3 Clean Sub-Section Tabs -->
+      <div class="ui-btn-row" style="justify-content:center; flex-wrap:wrap; gap:6px; align-items:center;">
+        <button type="button" class="ui-btn is-active" data-api-tab="story" style="border-color:#38bdf8; font-weight:700;">1. Story &amp; REST</button>
+        <button type="button" class="ui-btn" data-api-tab="crud" style="border-color:#4ade80; font-weight:700;">2. CRUD Verbs</button>
+        <button type="button" class="ui-btn" data-api-tab="status" style="border-color:#f59e0b; font-weight:700;">3. Status &amp; Lab APIs</button>
+        <button type="button" class="ui-btn" id="api-cam-btn">⌖ Cam</button>
       </div>
 
-      <div class="sky-lane">
-        <div class="sky-station" style="border-color:#38bdf8;">
-          <div style="font-size:1.25rem;">💻</div>
-          <strong style="color:#7dd3fc;">YOUR APP</strong>
-          <div style="font-size:0.62rem; color:#94a3b8;">requests.get()</div>
-        </div>
-        <div id="api-drone" class="drone-actor">
-          <div id="api-drone-tag" style="background:#facc15; color:#06101c; font-family:var(--font-mono); font-size:0.6rem; font-weight:700; padding:2px 6px; border-radius:6px; margin-bottom:2px;">GET →</div>
-          <div style="font-size:1.7rem;">🚁</div>
-        </div>
-        <div id="api-status-box" class="sky-station" style="border-color:#22c55e;">
-          <div style="font-size:1.25rem;">☁️</div>
-          <strong style="color:#86efac;">API SERVER</strong>
-          <div id="api-status" style="font-size:0.62rem; color:#4ade80;">200 OK</div>
+      <!-- Tab 1: API & REST Architecture Concepts -->
+      <div id="api-story-row" class="ui-btn-row" style="justify-content:center; flex-wrap:wrap; gap:5px;">
+        <button type="button" class="ui-btn is-active" data-api="overview">1. API = Waiter</button>
+        <button type="button" class="ui-btn" data-api="url">2. URL Anatomy</button>
+        <button type="button" class="ui-btn" data-api="params">3. Params &amp; Auth</button>
+        <button type="button" class="ui-btn" data-api="rest">4. 6 REST Rules</button>
+        <button type="button" class="ui-btn" data-api="cache">5. Cache Hit ⚡</button>
+      </div>
+
+      <!-- Tab 2: Live Stateful CRUD Verbs -->
+      <div id="api-crud-row" class="ui-btn-row" style="justify-content:center; flex-wrap:wrap; gap:5px; display:none;">
+        <button type="button" class="ui-btn" data-api="get">GET Read</button>
+        <button type="button" class="ui-btn" data-api="post">POST Create</button>
+        <button type="button" class="ui-btn" data-api="put">PUT Replace</button>
+        <button type="button" class="ui-btn" data-api="patch">PATCH Edit</button>
+        <button type="button" class="ui-btn" data-api="delete">DELETE Remove</button>
+      </div>
+
+      <!-- Tab 3: Status Codes + Original Lab 21/24 Public APIs -->
+      <div id="api-status-row" class="ui-btn-row" style="justify-content:center; flex-wrap:wrap; gap:5px; display:none;">
+        <button type="button" class="ui-btn" data-api="ok200">200 OK</button>
+        <button type="button" class="ui-btn" data-api="err401">401 No Key</button>
+        <button type="button" class="ui-btn" data-api="err404">404 Missing</button>
+        <button type="button" class="ui-btn" data-api="err500">500 Crash</button>
+        <button type="button" class="ui-btn" data-api="nba">🏀 NBA API</button>
+        <button type="button" class="ui-btn" data-api="randomuser">👤 RandomUser</button>
+        <button type="button" class="ui-btn" data-api="fruityvice">🍓 Fruityvice</button>
+      </div>
+
+      <div class="trapeze-split">
+        <aside class="trapeze-code-panel" style="gap:6px;">
+          <div class="tr-code-head mono">
+            <span id="api-lbl">1. API = WAITER</span>
+            <span id="api-status" class="tr-out-chip is-ok">200 OK</span>
+          </div>
+          <pre id="api-url" class="mono" style="margin:0; font-size:0.61rem; line-height:1.42; color:#bae6fd; white-space:pre-wrap;"></pre>
+          <pre id="api-json" class="mono" style="margin:0; font-size:0.60rem; line-height:1.38; color:#86efac; background:rgba(5,12,24,0.72); border:1px solid rgba(56,189,248,0.22); border-radius:8px; padding:6px 8px; max-height:92px; overflow:auto; white-space:pre-wrap;"></pre>
+          <p id="api-note" class="tr-combo-note"></p>
+        </aside>
+
+        <div class="trapeze-3d-wrap">
+          <div id="api-3d-stage" class="trapeze-3d-host"></div>
+          <div class="trapeze-hud">
+            <span id="api-hud-pill" class="tr-pill is-try">CLIENT ↔ API ↔ DB</span>
+          </div>
+          <span id="api-hint" class="trapeze-hint mono">Drag to orbit · Watch the courier drone carry HTTP orders to the DB shelf!</span>
         </div>
       </div>
 
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-        <pre id="api-url" class="py-code" style="font-size:0.68rem; color:#7dd3fc;"></pre>
-        <pre id="api-json" class="py-code" style="font-size:0.66rem; color:#86efac; max-height:110px; overflow:auto;"></pre>
-      </div>
+      <div id="api-out" class="mono" style="font-size:0.72rem; color:#7dd3fc; text-align:center;"></div>
     </div>
 
     <div class="story-foot" data-reveal style="--stagger:2">
       <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
-      <div class="story-caption"><strong>An API is a delivery drone.</strong> You send a polite <code>GET</code> order; the server stamps <code>200 OK</code> and flies back with a JSON parcel!</div>
-      <div class="spell-pill">r = requests.get(url).json()</div>
+      <div class="story-caption"><strong>API = Waiter, REST = Rules:</strong> Your app sends a stateless HTTP order (<code>GET/POST/PUT/DELETE</code>) to a resource URL; the server stamps a status code and returns JSON!</div>
+      <div class="spell-pill">requests.get(url, params=..., headers=...)</div>
     </div>
   </div>
 </section>

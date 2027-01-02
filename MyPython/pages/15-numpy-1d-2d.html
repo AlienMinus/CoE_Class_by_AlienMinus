@@ -1,25 +1,69 @@
-<section aria-label="Act IV Episode 15 The Matrix Power Grid">
+<section aria-label="Act IV Episode 15 3D NumPy Matrix Power Lab">
   <div class="story-slide">
     <div class="story-head" data-reveal style="--stagger:0">
-      <div class="story-eyebrow">Act IV · Ep 15 · Labs 19–20 · 1D &amp; 2D NumPy Arrays</div>
-      <h2 class="story-title">The <span class="accent-text">Matrix Power</span> Grid</h2>
+      <div class="story-eyebrow">Act IV · Ep 15 · Labs 19–20 · NumPy 1D &amp; 2D Arrays</div>
+      <h2 class="story-title">The 3D <span class="accent-text">Matrix Power</span> Lab</h2>
     </div>
 
-    <div class="story-stage" style="display:flex; flex-direction:column; gap:14px;" data-reveal style="--stagger:1">
-      <div class="ui-btn-row" style="justify-content:center;">
-        <button type="button" class="ui-btn is-active" data-np-op="add">A + B (Combine)</button>
-        <button type="button" class="ui-btn" data-np-op="mul">A * B (Boost Cell)</button>
-        <button type="button" class="ui-btn" data-np-op="dot">A @ B (Dot Laser)</button>
-        <button type="button" class="ui-btn" data-np-op="T">A.T (Flip Grid)</button>
+    <div class="story-stage" style="display:flex; flex-direction:column; gap:7px;" data-reveal style="--stagger:1">
+      <!-- Separate Sub-Sections: 1D Array (Lab 19) vs 2D / ND Array (Lab 20) -->
+      <div class="ui-btn-row" style="justify-content:center; flex-wrap:wrap; gap:6px; align-items:center;">
+        <button type="button" class="ui-btn is-active" data-np-tab="1d" style="border-color:#38bdf8; font-weight:700;">1D Array (Lab 19)</button>
+        <button type="button" class="ui-btn" data-np-tab="nd" style="border-color:#a78bfa; font-weight:700;">2D / ND Array (Lab 20)</button>
+        <button type="button" class="ui-btn" id="np-cam-btn">⌖ Cam</button>
       </div>
-      <div id="np-stage" class="mat-stage" style="min-height:112px;"></div>
-      <div id="np-code" class="mono" style="font-size:0.78rem; color:#fde047; text-align:center;"></div>
+
+      <!-- Sub-Section 1: 1D Array Operations -->
+      <div id="np-1d-row" class="ui-btn-row" data-np-group="1d" style="justify-content:center; flex-wrap:wrap; gap:5px;">
+        <button type="button" class="ui-btn is-active" data-np-op="arr1d">1. Create</button>
+        <button type="button" class="ui-btn" data-np-op="slice1d">2. Slice [1:3]</button>
+        <button type="button" class="ui-btn" data-np-op="add1d">3. u + v</button>
+        <button type="button" class="ui-btn" data-np-op="mul1d">4. u * v (Elem)</button>
+        <button type="button" class="ui-btn" data-np-op="dot1d">5. u · v (Dot)</button>
+        <button type="button" class="ui-btn" data-np-op="stats1d">6. +10 / Stats</button>
+        <button type="button" class="ui-btn" data-np-op="linspace">7. linspace</button>
+        <button type="button" class="ui-btn" data-np-op="cross">8. u × v Cross</button>
+        <button type="button" class="ui-btn" data-np-op="cross_rev">v × u Flip</button>
+      </div>
+
+      <!-- Sub-Section 2: 2D / ND Array Operations -->
+      <div id="np-nd-row" class="ui-btn-row" data-np-group="nd" style="justify-content:center; flex-wrap:wrap; gap:5px; display:none;">
+        <button type="button" class="ui-btn" data-np-op="reshape">1. reshape(2,2)</button>
+        <button type="button" class="ui-btn" data-np-op="slice">2. Slice [0,:]</button>
+        <button type="button" class="ui-btn" data-np-op="broadcast">3. +10 Broadcast</button>
+        <button type="button" class="ui-btn" data-np-op="add">4. A + B (Elem)</button>
+        <button type="button" class="ui-btn" data-np-op="mul">5. A * B (Elem)</button>
+        <button type="button" class="ui-btn" data-np-op="dot">6. A @ B (Dot)</button>
+        <button type="button" class="ui-btn" data-np-op="T">7. A.T Flip</button>
+        <button type="button" class="ui-btn" data-np-op="stats">8. Stats / Axis</button>
+      </div>
+
+      <div class="trapeze-split">
+        <aside class="trapeze-code-panel" style="gap:7px;">
+          <div class="tr-code-head mono">
+            <span id="np-lbl">1. 1D ARRAY</span>
+            <span id="np-shape" class="tr-out-chip is-ok">(4,) · 1D</span>
+          </div>
+          <pre id="np-code" class="mono" style="margin:0; font-size:0.63rem; line-height:1.48; color:#bae6fd; white-space:pre-wrap; flex:1;"></pre>
+          <p id="np-note" class="tr-combo-note"></p>
+        </aside>
+
+        <div class="trapeze-3d-wrap">
+          <div id="np-3d-stage" class="trapeze-3d-host"></div>
+          <div class="trapeze-hud">
+            <span id="np-hud-pill" class="tr-pill is-try">VECTORIZED C-SPEED</span>
+          </div>
+          <span id="np-hint" class="trapeze-hint mono">Drag to orbit · Switch tabs above for 1D (Lab 19) vs 2D/ND (Lab 20)!</span>
+        </div>
+      </div>
+
+      <div id="np-out" class="mono" style="font-size:0.74rem; color:#fde047; text-align:center;"></div>
     </div>
 
     <div class="story-foot" data-reveal style="--stagger:2">
       <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
-      <div class="story-caption"><strong>No slow loops needed!</strong> NumPy fires entire rows and columns simultaneously in C speed — click <code>A @ B</code> and hover output cells to trace the beams!</div>
-      <div class="spell-pill">np.dot(A, B)  # shape (2, 2)</div>
+      <div class="story-caption"><strong>Real world:</strong> Every photo filter (<code>+10</code> brightness), 3D rotation (<code>A @ B</code>), and AI tensor runs on contiguous NumPy arrays at C speed!</div>
+      <div class="spell-pill">A * B ≠ A @ B  # Elem vs Dot</div>
     </div>
   </div>
 </section>

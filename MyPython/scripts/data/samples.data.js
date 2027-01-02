@@ -14,11 +14,17 @@ export const DF_ROWS = [
 ];
 
 export const GDP_ROWS = [
-  { rank: 1, country: 'United States',  millions: 26854599 },
-  { rank: 2, country: 'China',          millions: 19373586 },
-  { rank: 3, country: 'Japan',          millions: 4409738 },
-  { rank: 4, country: 'Germany',        millions: 4308854 },
-  { rank: 5, country: 'India',          millions: 3736882 }
+  { rank: 1,  country: 'United States',  millions: 26854599, billions: 26854.60 },
+  { rank: 2,  country: 'China',          millions: 19373586, billions: 19373.59 },
+  { rank: 3,  country: 'Japan',          millions: 4409738,  billions: 4409.74  },
+  { rank: 4,  country: 'Germany',        millions: 4308854,  billions: 4308.85  },
+  { rank: 5,  country: 'India',          millions: 3736882,  billions: 3736.88  },
+  // Ranks 6–10 exact Billion USD values directly from Lab22.ipynb cell [20] output:
+  { rank: 6,  country: 'United Kingdom', millions: 3158940,  billions: 3158.94  },
+  { rank: 7,  country: 'France',         millions: 2923490,  billions: 2923.49  },
+  { rank: 8,  country: 'Italy',          millions: 2169740,  billions: 2169.74  },
+  { rank: 9,  country: 'Canada',         millions: 2089670,  billions: 2089.67  },
+  { rank: 10, country: 'Brazil',         millions: 2081240,  billions: 2081.24  }
 ];
 
 export const API_SAMPLES = {
