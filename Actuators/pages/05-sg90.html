@@ -1,22 +1,56 @@
 <section class="slide-frame" data-slide="05-sg90">
   <div class="s-head">
-    <div><span class="s-eyebrow">Actuator 01 / 21 · Rotary Servo</span><h2 class="s-title">TowerPro SG90 Micro Servo</h2><p class="s-sub">Translucent 9g servo with internal gear train — controlled by 50 Hz (20 ms) PWM pulses.</p></div>
-    <div class="s-pills"><span class="pill is-sky">5V · ~500mA</span><span class="pill is-violet">0° – 180°</span></div>
+    <div><span class="s-eyebrow">Actuator 01 / 21 · Rotary Servo</span><h2 class="s-title">TowerPro SG90 Micro Servo</h2><p class="s-sub">Translucent 9g servo with visible internal gear train, looped 3-wire ribbon harness &amp; 50 Hz (20 ms) PWM control.</p></div>
+    <div class="s-pills"><span class="pill is-sky">4.8–6.0 V · ~500 mA</span><span class="pill is-violet">180° ±1° (CCW)</span><span class="pill is-ok">500–2500 µs</span></div>
   </div>
   <div class="lab-grid">
     <div class="crt-col">
       <div class="dual-crt">
-        <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live">3D SG90</span><span class="crt-chip" id="sg-ang">90°</span></div><div id="sg90-3d" class="crt-host"></div></div>
-        <div class="crt-box"><div class="crt-hud"><span class="crt-chip">50 Hz PWM PULSE</span><span class="crt-chip" id="sg-us">1500 µs</span></div><canvas id="sg90-canvas" class="crt-canvas"></canvas></div>
+        <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live">3D SG90 · INTERNAL GEARS</span><span class="crt-chip" id="sg-ang">90°</span></div><div id="sg90-3d" class="crt-host"></div><span class="crt-hint">Drag to orbit · Scroll to zoom</span></div>
+        <div class="crt-box"><div class="crt-hud"><span class="crt-chip">50 Hz PWM (20 ms PERIOD)</span><span class="crt-chip" id="sg-us">1500 µs</span></div><canvas id="sg90-canvas" class="crt-canvas"></canvas></div>
       </div>
-      <div class="stim-bar"><div class="stim-grp"><span class="stim-lbl">Angle °</span><input id="sg90-sl" type="range" class="arc-range" min="0" max="180" value="90"><span id="sg90-v" class="stim-val">90°</span></div></div>
+      <div class="stim-bar">
+        <div class="stim-grp"><span class="stim-lbl">Angle °</span><input id="sg90-sl" type="range" class="arc-range" min="0" max="180" value="90"><span id="sg90-v" class="stim-val">90°</span></div>
+        <div class="btn-row">
+          <button class="arc-btn is-sm" data-sga="0">0°</button>
+          <button class="arc-btn is-sm" data-sga="45">45°</button>
+          <button class="arc-btn is-sm is-active" data-sga="90">90°</button>
+          <button class="arc-btn is-sm" data-sga="135">135°</button>
+          <button class="arc-btn is-sm" data-sga="180">180°</button>
+          <button id="sg-sweep" class="arc-btn is-sm is-violet">↻ Sweep: OFF</button>
+        </div>
+      </div>
     </div>
     <div class="info-col">
-      <div class="metric-grid"><div class="metric"><small>Pulse</small><strong id="sg-pm">1.50 ms</strong></div><div class="metric"><small>Torque</small><strong>1.8 kg·cm</strong></div><div class="metric"><small>Wires</small><strong>Brn/Red/Org</strong></div></div>
-      <div class="card-box is-dark"><div class="box-lbl">MicroPython (Pico 2 W)</div><pre class="code-pre">from machine import Pin, PWM
-s = PWM(Pin(15)); s.freq(50)
-s.duty_u16(4915)  # 90 deg (~1.5 ms)</pre></div>
-      <div class="card-box is-sky"><div class="box-lbl">Pinout</div><p class="story-text"><strong>Brown:</strong> GND · <strong>Red:</strong> 5V · <strong>Orange:</strong> PWM Signal (<code>0.5 ms=0°</code>, <code>1.5 ms=90°</code>, <code>2.5 ms=180°</code>).</p></div>
+      <div class="metric-grid">
+        <div class="metric"><small>Pulse</small><strong id="sg-pm">1.50 ms</strong></div>
+        <div class="metric"><small>Duty (u16)</small><strong id="sg-u16">4915</strong></div>
+        <div class="metric"><small>Torque</small><strong>1.8 kg·cm</strong></div>
+        <div class="metric"><small>Speed</small><strong>0.1 s/60°</strong></div>
+      </div>
+      <div class="card-box is-sky">
+        <div class="box-lbl">3-Wire Pinout &amp; Color Table (JR Connector)</div>
+        <table class="spec-tbl">
+          <thead><tr><th>Wire Color</th><th>Function</th><th>Spec</th><th>Connect To</th></tr></thead>
+          <tbody>
+            <tr><td><strong style="color:#a16207;">■ Yellow / Org</strong></td><td>Signal</td><td>50 Hz PWM</td><td>Pico <code>GP15</code> / Pi <code>GPIO18</code></td></tr>
+            <tr><td><strong style="color:#dc2626;">■ Red</strong></td><td>Positive Pole</td><td>+4.8–6.0 V</td><td>Ext 5 V PSU (not 3.3 V!)</td></tr>
+            <tr><td><strong style="color:#5c3419;">■ Brown</strong></td><td>Negative Pole</td><td>0 V (GND)</td><td>Common GND (PSU + MCU)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card-box is-dark">
+        <div class="box-lbl">Driver Code<span class="btn-row"><button class="arc-btn is-sm is-active" data-sgc="mpy">MicroPython</button><button class="arc-btn is-sm" data-sgc="ard">Arduino</button></span></div>
+        <pre id="sg-code" class="code-pre"></pre>
+      </div>
+      <div class="card-box is-yellow">
+        <div class="box-lbl">Interactive Challenge · Hit the Target Pulse!<button id="sg-new-q" class="arc-btn is-sm">New Target</button></div>
+        <p id="sg-chal" class="story-text">Drag the slider to hit <strong>135° (~2167 µs)</strong> CCW!</p>
+      </div>
+      <div class="card-box is-mint">
+        <div class="box-lbl">Key Facts &amp; Rotation</div>
+        <p class="story-text">• Direction: <strong>Counter-Clockwise</strong> as pulse grows <code>500 → 2500 µs</code>.<br>• Internal potentiometer reads horn angle for closed-loop PID positioning!</p>
+      </div>
     </div>
   </div>
 </section>

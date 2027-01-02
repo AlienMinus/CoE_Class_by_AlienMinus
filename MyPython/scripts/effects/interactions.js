@@ -3026,11 +3026,16 @@ function initFunctions(el, router) {
   goStep(0);
 }
 
-/* ==================== EP 10: HYPER-REALISTIC 3D SAFETY NET TRAPEZE ==================== */
+/* ==================== EP 10: HYPER-REALISTIC 3D SAFETY NET TRAPEZE (6 COMBOS) ==================== */
 function initExceptions(el) {
   const host = el.querySelector('#ex-3d-stage');
   const btns = [...el.querySelectorAll('[data-ex]')];
+  const comboBtns = [...el.querySelectorAll('[data-combo]')];
   const trace = el.querySelector('#ex-trace');
+  const codeLinesEl = el.querySelector('#ex-code-lines');
+  const comboLbl = el.querySelector('#ex-combo-lbl');
+  const outChip = el.querySelector('#ex-out-chip');
+  const comboNote = el.querySelector('#ex-combo-note');
   const pTry = el.querySelector('#ex-phase-try');
   const pMid = el.querySelector('#ex-phase-mid');
   const pFin = el.querySelector('#ex-phase-fin');
@@ -3038,23 +3043,90 @@ function initExceptions(el) {
   const camBtn = el.querySelector('#ex-reset-cam');
   if (!host || !trace) return;
 
-  const scenarios = {
-    ok:   { mid: 'else:',   err: false, msg: 'GLIDED ACROSS! try succeeded → else ran → finally landed safely.' },
-    zero: { mid: 'except:', err: true,  msg: 'BOOM ZeroDivisionError! Net caught Py with spring bounce → finally ran.' },
-    val:  { mid: 'except:', err: true,  msg: 'BOOM ValueError ("abc" ≠ int)! Caught by except net → finally ran.' },
-    idx:  { mid: 'except:', err: true,  msg: 'BOOM IndexError (99 out of range)! Caught by except net → finally ran.' },
-    key:  { mid: 'except:', err: true,  msg: 'BOOM KeyError ("ghost" missing)! Caught by except net → finally ran.' },
+  const EXPR = {
+    ok:   { code: 'res = 10 / 2',            errName: '',                  out: 'res = 5.0' },
+    zero: { code: 'res = 10 / 0',            errName: 'ZeroDivisionError', out: 'ZeroDivisionError' },
+    val:  { code: 'res = int("abc")',        errName: 'ValueError',        out: 'ValueError' },
+    idx:  { code: 'res = [1, 2][99]',        errName: 'IndexError',        out: 'IndexError' },
+    key:  { code: 'res = {}["ghost"]',       errName: 'KeyError',          out: 'KeyError' },
+  };
+
+  const COMBOS = {
+    te:    { label: 'TRY / EXCEPT',                 hasExcept: true,  hasElse: false, hasFinally: false, note: 'Simplest catch: runs except if try fails. No else tower, no finally mat.' },
+    tee:   { label: 'TRY / EXCEPT / ELSE',          hasExcept: true,  hasElse: true,  hasFinally: false, note: 'else runs ONLY when try succeeds with zero errors!' },
+    tef:   { label: 'TRY / EXCEPT / FINALLY',       hasExcept: true,  hasElse: false, hasFinally: true,  note: 'Safety net catches errors AND finally always cleans up resources.' },
+    tf:    { label: 'TRY / FINALLY (NO NET)',       hasExcept: false, hasElse: false, hasFinally: true,  note: 'NO except net! finally STILL runs cleanup, then the error re-raises!' },
+    multi: { label: 'MULTI-EXCEPT',                 hasExcept: true,  hasElse: true,  hasFinally: true,  note: 'Matches the exact exception type first, with Exception as fallback!' },
+    full:  { label: 'TRY / EXCEPT / ELSE / FINALLY', hasExcept: true,  hasElse: true,  hasFinally: true,  note: 'Complete 4-clause armor: try → else/except → finally always!' },
   };
 
   let curKey = 'ok';
+  let curCombo = 'full';
+
+  function buildLines(combo, key) {
+    const e = EXPR[key];
+    const lines = [
+      { t: 'try:', p: 'try' },
+      { t: `    ${e.code}`, p: 'try' },
+    ];
+    if (combo === 'multi') {
+      lines.push(
+        { t: 'except ZeroDivisionError:', p: 'except' },
+        { t: '    print("No ÷ 0!")', p: 'except' },
+        { t: 'except ValueError:', p: 'except' },
+        { t: '    print("Bad int!")', p: 'except' },
+        { t: 'except (IndexError, KeyError):', p: 'except' },
+        { t: '    print("Missing slot!")', p: 'except' },
+      );
+    } else if (COMBOS[combo].hasExcept) {
+      lines.push(
+        { t: 'except Exception as e:', p: 'except' },
+        { t: '    print("Caught:", e)', p: 'except' },
+      );
+    }
+    if (COMBOS[combo].hasElse) {
+      lines.push(
+        { t: 'else:', p: 'else' },
+        { t: '    print("Clean:", res)', p: 'else' },
+      );
+    }
+    if (COMBOS[combo].hasFinally) {
+      lines.push(
+        { t: 'finally:', p: 'finally' },
+        { t: '    cleanup()', p: 'finally' },
+      );
+    }
+    return lines;
+  }
+
+  function paintCode(activePhase) {
+    if (!codeLinesEl) return;
+    const lines = buildLines(curCombo, curKey);
+    codeLinesEl.innerHTML = lines.map((l) => {
+      const act = l.p === activePhase ? ` is-active is-${activePhase}` : '';
+      return `<div class="tr-line${act}">${esc(l.t)}</div>`;
+    }).join('');
+  }
+
   function paintPhase(phase, key) {
-    const s = scenarios[key] || scenarios.ok;
+    const cfg = COMBOS[curCombo];
+    const isErr = key !== 'ok';
     if (pTry) pTry.className = `tr-pill${phase === 'try' ? ' is-try' : ''}`;
     if (pMid) {
-      pMid.textContent = s.mid;
-      pMid.className = `tr-pill${phase === 'else' ? ' is-else' : (phase === 'except' ? ' is-except' : '')}`;
+      pMid.textContent = !cfg.hasExcept ? '(no except)' : (isErr ? 'except:' : (cfg.hasElse ? 'else:' : '(no else)'));
+      pMid.className = `tr-pill${phase === 'else' ? ' is-else' : ((phase === 'except' || phase === 'crash') ? ' is-except' : '')}`;
     }
-    if (pFin) pFin.className = `tr-pill${phase === 'finally' ? ' is-finally' : ''}`;
+    if (pFin) {
+      pFin.textContent = cfg.hasFinally ? 'finally:' : '(no finally)';
+      pFin.className = `tr-pill${phase === 'finally' ? ' is-finally' : ''}`;
+    }
+    paintCode(phase);
+    if (outChip) {
+      const e = EXPR[key];
+      if (!isErr) { outChip.textContent = e.out; outChip.className = 'tr-out-chip is-ok'; }
+      else if (!cfg.hasExcept) { outChip.textContent = `CRASH: ${e.errName}`; outChip.className = 'tr-out-chip is-err'; }
+      else { outChip.textContent = `CAUGHT: ${e.errName}`; outChip.className = 'tr-out-chip is-err'; }
+    }
   }
 
   let trap3d = null;
@@ -3066,19 +3138,28 @@ function initExceptions(el) {
     host.innerHTML = `<div class="mono" style="padding:20px;color:#fde68a;">WebGL unavailable (${esc(err?.message || 'error')})</div>`;
   }
 
-  function run(key) {
-    curKey = key;
-    const s = scenarios[key] || scenarios.ok;
-    setText(trace, s.msg);
-    trace.style.color = s.err ? '#fdba74' : '#86efac';
-    paintPhase('try', key);
-    trap3d?.play(key);
+  function run() {
+    const cfg = COMBOS[curCombo];
+    const e = EXPR[curKey];
+    const isErr = curKey !== 'ok';
+    setText(comboLbl, cfg.label);
+    setText(comboNote, cfg.note);
+    const msg = !isErr
+      ? `SAFE WALK (${e.out}) → try ✓${cfg.hasElse ? ' → else ✓' : ''}${cfg.hasFinally ? ' → finally ✓' : ''}`
+      : (!cfg.hasExcept
+        ? `UNHANDLED ${e.errName}! No except net → plunged to finally cleanup → RE-RAISED CRASH!`
+        : `CAUGHT ${e.errName}! Bounced into except net${cfg.hasFinally ? ' → finally cleanup ✓' : ' (no finally mat)'}.`);
+    setText(trace, msg);
+    trace.style.color = !isErr ? '#86efac' : (!cfg.hasExcept ? '#fb7185' : '#fdba74');
+    paintPhase('try', curKey);
+    trap3d?.play(curKey, cfg);
   }
 
-  btns.forEach((b) => b.addEventListener('click', () => { setActive(btns, b); run(b.dataset.ex); }));
-  replayBtn?.addEventListener('click', () => run(curKey));
+  btns.forEach((b) => b.addEventListener('click', () => { setActive(btns, b); curKey = b.dataset.ex; run(); }));
+  comboBtns.forEach((b) => b.addEventListener('click', () => { setActive(comboBtns, b); curCombo = b.dataset.combo; run(); }));
+  replayBtn?.addEventListener('click', () => run());
   camBtn?.addEventListener('click', () => trap3d?.resetCam());
-  run('ok');
+  run();
 }
 
 /* ==================== EP 11: CAR BLUEPRINT FACTORY ==================== */

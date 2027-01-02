@@ -244,6 +244,35 @@ function buildPyAcrobat() {
   };
 }
 
+/* ==================== PROCEDURAL STAGE ENV MAP (PMREM) ==================== */
+function buildArenaEnv(renderer) {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x0b1222);
+  const panel = (w, h, color, pos, rot) => {
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }),
+    );
+    m.position.set(...pos);
+    if (rot) m.rotation.set(...rot);
+    envScene.add(m);
+  };
+  // Overhead circus light-bridge softboxes
+  panel(14, 5, 0xfef3c7, [0, 8, 1], [Math.PI / 2, 0, 0]);
+  // Cyan left tower bounce
+  panel(6, 7, 0x38bdf8, [-8, 3, 3], [0, Math.PI / 2.4, 0]);
+  // Emerald right tower bounce
+  panel(6, 7, 0x4ade80, [8, 3, 3], [0, -Math.PI / 2.4, 0]);
+  // Warm amber net glow bounce from below
+  panel(10, 4, 0xfb923c, [0, -2, 2], [-Math.PI / 2.2, 0, 0]);
+  // Clean front fill panel so Py's visor, arms & trusses shine
+  panel(10, 5, 0xe2e8f0, [0, 3, 9], [0, Math.PI, 0]);
+  const rt = pmrem.fromScene(envScene, 0.04);
+  pmrem.dispose();
+  return rt;
+}
+
 /* ==================== MAIN 3D TRAPEZE ARENA ==================== */
 export function mountTrapeze3D(host, { onPhase } = {}) {
   if (!host) return { play() {}, resetCam() {}, dispose() {} };
@@ -258,7 +287,7 @@ export function mountTrapeze3D(host, { onPhase } = {}) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.18;
+  renderer.toneMappingExposure = 1.32;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const w0 = host.clientWidth || 720, h0 = host.clientHeight || 340;
@@ -267,8 +296,10 @@ export function mountTrapeze3D(host, { onPhase } = {}) {
   host.innerHTML = ''; host.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x070b16);
-  scene.fog = new THREE.FogExp2(0x070b16, 0.042);
+  const envRT = buildArenaEnv(renderer);
+  scene.environment = envRT.texture;
+  scene.background = new THREE.Color(0x091020);
+  scene.fog = new THREE.FogExp2(0x091020, 0.032);
 
   const defaultCam = [0, 3.85, 12.2];
   const camera = new THREE.PerspectiveCamera(40, w0 / Math.max(1, h0), 0.1, 100);
@@ -280,22 +311,31 @@ export function mountTrapeze3D(host, { onPhase } = {}) {
   controls.minDistance = 5.5; controls.maxDistance = 20;
   controls.maxPolarAngle = Math.PI * 0.49;
 
-  // Atmospheric studio + theatrical stage lighting
-  scene.add(new THREE.HemisphereLight(0x93c5fd, 0x0f172a, 0.55));
-  const keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
-  keyLight.position.set(4, 11, 7); keyLight.castShadow = true;
+  // Balanced studio + theatrical big-top lighting rig
+  scene.add(new THREE.HemisphereLight(0xc7d2fe, 0x1e293b, 1.05));
+  const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.85);
+  keyLight.position.set(4.5, 11.5, 7.5); keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(1024, 1024);
   keyLight.shadow.camera.left = -9; keyLight.shadow.camera.right = 9;
   keyLight.shadow.camera.top = 9; keyLight.shadow.camera.bottom = -4;
   scene.add(keyLight);
 
-  const pySpot = new THREE.SpotLight(0x38bdf8, 6.5, 22, 0.48, 0.55, 1.2);
-  pySpot.position.set(0, 8.8, 3.2);
+  const leftFill = new THREE.DirectionalLight(0x7dd3fc, 0.95);
+  leftFill.position.set(-7, 6, 4); scene.add(leftFill);
+  const rightFill = new THREE.DirectionalLight(0x86efac, 0.85);
+  rightFill.position.set(7, 6, 4); scene.add(rightFill);
+  const frontFill = new THREE.DirectionalLight(0xe2e8f0, 0.72);
+  frontFill.position.set(0, 4, 10); scene.add(frontFill);
+  const rimLight = new THREE.DirectionalLight(0xfde68a, 1.05);
+  rimLight.position.set(0, 7, -8); scene.add(rimLight);
+
+  const pySpot = new THREE.SpotLight(0x38bdf8, 11.0, 26, 0.52, 0.65, 1.15);
+  pySpot.position.set(0, 8.8, 3.6);
   const spotTarget = new THREE.Object3D(); scene.add(spotTarget);
   pySpot.target = spotTarget; scene.add(pySpot);
 
-  const netGlowLight = new THREE.PointLight(0xf97316, 0.6, 8);
-  netGlowLight.position.set(0, 2.0, 1.4); scene.add(netGlowLight);
+  const netGlowLight = new THREE.PointLight(0xf97316, 1.1, 10);
+  netGlowLight.position.set(0, 2.2, 1.6); scene.add(netGlowLight);
 
   // Arena Stage Floor
   const floor = new THREE.Mesh(
@@ -343,21 +383,23 @@ export function mountTrapeze3D(host, { onPhase } = {}) {
     map: netMatOff, transparent: true, side: THREE.DoubleSide, roughness: 0.55,
     emissive: 0xea580c, emissiveIntensity: 0.14,
   });
+  const netGroup = new THREE.Group();
+  scene.add(netGroup);
   const netMesh = new THREE.Mesh(netGeo, netMat);
-  netMesh.position.y = NET_Y; scene.add(netMesh);
+  netMesh.position.y = NET_Y; netGroup.add(netMesh);
 
   // 4 Corner Support Stanchions + Guy Ropes for Safety Net
   const poleMat = new THREE.MeshStandardMaterial({ map: makeBrushedMetalTex('#64748b'), metalness: 0.85, roughness: 0.3 });
   const rimMat = new THREE.MeshBasicMaterial({ color: 0xf97316 });
   const borderBar = new THREE.Mesh(new THREE.BoxGeometry(NET_W + 0.1, 0.06, 0.06), rimMat);
-  borderBar.position.set(0, NET_Y, NET_D / 2); scene.add(borderBar);
-  const borderBack = borderBar.clone(); borderBack.position.z = -NET_D / 2; scene.add(borderBack);
+  borderBar.position.set(0, NET_Y, NET_D / 2); netGroup.add(borderBar);
+  const borderBack = borderBar.clone(); borderBack.position.z = -NET_D / 2; netGroup.add(borderBack);
 
   [[-NET_W / 2, -NET_D / 2], [NET_W / 2, -NET_D / 2], [-NET_W / 2, NET_D / 2], [NET_W / 2, NET_D / 2]].forEach(([cx, cz]) => {
     const st = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.065, NET_Y, 10), poleMat);
-    st.position.set(cx, NET_Y / 2, cz); st.castShadow = true; scene.add(st);
+    st.position.set(cx, NET_Y / 2, cz); st.castShadow = true; netGroup.add(st);
     const cap = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), rimMat);
-    cap.position.set(cx, NET_Y, cz); scene.add(cap);
+    cap.position.set(cx, NET_Y, cz); netGroup.add(cap);
   });
 
   // Floating 'except: SAFETY NET' neon plaque on front edge of net
@@ -365,17 +407,19 @@ export function mountTrapeze3D(host, { onPhase } = {}) {
     new THREE.PlaneGeometry(2.5, 0.48),
     new THREE.MeshBasicMaterial({ map: makeSignTex('except: SAFETY NET', '', 'rgba(20,10,4,0.9)', '#f97316', '#fdba74'), transparent: true }),
   );
-  netSign.position.set(0, NET_Y - 0.32, NET_D / 2 + 0.08); scene.add(netSign);
+  netSign.position.set(0, NET_Y - 0.32, NET_D / 2 + 0.08); netGroup.add(netSign);
 
   // Quilted Emerald Landing Pad (finally:)
+  const padGroup = new THREE.Group();
+  scene.add(padGroup);
   const padGeo = new THREE.BoxGeometry(3.8, 0.36, 2.0);
   const padSide = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.45 });
   const padTop = new THREE.MeshStandardMaterial({ map: makeQuiltedMatTex(), roughness: 0.35 });
   const finallyPad = new THREE.Mesh(padGeo, [padSide, padSide, padTop, padSide, padSide, padSide]);
   finallyPad.position.set(0, 0.18, 0); finallyPad.receiveShadow = true; finallyPad.castShadow = true;
-  scene.add(finallyPad);
+  padGroup.add(finallyPad);
   const padRim = new THREE.Mesh(new THREE.BoxGeometry(3.92, 0.06, 2.12), new THREE.MeshBasicMaterial({ color: 0x4ade80 }));
-  padRim.position.set(0, 0.04, 0); scene.add(padRim);
+  padRim.position.set(0, 0.04, 0); padGroup.add(padRim);
 
   // Floating Error Burst Billboard + Spark Particles
   const errSignMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0 });
@@ -437,6 +481,7 @@ export function mountTrapeze3D(host, { onPhase } = {}) {
     key: 'KeyError',
   };
   let curKey = 'ok';
+  let curCfg = { hasExcept: true, hasElse: true, hasFinally: true };
   let seqTime = 0;
   let sparked = false;
   let netSag = 0, netVel = 0;
@@ -447,21 +492,29 @@ export function mountTrapeze3D(host, { onPhase } = {}) {
     if (p !== lastPhase) { lastPhase = p; onPhase?.(p, curKey); }
   }
 
-  function play(key = 'ok') {
+  function play(key = 'ok', cfg = {}) {
     curKey = key;
+    curCfg = {
+      hasExcept: cfg.hasExcept !== false,
+      hasElse: cfg.hasElse !== false,
+      hasFinally: cfg.hasFinally !== false,
+    };
+    netGroup.visible = curCfg.hasExcept;
+    padGroup.visible = curCfg.hasFinally;
     seqTime = 0;
     sparked = false;
     netSag = 0; netVel = 0;
     lastPhase = '';
     if (key !== 'ok') {
       errSignMat.map?.dispose();
-      errSignMat.map = makeSignTex(`💥 ${ERR_LABELS[key]}!`, 'CAUGHT BY except:', '#2a0912', '#fb7185', '#fecdd3');
+      const sub = curCfg.hasExcept ? 'CAUGHT BY except:' : 'UNHANDLED! NO except NET';
+      errSignMat.map = makeSignTex(`💥 ${ERR_LABELS[key]}!`, sub, '#2a0912', '#fb7185', '#fecdd3');
       errSignMat.needsUpdate = true;
     }
     errSignMat.opacity = 0;
     netMat.map = netMatOff;
     netMat.emissiveIntensity = 0.14;
-    netGlowLight.intensity = 0.5;
+    netGlowLight.intensity = curCfg.hasExcept ? 0.5 : 0.1;
     py.group.rotation.set(0, 0, 0);
     py.polePivot.rotation.set(0, 0, 0);
     py.setMood('normal');
@@ -508,14 +561,14 @@ export function mountTrapeze3D(host, { onPhase } = {}) {
         py.legR.rotation.x = -Math.sin(seqTime * 11) * 0.42;
         pySpot.color.setHex(0x38bdf8);
       } else if (seqTime < 3.1) {
-        emitPhase('else');
+        emitPhase(curCfg.hasElse ? 'else' : 'done');
         py.setMood('happy');
-        py.group.position.set(4.0, 4.96 + Math.abs(Math.sin((seqTime - 2.2) * 8)) * 0.18, 0);
+        py.group.position.set(4.0, 4.96 + (curCfg.hasElse ? Math.abs(Math.sin((seqTime - 2.2) * 8)) * 0.18 : 0), 0);
         py.group.rotation.set(0, 0, 0);
         py.polePivot.rotation.z = Math.sin(seqTime * 4) * 0.06;
         pySpot.color.setHex(0x4ade80);
-        if (!sparked) { sparked = true; triggerSparks(4.0, 5.4, 0x4ade80); }
-      } else {
+        if (!sparked && curCfg.hasElse) { sparked = true; triggerSparks(4.0, 5.4, 0x4ade80); }
+      } else if (curCfg.hasFinally) {
         emitPhase('finally');
         const u = Math.min(1, (seqTime - 3.1) / 1.15);
         const px = 4.0 * (1 - u);
@@ -525,11 +578,16 @@ export function mountTrapeze3D(host, { onPhase } = {}) {
         py.group.rotation.z = u < 1 ? Math.sin(u * Math.PI) * 0.25 : 0;
         py.polePivot.rotation.z = 0;
         pySpot.color.setHex(0x4ade80);
+      } else {
+        emitPhase(curCfg.hasElse ? 'else' : 'done');
+        py.group.position.set(4.0, 4.96, 0);
+        py.group.rotation.set(0, 0, 0);
+        pySpot.color.setHex(0x4ade80);
       }
       netSag += (0 - netSag) * dt * 6;
       updateNetDeform(netSag, 0, seqTime);
     } else {
-      // Error path: walk to center -> BOOM spark -> fall into except net (REAL spring bounce!) -> hop to finally pad
+      // Error path: walk to center -> BOOM spark -> fall into except net OR plunge past missing net!
       if (seqTime < 1.35) {
         emitPhase('try');
         const u = seqTime / 1.35;
@@ -539,6 +597,24 @@ export function mountTrapeze3D(host, { onPhase } = {}) {
         py.legL.rotation.x = Math.sin(seqTime * 12) * 0.45;
         py.legR.rotation.x = -Math.sin(seqTime * 12) * 0.45;
         pySpot.color.setHex(0x38bdf8);
+      } else if (!curCfg.hasExcept) {
+        // NO except net (try / finally)! Plunge straight down onto finally mat (still cleans up!) then crash!
+        if (!sparked) { sparked = true; triggerSparks(0, 5.1, 0xfb7185); py.setMood('panic'); }
+        if (seqTime < 2.35) {
+          emitPhase('crash');
+          const f = (seqTime - 1.35) / 1.0;
+          py.group.position.set(0, Math.max(0.44, 4.92 - f * f * 4.55), 0);
+          py.group.rotation.z = f * Math.PI * 2;
+          py.polePivot.rotation.z = Math.sin(f * 22) * 0.9;
+          errSignMat.opacity = Math.min(1, f * 2.5);
+          pySpot.color.setHex(0xfb7185);
+        } else {
+          emitPhase(curCfg.hasFinally ? 'finally' : 'crash');
+          py.group.position.set(0, 0.44, 0);
+          py.group.rotation.z = Math.PI * 0.5;
+          errSignMat.opacity = 1;
+          pySpot.color.setHex(0xfb7185);
+        }
       } else if (seqTime < 2.08) {
         emitPhase('except');
         if (!sparked) {
@@ -553,7 +629,7 @@ export function mountTrapeze3D(host, { onPhase } = {}) {
         errSignMat.opacity = Math.min(1, f * 2.4);
         pySpot.color.setHex(0xfb7185);
         netMat.map = netMatOn; netMat.emissiveIntensity = 0.65; netGlowLight.intensity = 3.2;
-      } else if (seqTime < 3.55) {
+      } else if (seqTime < 3.55 || !curCfg.hasFinally) {
         // Spring-damper catch & bounce in net!
         emitPhase('except');
         const bT = seqTime - 2.08;
@@ -564,7 +640,7 @@ export function mountTrapeze3D(host, { onPhase } = {}) {
         py.group.position.set(0, Math.max(1.35, NET_Y - netSag * 0.78 + 0.05), 0);
         py.group.rotation.z = Math.PI * 0.12 * Math.exp(-bT * 2.2) * Math.sin(bT * 10);
         py.polePivot.rotation.z = Math.sin(bT * 9) * 0.35 * Math.exp(-bT * 1.5);
-        errSignMat.opacity = Math.max(0.2, 1 - bT * 0.35);
+        errSignMat.opacity = Math.max(0.25, 1 - bT * 0.25);
         pySpot.color.setHex(0xf97316);
         updateNetDeform(Math.max(0, netSag), 0, seqTime);
       } else {
@@ -597,7 +673,7 @@ export function mountTrapeze3D(host, { onPhase } = {}) {
     resetCam() { camera.position.set(...defaultCam); controls.target.set(0, 2.75, 0); controls.update(); },
     dispose() {
       dead = true; cancelAnimationFrame(rafId); ro.disconnect();
-      controls.dispose(); renderer.dispose();
+      controls.dispose(); envRT.dispose(); renderer.dispose();
     },
   };
 }

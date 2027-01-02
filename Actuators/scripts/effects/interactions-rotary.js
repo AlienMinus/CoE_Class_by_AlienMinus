@@ -126,20 +126,82 @@ export function initRotarySlide(slide, root, _router, { addCleanup }) {
   }
 
   if (slide.id === '05-sg90') {
-    const m = mountRotary(root, '#sg90-3d', 'sg90', addCleanup);
+    const m = mountRotary(root, '#sg90-3d', 'sg90', addCleanup, [0.2, 1.35, 5.2]);
     const sl = root.querySelector('#sg90-sl'), cvs = root.querySelector('#sg90-canvas');
+    const codePre = root.querySelector('#sg-code');
+    const chalEl = root.querySelector('#sg-chal');
+    const sweepBtn = root.querySelector('#sg-sweep');
+    let codeMode = 'mpy', targetDeg = 135, sweeping = false, sweepTimer = null;
+
+    const renderCode = (ang, u16) => {
+      if (!codePre) return;
+      codePre.textContent = codeMode === 'mpy'
+        ? `from machine import Pin, PWM\ns = PWM(Pin(15)); s.freq(50)\ns.duty_u16(${u16})  # ${ang} deg`
+        : `#include <Servo.h>\nServo s;\nvoid setup(){ s.attach(9); }\nvoid loop(){ s.write(${ang}); }`;
+    };
     const render = () => {
       const ang = parseInt(sl?.value || '90', 10);
       const us = Math.round(500 + (ang / 180) * 2000);
-      setText(root.querySelector('#sg90-v'), `${ang}°`); setText(root.querySelector('#sg-ang'), `${ang}°`);
-      setText(root.querySelector('#sg-us'), `${us} µs`); setText(root.querySelector('#sg-pm'), `${(us / 1000).toFixed(2)} ms`);
+      const u16 = Math.round((us / 20000) * 65535);
+      setText(root.querySelector('#sg90-v'), `${ang}°`);
+      setText(root.querySelector('#sg-ang'), `${ang}°`);
+      setText(root.querySelector('#sg-us'), `${us} µs`);
+      setText(root.querySelector('#sg-pm'), `${(us / 1000).toFixed(2)} ms`);
+      setText(root.querySelector('#sg-u16'), String(u16));
+      root.querySelectorAll('[data-sga]').forEach((b) => b.classList.toggle('is-active', parseInt(b.dataset.sga, 10) === ang));
       m?.setVal(ang / 180);
+      renderCode(ang, u16);
+
+      const tUs = Math.round(500 + (targetDeg / 180) * 2000);
+      const hit = Math.abs(ang - targetDeg) <= 3;
+      if (chalEl) {
+        chalEl.innerHTML = hit
+          ? `<strong>✅ NAIL IT!</strong> Exact hit at <code>${ang}° (${us} µs)</code>! Click <strong>New Target</strong>.`
+          : `Drag slider or click presets to hit <strong>${targetDeg}° (~${tUs} µs)</strong> CCW! (Δ = ${Math.abs(ang - targetDeg)}°)`;
+      }
+
       const p = prepCanvas(cvs); if (!p) return;
       const { ctx, w, h } = p;
-      const pw = (us / 20000) * (w - 32) * 3.5;
-      drawTrace(ctx, [[16, h - 22], [16, 26], [16 + pw, 26], [16 + pw, h - 22], [w - 16, h - 22]], '#4ade80', 2.8);
+      const padL = 16, usable = w - 32;
+      const pw = Math.max(12, (us / 20000) * usable * 3.8);
+      drawTrace(ctx, [[padL, h - 22], [padL, 26], [padL + pw, 26], [padL + pw, h - 22], [w - 16, h - 22]], '#4ade80', 2.8);
+      drawLabel(ctx, `HIGH = ${us} µs (${((us / 20000) * 100).toFixed(1)}% duty)`, padL + 4, 18, '#86efac', 'left', 9);
+      drawLabel(ctx, 'Period = 20 ms (50 Hz)', w - 16, h - 7, '#94a3b8', 'right', 9);
     };
-    sl?.addEventListener('input', render); render();
+    sl?.addEventListener('input', render);
+    root.querySelectorAll('[data-sga]').forEach((b) => b.addEventListener('click', () => {
+      if (sl) sl.value = b.dataset.sga; render();
+    }));
+    root.querySelectorAll('[data-sgc]').forEach((b) => b.addEventListener('click', () => {
+      codeMode = b.dataset.sgc;
+      root.querySelectorAll('[data-sgc]').forEach((x) => x.classList.toggle('is-active', x === b));
+      render();
+    }));
+    root.querySelector('#sg-new-q')?.addEventListener('click', () => {
+      const pool = [0, 30, 45, 60, 120, 135, 150, 180].filter((d) => d !== targetDeg);
+      targetDeg = pool[Math.floor(Math.random() * pool.length)];
+      render();
+    });
+    sweepBtn?.addEventListener('click', () => {
+      sweeping = !sweeping;
+      sweepBtn.textContent = sweeping ? '↻ Sweep: ON' : '↻ Sweep: OFF';
+      sweepBtn.classList.toggle('is-active', sweeping);
+      if (sweeping) {
+        let dir = 2;
+        sweepTimer = setInterval(() => {
+          if (!sl) return;
+          let v = parseInt(sl.value, 10) + dir;
+          if (v >= 180) { v = 180; dir = -2; }
+          if (v <= 0) { v = 0; dir = 2; }
+          sl.value = String(v);
+          render();
+        }, 28);
+      } else {
+        clearInterval(sweepTimer); sweepTimer = null;
+      }
+    });
+    addCleanup(() => { if (sweepTimer) clearInterval(sweepTimer); });
+    render();
     return true;
   }
 

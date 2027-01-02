@@ -5,9 +5,20 @@
       <h2 class="story-title">The <span class="accent-text">Safety Net</span> Trapeze</h2>
     </div>
 
-    <div class="story-stage" style="display:flex; flex-direction:column; gap:10px;" data-reveal style="--stagger:1">
-      <div class="ui-btn-row" style="justify-content:center; flex-wrap:wrap;">
-        <button type="button" class="ui-btn is-active" data-ex="ok">✅ Safe Walk (10 / 2)</button>
+    <div class="story-stage" style="display:flex; flex-direction:column; gap:8px;" data-reveal style="--stagger:1">
+      <!-- All 6 Structural Combos of try / except / else / finally -->
+      <div class="ui-btn-row" style="justify-content:center; flex-wrap:wrap; gap:5px;">
+        <button type="button" class="ui-btn" data-combo="te">try / except</button>
+        <button type="button" class="ui-btn" data-combo="tee">try / except / else</button>
+        <button type="button" class="ui-btn" data-combo="tef">try / except / finally</button>
+        <button type="button" class="ui-btn" data-combo="tf">try / finally (no net!)</button>
+        <button type="button" class="ui-btn" data-combo="multi">Multi-except</button>
+        <button type="button" class="ui-btn is-active" data-combo="full">Full (all 4)</button>
+      </div>
+
+      <!-- Scenario triggers -->
+      <div class="ui-btn-row" style="justify-content:center; flex-wrap:wrap; gap:5px;">
+        <button type="button" class="ui-btn is-active" data-ex="ok">✅ Safe (10 / 2)</button>
         <button type="button" class="ui-btn" data-ex="zero">💥 10 / 0</button>
         <button type="button" class="ui-btn" data-ex="val">💥 int("abc")</button>
         <button type="button" class="ui-btn" data-ex="idx">💥 list[99]</button>
@@ -16,25 +27,37 @@
         <button type="button" class="ui-btn" id="ex-reset-cam" title="Reset camera angle">⌖ Cam</button>
       </div>
 
-      <div class="trapeze-3d-wrap">
-        <div id="ex-3d-stage" class="trapeze-3d-host"></div>
-        <div class="trapeze-hud">
-          <span id="ex-phase-try" class="tr-pill">try:</span>
-          <span class="tr-arr">→</span>
-          <span id="ex-phase-mid" class="tr-pill">else:</span>
-          <span class="tr-arr">→</span>
-          <span id="ex-phase-fin" class="tr-pill">finally:</span>
+      <!-- Left Small Live Code Panel + Right 3D Trapeze Arena -->
+      <div class="trapeze-split">
+        <aside class="trapeze-code-panel">
+          <div class="tr-code-head mono">
+            <span id="ex-combo-lbl">TRY / EXCEPT / ELSE / FINALLY</span>
+            <span id="ex-out-chip" class="tr-out-chip">RUNNING…</span>
+          </div>
+          <div id="ex-code-lines" class="tr-code-lines mono"></div>
+          <p id="ex-combo-note" class="tr-combo-note"></p>
+        </aside>
+
+        <div class="trapeze-3d-wrap">
+          <div id="ex-3d-stage" class="trapeze-3d-host"></div>
+          <div class="trapeze-hud">
+            <span id="ex-phase-try" class="tr-pill">try:</span>
+            <span class="tr-arr">→</span>
+            <span id="ex-phase-mid" class="tr-pill">else:</span>
+            <span class="tr-arr">→</span>
+            <span id="ex-phase-fin" class="tr-pill">finally:</span>
+          </div>
+          <span class="trapeze-hint mono">Drag to orbit · Scroll to zoom</span>
         </div>
-        <span class="trapeze-hint mono">Drag to orbit · Scroll to zoom · Real-time net sag physics</span>
       </div>
 
-      <div id="ex-trace" class="mono" style="font-size:0.78rem; color:#86efac; text-align:center;"></div>
+      <div id="ex-trace" class="mono" style="font-size:0.76rem; color:#86efac; text-align:center;"></div>
     </div>
 
     <div class="story-foot" data-reveal style="--stagger:2">
       <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
-      <div class="story-caption"><strong>Without <code>except</code>, a single bug crashes the whole show!</strong> The woven net catches the fall, and <code>finally</code> cleans up every single time.</div>
-      <div class="spell-pill">try / except / else / finally</div>
+      <div class="story-caption"><strong>Switch structural combos above!</strong> Notice <code>try / finally</code> drops straight through without a net — cleanup runs, then Python re-raises!</div>
+      <div class="spell-pill">6 Structural Combos</div>
     </div>
   </div>
 </section>
