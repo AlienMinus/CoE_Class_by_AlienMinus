@@ -1,0 +1,22 @@
+<section class="slide-frame" data-slide="24-oled">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Actuator 20 / 21 · Crisp Graphics</span><h2 class="s-title">SSD1306 0.96" OLED (I2C)</h2><p class="s-sub">Self-lit 128×64 monochrome pixels — zero backlight needed, ultra-low 20 mA draw!</p></div>
+    <div class="s-pills"><span class="pill is-sky">I2C · 0x3C</span><span class="pill is-ok">3.3 V Safe</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="dual-crt">
+        <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live">3D SSD1306</span></div><div id="oled-3d" class="crt-host"></div></div>
+        <div class="crt-box"><div class="crt-hud"><span class="crt-chip">128×64 LIVE PREVIEW</span></div><canvas id="oled-canvas" class="crt-canvas"></canvas></div>
+      </div>
+      <div class="stim-bar"><div class="btn-row"><button class="arc-btn is-sm is-active" data-ol="dash">Dashboard</button><button class="arc-btn is-sm" data-ol="wave">Live Wave</button><button class="arc-btn is-sm" data-ol="text">Boot Text</button></div></div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-dark"><div class="box-lbl">MicroPython Snippet</div><pre class="code-pre">from machine import I2C, Pin
+import ssd1306
+i2c = I2C(0, scl=Pin(1), sda=Pin(0))
+oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+oled.text("TEMP: 26.4C", 8, 24); oled.show()</pre></div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,21 @@
+<section class="slide-frame" data-slide="25-lcd16x2">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Actuator 21 / 21 · Character Display</span><h2 class="s-title">16×2 Character LCD (PCF8574 I2C)</h2><p class="s-sub">Classic backlit text display condensed from 16 wires down to 2 (SDA/SCL) via an I2C backpack!</p></div>
+    <div class="s-pills"><span class="pill is-ok">I2C · 0x27 / 0x3F</span><span class="pill is-amber">5V Logic</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live" id="alcd-addr">I2C: 0x27</span></div><div id="lcd-3d" class="crt-host"></div></div>
+      <div class="stim-bar">
+        <input id="alcd-l1" class="arc-input" maxlength="16" value="HELLO COE CLASS!" style="flex:1;min-width:120px;">
+        <input id="alcd-l2" class="arc-input" maxlength="16" value="ACTUATOR MOD 08!" style="flex:1;min-width:120px;">
+        <button id="alcd-tog" class="arc-btn is-sm is-yellow">Addr: 0x27</button>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="lcd-box" id="alcd-disp">HELLO COE CLASS!
+ACTUATOR MOD 08!</div>
+      <div class="card-box is-sky"><div class="box-lbl">Troubleshooting Tip</div><p class="story-text">Blank blocks or empty screen? Turn the <strong>blue contrast potentiometer</strong> on the I2C backpack AND run <code>i2c.scan()</code> to confirm <code>0x27</code> vs <code>0x3F</code>!</p></div>
+    </div>
+  </div>
+</section>

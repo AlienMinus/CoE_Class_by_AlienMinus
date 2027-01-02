@@ -16,6 +16,7 @@ import { COACHES } from '../three/coaches.data.js';
 import { mountTrainViewer } from '../three/train-viewer.js';
 import { mountBaggageScanner } from '../three/baggage-scanner.js';
 import { mountFunctionStudio3D } from '../three/chai-machine-3d.js';
+import { mountTrapeze3D } from '../three/trapeze-3d.js';
 
 let cleanups = [];
 const addCleanup = (fn) => cleanups.push(fn);
@@ -3025,35 +3026,58 @@ function initFunctions(el, router) {
   goStep(0);
 }
 
-/* ==================== EP 10: SAFETY NET TRAPEZE ==================== */
+/* ==================== EP 10: HYPER-REALISTIC 3D SAFETY NET TRAPEZE ==================== */
 function initExceptions(el) {
+  const host = el.querySelector('#ex-3d-stage');
   const btns = [...el.querySelectorAll('[data-ex]')];
-  const walker = el.querySelector('#ex-walker');
-  const net = el.querySelector('#ex-net');
   const trace = el.querySelector('#ex-trace');
-  if (!walker || !trace) return;
+  const pTry = el.querySelector('#ex-phase-try');
+  const pMid = el.querySelector('#ex-phase-mid');
+  const pFin = el.querySelector('#ex-phase-fin');
+  const replayBtn = el.querySelector('#ex-replay');
+  const camBtn = el.querySelector('#ex-reset-cam');
+  if (!host || !trace) return;
 
   const scenarios = {
-    ok:   { x: 'calc(100% - 118px)', y: '34px', net: false, msg: 'GLIDED ACROSS! try succeeded → else ran → finally landed safely.' },
-    zero: { x: 'calc(50% - 23px)',   y: '116px', net: true,  msg: 'BOOM ZeroDivisionError! Bounced into except net → finally cleaned up.' },
-    val:  { x: 'calc(50% - 23px)',   y: '116px', net: true,  msg: 'BOOM ValueError ("abc" ≠ int)! Caught by except net → finally ran.' },
-    idx:  { x: 'calc(50% - 23px)',   y: '116px', net: true,  msg: 'BOOM IndexError (99 out of range)! Caught by except net → finally ran.' },
-    key:  { x: 'calc(50% - 23px)',   y: '116px', net: true,  msg: 'BOOM KeyError ("ghost" missing)! Caught by except net → finally ran.' }
+    ok:   { mid: 'else:',   err: false, msg: 'GLIDED ACROSS! try succeeded → else ran → finally landed safely.' },
+    zero: { mid: 'except:', err: true,  msg: 'BOOM ZeroDivisionError! Net caught Py with spring bounce → finally ran.' },
+    val:  { mid: 'except:', err: true,  msg: 'BOOM ValueError ("abc" ≠ int)! Caught by except net → finally ran.' },
+    idx:  { mid: 'except:', err: true,  msg: 'BOOM IndexError (99 out of range)! Caught by except net → finally ran.' },
+    key:  { mid: 'except:', err: true,  msg: 'BOOM KeyError ("ghost" missing)! Caught by except net → finally ran.' },
   };
 
-  function run(key) {
+  let curKey = 'ok';
+  function paintPhase(phase, key) {
     const s = scenarios[key] || scenarios.ok;
-    walker.style.left = s.x;
-    walker.style.top = s.y;
-    if (net) {
-      net.style.background = s.net ? 'rgba(249,115,22,0.42)' : 'rgba(249,115,22,0.08)';
-      net.style.borderStyle = s.net ? 'solid' : 'dashed';
+    if (pTry) pTry.className = `tr-pill${phase === 'try' ? ' is-try' : ''}`;
+    if (pMid) {
+      pMid.textContent = s.mid;
+      pMid.className = `tr-pill${phase === 'else' ? ' is-else' : (phase === 'except' ? ' is-except' : '')}`;
     }
+    if (pFin) pFin.className = `tr-pill${phase === 'finally' ? ' is-finally' : ''}`;
+  }
+
+  let trap3d = null;
+  try {
+    trap3d = mountTrapeze3D(host, { onPhase: paintPhase });
+    addCleanup(() => trap3d?.dispose());
+  } catch (err) {
+    console.error('[Ep10 3D mount failed]', err);
+    host.innerHTML = `<div class="mono" style="padding:20px;color:#fde68a;">WebGL unavailable (${esc(err?.message || 'error')})</div>`;
+  }
+
+  function run(key) {
+    curKey = key;
+    const s = scenarios[key] || scenarios.ok;
     setText(trace, s.msg);
-    trace.style.color = s.net ? '#fdba74' : '#86efac';
+    trace.style.color = s.err ? '#fdba74' : '#86efac';
+    paintPhase('try', key);
+    trap3d?.play(key);
   }
 
   btns.forEach((b) => b.addEventListener('click', () => { setActive(btns, b); run(b.dataset.ex); }));
+  replayBtn?.addEventListener('click', () => run(curKey));
+  camBtn?.addEventListener('click', () => trap3d?.resetCam());
   run('ok');
 }
 

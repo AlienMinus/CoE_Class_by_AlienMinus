@@ -1,0 +1,21 @@
+<section class="slide-frame" data-slide="22-neopixel">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Actuator 18 / 21 · Addressable RGB</span><h2 class="s-title">RGB LED &amp; WS2812B NeoPixel Strip</h2><p class="s-sub">Single-wire GRB chainable LEDs — watch the 60 mA/LED power budget jump at full white!</p></div>
+    <div class="s-pills"><span class="pill is-violet">1-Wire Data</span><span class="pill is-rose">60 mA/LED Max</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="dual-crt">
+        <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live">3D WS2812B</span></div><div id="neo-3d" class="crt-host"></div></div>
+        <div class="crt-box" style="justify-content:center;"><div class="neo-strip" id="neo-strip"></div></div>
+      </div>
+      <div class="stim-bar">
+        <div class="btn-row"><button class="arc-btn is-sm is-active" data-neo="rainbow">Rainbow</button><button class="arc-btn is-sm" data-neo="chase">Chase</button><button class="arc-btn is-sm" data-neo="white">Full White (Peak!)</button></div>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="metric-grid"><div class="metric"><small>8-LED Draw</small><strong id="neo-ma">220 mA</strong></div><div class="metric"><small>Order</small><strong>GRB 800kHz</strong></div></div>
+      <div class="card-box is-mint"><div class="box-lbl">Best Practices</div><p class="story-text">Add a <strong>1000 µF cap</strong> across 5 V/GND and a <strong>330 Ω resistor</strong> on DIN. For 3.3 V MCUs driving 5 V strips, use a level shifter on the data line!</p></div>
+    </div>
+  </div>
+</section>

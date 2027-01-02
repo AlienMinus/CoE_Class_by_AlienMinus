@@ -1,0 +1,19 @@
+<section class="slide-frame" data-slide="02-how-actuators-work">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Foundations · Reverse Sensor Pipeline</span><h2 class="s-title">How an Actuator Works (5 Stages)</h2><p class="s-sub">Code → Control Signal → Driver Stage → Energy Conversion → Real-World Force / Light / Sound.</p></div>
+    <div class="s-pills"><span class="pill is-violet">Animated Flow</span><span class="pill is-rose">Protect GPIOs!</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live" id="pipe-chip">ROTARY SERVO</span></div><canvas id="act-pipe-canvas" class="crt-canvas"></canvas></div>
+      <div class="stim-bar">
+        <div class="btn-row"><button class="arc-btn is-sm is-active" data-ap="rotary">Rotary Motor</button><button class="arc-btn is-sm" data-ap="linear">Linear Solenoid</button><button class="arc-btn is-sm" data-ap="light">NeoPixel Light</button></div>
+        <div class="stim-grp"><span class="stim-lbl">Command Drive</span><input id="ap-drv" type="range" class="arc-range" min="0" max="100" value="70"><span id="ap-drvv" class="stim-val">70%</span></div>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-violet"><div class="box-lbl">Why the Driver Stage Exists</div><p class="story-text">Microcontroller pins output only <strong>3.3 V @ 12–16 mA</strong>! A driver (MOSFET, ULN2003, L298N, Relay) acts like a power muscle taking tiny logic signals and switching real <strong>5–24 V @ Amps</strong> safely.</p></div>
+      <div class="card-box is-sky"><div class="box-lbl">Sensor vs Actuator Mirror</div><p class="story-text"><strong>Sensor (Mod 07):</strong> World → Transducer → Signal → ADC → Code.<br><strong>Actuator (Mod 08):</strong> Code → PWM/Bus → Driver → Transducer → World!</p></div>
+    </div>
+  </div>
+</section>

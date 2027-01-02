@@ -1,0 +1,18 @@
+<section class="slide-frame" data-slide="10-nema17">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Actuator 06 / 21 · Bipolar Stepper</span><h2 class="s-title">NEMA-17 Stepper + A4988 Driver</h2><p class="s-sub">CNC &amp; 3D-printer positioning workhorse — microstepping smoothness &amp; current-limit Vref.</p></div>
+    <div class="s-pills"><span class="pill is-ok">1.8° / Step</span><span class="pill is-violet">200 Steps/Rev</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live" id="n17-chip">1/16 MICROSTEP</span></div><div id="n17-3d" class="crt-host"></div></div>
+      <div class="stim-bar">
+        <div class="btn-row"><button class="arc-btn is-sm" data-ms="1">Full</button><button class="arc-btn is-sm" data-ms="2">1/2</button><button class="arc-btn is-sm" data-ms="4">1/4</button><button class="arc-btn is-sm is-active" data-ms="16">1/16</button><button id="n17-step" class="arc-btn is-sm is-violet">↑ Step Pulse</button></div>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="metric-grid"><div class="metric"><small>Steps/Rev</small><strong id="n17-spr">3200</strong></div><div class="metric"><small>Angle/Step</small><strong id="n17-deg">0.11°</strong></div></div>
+      <div class="card-box is-yellow"><div class="box-lbl">A4988 Vref Current Limit Formula</div><p class="story-text"><code>I_max = Vref / (8 × R_sense)</code>. Tuning the tiny trimpot keeps your motor cool and quiet — never disconnect motor wires while powered!</p></div>
+    </div>
+  </div>
+</section>

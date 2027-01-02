@@ -1,0 +1,16 @@
+<section class="slide-frame" data-slide="08-tt-gear">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Actuator 04 / 21 · Rover Drive</span><h2 class="s-title">TT Yellow Gear Motor (1:48)</h2><p class="s-sub">Gear reduction trades blazing unloaded shaft speed for real torque to push robot wheels!</p></div>
+    <div class="s-pills"><span class="pill is-amber">1:48 Ratio</span><span class="pill is-ok">~200 RPM @ 6V</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live">3D TT MOTOR</span><span class="crt-chip" id="tt-rpm">120 RPM</span></div><div id="tt-3d" class="crt-host"></div></div>
+      <div class="stim-bar"><div class="stim-grp"><span class="stim-lbl">PWM %</span><input id="tt-sl" type="range" class="arc-range" min="0" max="100" value="60"><span id="tt-v" class="stim-val">60%</span></div></div>
+    </div>
+    <div class="info-col">
+      <div class="metric-grid"><div class="metric"><small>Motor In</small><strong>~9600 RPM</strong></div><div class="metric"><small>Output</small><strong>~200 RPM</strong></div><div class="metric"><small>Torque</small><strong>48× Higher!</strong></div></div>
+      <div class="card-box is-yellow"><div class="box-lbl">Gearbox Tradeoff</div><p class="story-text"><code>Output RPM = Motor RPM / Ratio</code> · <code>Output Torque ≈ Motor Torque × Ratio × η</code>. Add an optical IR slot encoder disc for PID straight-line driving!</p></div>
+    </div>
+  </div>
+</section>

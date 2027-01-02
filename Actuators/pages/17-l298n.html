@@ -1,0 +1,25 @@
+<section class="slide-frame" data-slide="17-l298n">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Actuator 13 / 21 · Dual H-Bridge</span><h2 class="s-title">L298N Dual H-Bridge Driver</h2><p class="s-sub">Controls two DC motors (or one bipolar stepper) in Forward, Reverse, Brake &amp; Coast!</p></div>
+    <div class="s-pills"><span class="pill is-ok">2 Motors</span><span class="pill is-rose">~2 V BJT Drop</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live" id="l2-chip">FORWARD (IN1=1, IN2=0)</span></div><div id="l298-3d" class="crt-host"></div></div>
+      <div class="stim-bar">
+        <div class="btn-row"><button class="arc-btn is-sm is-active" data-hb="fwd">Forward</button><button class="arc-btn is-sm" data-hb="rev">Reverse</button><button class="arc-btn is-sm" data-hb="brk">Active Brake</button><button class="arc-btn is-sm" data-hb="cst">Coast</button></div>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-violet"><div class="box-lbl">H-Bridge Truth Table</div>
+        <table class="spec-tbl"><thead><tr><th>IN1</th><th>IN2</th><th>ENA</th><th>Action</th></tr></thead><tbody>
+          <tr><td>1</td><td>0</td><td>PWM</td><td>Forward</td></tr>
+          <tr><td>0</td><td>1</td><td>PWM</td><td>Reverse</td></tr>
+          <tr><td>1</td><td>1</td><td>1</td><td>Short Brake!</td></tr>
+          <tr><td>0</td><td>0</td><td>0</td><td>Coast / Freewheel</td></tr>
+        </tbody></table>
+      </div>
+      <div class="card-box is-yellow"><div class="box-lbl">Upgrade Tip</div><p class="story-text">Classic L298N drops ~2 V as heat (BJT). For battery rovers, modern MOSFET drivers like <strong>TB6612FNG</strong> or <strong>DRV8833</strong> run far cooler!</p></div>
+    </div>
+  </div>
+</section>

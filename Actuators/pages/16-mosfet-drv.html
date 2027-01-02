@@ -1,0 +1,19 @@
+<section class="slide-frame" data-slide="16-mosfet-drv">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Actuator 12 / 21 · High-Current PWM</span><h2 class="s-title">MOSFET Driver Module (IRFZ44N)</h2><p class="s-sub">Low-side N-channel switching for 12V LED strips, heaters, pumps &amp; DC motors with minimal heat.</p></div>
+    <div class="s-pills"><span class="pill is-ok">P = I² · RDS(on)</span><span class="pill is-sky">Logic-Level</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live" id="mos-chip">DUTY: 60%</span></div><div id="mos-3d" class="crt-host"></div></div>
+      <div class="stim-bar">
+        <div class="stim-grp"><span class="stim-lbl">Load I (A)</span><input id="md-i" type="range" class="arc-range" min="1" max="15" value="4"><span id="md-iv" class="stim-val">4 A</span></div>
+        <div class="stim-grp"><span class="stim-lbl">PWM %</span><input id="md-d" type="range" class="arc-range" min="0" max="100" value="60"><span id="md-dv" class="stim-val">60%</span></div>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="metric-grid"><div class="metric"><small>RDS(on)</small><strong>17.5 mΩ</strong></div><div class="metric"><small>Heat P_loss</small><strong id="md-p">0.17 W</strong></div><div class="metric"><small>Status</small><strong id="md-st">COOL ✓</strong></div></div>
+      <div class="card-box is-mint"><div class="box-lbl">3.3V GPIO Tip!</div><p class="story-text">Use a <strong>logic-level MOSFET</strong> (like <code>IRLZ44N</code>, not plain <code>IRF520</code>!) with a <code>220 Ω</code> gate resistor and <code>10 kΩ</code> pull-down to GND so it stays OFF during boot.</p></div>
+    </div>
+  </div>
+</section>

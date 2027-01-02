@@ -1,0 +1,18 @@
+<section class="slide-frame" data-slide="20-buzzer">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Actuator 16 / 21 · Acoustic Alert</span><h2 class="s-title">Active vs Passive Piezo Buzzer</h2><p class="s-sub">Active buzzers beep at one fixed pitch on DC; Passive buzzers play any melody via PWM frequency!</p></div>
+    <div class="s-pills"><span class="pill is-amber">200–4000 Hz</span><span class="pill is-ok">Audio Optional</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live" id="buz-hz">1000 Hz</span></div><div id="buz-3d" class="crt-host"></div></div>
+      <div class="stim-bar">
+        <div class="stim-grp"><span class="stim-lbl">Freq (Hz)</span><input id="buz-sl" type="range" class="arc-range" min="200" max="4000" value="1000"><span id="buz-v" class="stim-val">1000 Hz</span></div>
+        <button id="buz-beep" class="arc-btn is-sm is-violet">🔊 Test Beep</button>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-yellow"><div class="box-lbl">Active vs Passive Spot Check</div><p class="story-text"><strong>Active:</strong> Built-in oscillator (usually sealed resin back) — just apply 5 V to beep.<br><strong>Passive:</strong> Exposed green PCB underside — feed square-wave PWM to play music notes!</p></div>
+    </div>
+  </div>
+</section>

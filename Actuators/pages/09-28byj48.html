@@ -1,0 +1,20 @@
+<section class="slide-frame" data-slide="09-28byj48">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Actuator 05 / 21 · Unipolar Stepper</span><h2 class="s-title">28BYJ-48 Stepper + ULN2003</h2><p class="s-sub">Precision 4-coil geared stepper (4096 half-steps per revolution) driven by a Darlington array.</p></div>
+    <div class="s-pills"><span class="pill is-sky">5V · 4 Coils</span><span class="pill is-violet">4096 Half-Steps/Rev</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live" id="b48-chip">SEQ: 1001</span></div><div id="b48-3d" class="crt-host"></div></div>
+      <div class="stim-bar">
+        <button id="b48-step" class="arc-btn is-sm is-violet">↻ Step CW</button>
+        <button id="b48-back" class="arc-btn is-sm">↺ Step CCW</button>
+        <span id="b48-pos" class="stim-val">0°</span>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-sky"><div class="box-lbl">Why ULN2003?</div><p class="story-text">Contains 7 NPN Darlington channels + built-in flyback diodes in one cheap chip — lights up <code>IN1–IN4</code> indicator LEDs as coils energize in sequence!</p></div>
+      <div class="card-box is-dark"><div class="box-lbl">Half-Step Pattern</div><pre class="code-pre">1000 → 1100 → 0100 → 0110 → 0010 → 0011 → 0001 → 1001</pre></div>
+    </div>
+  </div>
+</section>

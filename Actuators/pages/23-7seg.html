@@ -1,0 +1,16 @@
+<section class="slide-frame" data-slide="23-7seg">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Actuator 19 / 21 · Numeric Readout</span><h2 class="s-title">7-Segment &amp; TM1637 4-Digit Display</h2><p class="s-sub">Pick any hex digit 0–F to reveal its exact segment bitmask (a–g)!</p></div>
+    <div class="s-pills"><span class="pill is-rose">CLK + DIO</span><span class="pill is-ok">Common Cathode</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live" id="seg-chip">DIGIT: 8 (0x7F)</span></div><div id="seg-3d" class="crt-host"></div></div>
+      <div class="stim-bar"><div class="stim-grp"><span class="stim-lbl">Digit (0–F)</span><input id="seg-sl" type="range" class="arc-range" min="0" max="15" value="8"><span id="seg-v" class="stim-val">8</span></div></div>
+    </div>
+    <div class="info-col">
+      <div class="metric-grid"><div class="metric"><small>Hex Mask</small><strong id="seg-hex">0x7F</strong></div><div class="metric"><small>Segments</small><strong id="seg-on">a b c d e f g</strong></div></div>
+      <div class="card-box is-sky"><div class="box-lbl">Why TM1637?</div><p class="story-text">Driving 4 raw 7-segment digits takes 12 GPIO pins! The <strong>TM1637 driver chip</strong> handles multiplexing over just <strong>2 wires (CLK, DIO)</strong>.</p></div>
+    </div>
+  </div>
+</section>

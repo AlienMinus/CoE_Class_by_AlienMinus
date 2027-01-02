@@ -1,0 +1,27 @@
+<section class="slide-frame" data-slide="03-drive-signals">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Foundations · Control Bus Oscilloscope</span><h2 class="s-title">Actuator Control Signals</h2><p class="s-sub">Digital ON/OFF, PWM Duty, Servo 50 Hz (1–2 ms), Step/Dir, I2C &amp; I2S Digital Audio.</p></div>
+    <div class="s-pills"><span class="pill is-ok">Live Scope</span><span class="pill is-sky">I2S Pairs w/ Mod 07</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live" id="dsig-chip">PWM (DUTY)</span></div><canvas id="dsig-canvas" class="crt-canvas"></canvas></div>
+      <div class="stim-bar">
+        <div class="btn-row"><button class="arc-btn is-sm is-active" data-ds="pwm">PWM</button><button class="arc-btn is-sm" data-ds="servo">Servo 50Hz</button><button class="arc-btn is-sm" data-ds="step">Step/Dir</button><button class="arc-btn is-sm" data-ds="i2s">I2S Audio</button></div>
+        <div class="stim-grp"><span class="stim-lbl">Duty / Pos</span><input id="dsig-v" type="range" class="arc-range" min="10" max="90" value="50"><span id="dsig-vv" class="stim-val">50%</span></div>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-yellow"><div class="box-lbl">Signal Overview</div><p class="story-text" id="dsig-desc"><strong>PWM (Pulse Width Modulation):</strong> Rapidly flips ON/OFF so average power equals <code>Duty % × VCC</code> — dims LEDs &amp; throttles DC motors efficiently!</p></div>
+      <div class="card-box"><div class="box-lbl">Quick Signal Cheat Table</div>
+        <table class="spec-tbl"><thead><tr><th>Signal</th><th>Used By</th><th>Pin Count</th></tr></thead><tbody>
+          <tr><td>ON/OFF GPIO</td><td>Relays, Active Buzzer</td><td>1 pin</td></tr>
+          <tr><td>PWM</td><td>DC Motor, Fan, LED</td><td>1 pin</td></tr>
+          <tr><td>Servo 50Hz</td><td>SG90, MG996R, ESC</td><td>1 pin</td></tr>
+          <tr><td>Step / Dir</td><td>A4988 / DRV8825</td><td>2 pins</td></tr>
+          <tr><td>I2C / I2S</td><td>OLED, LCD / Speaker Amp</td><td>2–3 pins</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+</section>

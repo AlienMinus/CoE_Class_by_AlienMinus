@@ -1,0 +1,17 @@
+<section class="slide-frame" data-slide="07-dc-motor">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Actuator 03 / 21 · Brushed Rotary</span><h2 class="s-title">Brushed DC Motor (130-Type)</h2><p class="s-sub">Simple two-wire speed control via PWM — reverse polarity through an H-bridge to spin backward.</p></div>
+    <div class="s-pills"><span class="pill is-ok">Bidirectional</span><span class="pill is-amber">Needs Driver</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live" id="dc-dir">FWD · 50%</span></div><div id="dc-3d" class="crt-host"></div></div>
+      <div class="stim-bar"><div class="stim-grp"><span class="stim-lbl">Speed (−Rev / +Fwd)</span><input id="dc-sl" type="range" class="arc-range" min="-100" max="100" value="50"><span id="dc-v" class="stim-val">+50%</span></div></div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-sky"><div class="box-lbl">How It Works</div><p class="story-text">Carbon brushes &amp; commutator flip current inside the spinning armature coil every 180°, keeping magnetic torque pushing in one direction!</p></div>
+      <div class="card-box is-dark"><div class="box-lbl">Drive Formula</div><pre class="code-pre">PWM Duty %  → Controls Speed
+Polarity ±  → Controls Direction (via H-Bridge)</pre></div>
+    </div>
+  </div>
+</section>

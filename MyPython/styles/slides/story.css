@@ -4434,3 +4434,39 @@
   .spell-pill { grid-column: 1 / -1; max-width: 100%; }
   .act-strip { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* Ep 10: Hyper-Realistic 3D Trapeze Arena */
+.trapeze-3d-wrap {
+  position: relative;
+  width: 100%;
+  height: clamp(270px, 44vh, 390px);
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: radial-gradient(circle at 50% 35%, #111c34, #070b16 80%);
+  box-shadow: inset 0 2px 24px rgba(0, 0, 0, 0.65), 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+.trapeze-3d-host { width: 100%; height: 100%; }
+.trapeze-hud {
+  position: absolute;
+  top: 10px; left: 12px;
+  display: flex; align-items: center; gap: 6px;
+  z-index: 5; pointer-events: none;
+}
+.tr-pill {
+  padding: 3px 9px; border-radius: 999px;
+  font-family: var(--font-mono); font-size: 0.64rem; font-weight: 800;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(7, 11, 22, 0.82); color: #94a3b8;
+  transition: all 180ms ease;
+}
+.tr-pill.is-try { background: #0c4a6e; border-color: #38bdf8; color: #bae6fd; box-shadow: 0 0 10px rgba(56,189,248,0.5); }
+.tr-pill.is-else { background: #14532d; border-color: #4ade80; color: #bbf7d0; box-shadow: 0 0 10px rgba(74,222,128,0.5); }
+.tr-pill.is-except { background: #7c2d12; border-color: #fb923c; color: #fed7aa; box-shadow: 0 0 12px rgba(249,115,22,0.65); }
+.tr-pill.is-finally { background: #14532d; border-color: #4ade80; color: #dcfce7; box-shadow: 0 0 12px rgba(74,222,128,0.6); }
+.tr-arr { color: #64748b; font-size: 0.7rem; font-family: var(--font-mono); }
+.trapeze-hint {
+  position: absolute; right: 12px; bottom: 8px;
+  font-size: 0.6rem; color: rgba(203, 213, 225, 0.68);
+  pointer-events: none; z-index: 4;
+}

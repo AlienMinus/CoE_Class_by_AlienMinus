@@ -1,0 +1,26 @@
+<section class="slide-frame" data-slide="28-safety-quiz">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Wrap-Up · PSU Sizing &amp; Safety Quiz</span><h2 class="s-title">Power-Budget Calculator &amp; Quiz</h2><p class="s-sub">Size your external 5V PSU safely with +25% headroom — then test yourself on the 6-Q safety quiz!</p></div>
+    <div class="s-pills"><span class="pill is-ok" id="sq-score">Quiz: 0 / 6</span><a class="arc-btn is-sm is-yellow" href="/">← Back to Hub</a></div>
+  </div>
+  <div class="lab-grid is-even">
+    <div class="info-col">
+      <div class="card-box is-yellow"><div class="box-lbl">Interactive 5V Power-Budget Calculator</div>
+        <div class="stim-grp"><span class="stim-lbl">SG90 Servos (0.5A)</span><input id="pb-sg" type="range" class="arc-range" min="0" max="8" value="2"><span id="pb-sgv" class="stim-val">2</span></div>
+        <div class="stim-grp"><span class="stim-lbl">MG996R Servos (2.5A)</span><input id="pb-mg" type="range" class="arc-range" min="0" max="4" value="1"><span id="pb-mgv" class="stim-val">1</span></div>
+        <div class="stim-grp"><span class="stim-lbl">WS2812B LEDs (60mA)</span><input id="pb-led" type="range" class="arc-range" min="0" max="30" value="8"><span id="pb-ledv" class="stim-val">8</span></div>
+        <div class="metric-grid" style="margin-top:6px;">
+          <div class="metric"><small>Peak Load</small><strong id="pb-raw">—</strong></div>
+          <div class="metric"><small>+25% Safe PSU</small><strong id="pb-rec">—</strong></div>
+          <div class="metric"><small>Watts @ 5V</small><strong id="pb-w">—</strong></div>
+        </div>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-violet"><div class="box-lbl">Actuator Safety Quiz<button id="sq-next" class="arc-btn is-sm">Next Q →</button></div>
+        <p id="sq-prompt" class="story-text"></p>
+        <div id="sq-opts" class="quiz-opts"></div>
+      </div>
+    </div>
+  </div>
+</section>

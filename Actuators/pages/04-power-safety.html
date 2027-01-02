@@ -1,0 +1,19 @@
+<section class="slide-frame" data-slide="04-power-safety">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Foundations · Hardware Protection</span><h2 class="s-title">Inductive Kickback &amp; Flyback Diode</h2><p class="s-sub">Why switching a relay/motor coil OFF creates a deadly voltage spike — and how a ₹2 diode saves your board!</p></div>
+    <div class="s-pills"><span class="pill is-rose">V = L · dI/dt</span><span class="pill is-ok">1N4007 Clamp</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-alert" id="fly-chip">NO DIODE — DANGER!</span></div><canvas id="fly-canvas" class="crt-canvas"></canvas></div>
+      <div class="stim-bar">
+        <button id="fly-tog" class="arc-btn is-sm is-rose">Flyback Diode: OFF</button>
+        <button id="fly-trig" class="arc-btn is-sm is-violet">⚡ Cut Coil Power!</button>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-rose"><div class="box-lbl">Inductive Kickback Physics</div><p class="story-text">Coils hate sudden current changes (<code>V = L·dI/dt</code>). Opening a switch instantly creates a <strong>50–200 V reverse spike</strong> that kills MOSFETs and resets microcontrollers!</p></div>
+      <div class="card-box is-mint"><div class="box-lbl">3 Golden Wiring Rules</div><p class="story-text">1. Always add a <strong>flyback diode</strong> (1N4007 / 1N5819) reverse-biased across coils.<br>2. Power motors/servos from an <strong>external PSU</strong>, never MCU 3.3V.<br>3. Always connect <strong>Common GND</strong> between MCU and PSU!</p></div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,22 @@
+<section class="slide-frame" data-slide="05-sg90">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Actuator 01 / 21 · Rotary Servo</span><h2 class="s-title">TowerPro SG90 Micro Servo</h2><p class="s-sub">Translucent 9g servo with internal gear train — controlled by 50 Hz (20 ms) PWM pulses.</p></div>
+    <div class="s-pills"><span class="pill is-sky">5V · ~500mA</span><span class="pill is-violet">0° – 180°</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="dual-crt">
+        <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live">3D SG90</span><span class="crt-chip" id="sg-ang">90°</span></div><div id="sg90-3d" class="crt-host"></div></div>
+        <div class="crt-box"><div class="crt-hud"><span class="crt-chip">50 Hz PWM PULSE</span><span class="crt-chip" id="sg-us">1500 µs</span></div><canvas id="sg90-canvas" class="crt-canvas"></canvas></div>
+      </div>
+      <div class="stim-bar"><div class="stim-grp"><span class="stim-lbl">Angle °</span><input id="sg90-sl" type="range" class="arc-range" min="0" max="180" value="90"><span id="sg90-v" class="stim-val">90°</span></div></div>
+    </div>
+    <div class="info-col">
+      <div class="metric-grid"><div class="metric"><small>Pulse</small><strong id="sg-pm">1.50 ms</strong></div><div class="metric"><small>Torque</small><strong>1.8 kg·cm</strong></div><div class="metric"><small>Wires</small><strong>Brn/Red/Org</strong></div></div>
+      <div class="card-box is-dark"><div class="box-lbl">MicroPython (Pico 2 W)</div><pre class="code-pre">from machine import Pin, PWM
+s = PWM(Pin(15)); s.freq(50)
+s.duty_u16(4915)  # 90 deg (~1.5 ms)</pre></div>
+      <div class="card-box is-sky"><div class="box-lbl">Pinout</div><p class="story-text"><strong>Brown:</strong> GND · <strong>Red:</strong> 5V · <strong>Orange:</strong> PWM Signal (<code>0.5 ms=0°</code>, <code>1.5 ms=90°</code>, <code>2.5 ms=180°</code>).</p></div>
+    </div>
+  </div>
+</section>
