@@ -1,0 +1,36 @@
+<section aria-label="MAC Sublayer ALOHA CSMA and Wireless LANs">
+  <header class="slide-header">
+    <div class="slide-eyebrow" data-reveal style="--stagger:0">CSPC2007 · Module II (Part 2) · Channel Allocation</div>
+    <h2 class="slide-title" data-reveal style="--stagger:1"><span class="accent-text">ALOHA, CSMA</span> &amp; Wireless LANs</h2>
+  </header>
+  <div class="net-grid">
+    <div class="net-card">
+      <div class="net-lbl"><span>Live ALOHA Throughput Curve (S vs Offered Load G)</span></div>
+      <canvas id="aloha-canvas" class="net-canvas"></canvas>
+      <label class="net-text">Offered Load G (frames/slot): <strong id="aloha-gv">0.50</strong><input id="aloha-g" class="net-range" type="range" min="1" max="300" value="50"></label>
+      <div class="net-metrics">
+        <div class="net-metric"><small>Pure ALOHA S</small><strong id="aloha-pure">—</strong></div>
+        <div class="net-metric"><small>Slotted ALOHA S</small><strong id="aloha-slot">—</strong></div>
+      </div>
+    </div>
+    <div class="net-card">
+      <div class="net-lbl"><span>Multiple Access &amp; Switching Protocols</span></div>
+      <div class="net-btn-row" id="mac-btns">
+        <button type="button" class="net-chip is-active" data-mac="csmacd">CSMA/CD</button>
+        <button type="button" class="net-chip" data-mac="csmaca">CSMA/CA (WLAN)</button>
+        <button type="button" class="net-chip" data-mac="cfree">Collision-Free</button>
+        <button type="button" class="net-chip" data-mac="switch">DLL Switching</button>
+      </div>
+      <p class="net-text" id="mac-desc"><strong>CSMA/CD (IEEE 802.3 Ethernet):</strong> Listen before talk + detect collisions mid-transmit → send jam signal → Binary Exponential Backoff!</p>
+      <table class="net-tbl">
+        <thead><tr><th>Scheme</th><th>Max η</th><th>Key Trait</th></tr></thead>
+        <tbody>
+          <tr><td>Pure ALOHA</td><td>18.4%</td><td>Transmit anytime (G = 0.5)</td></tr>
+          <tr><td>Slotted ALOHA</td><td>36.8%</td><td>Slot-synced (G = 1.0)</td></tr>
+          <tr><td>CSMA/CD</td><td>~90%+</td><td>Wired Ethernet collisions</td></tr>
+          <tr><td>CSMA/CA (802.11)</td><td>High</td><td>RTS/CTS + NAV (hidden node)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

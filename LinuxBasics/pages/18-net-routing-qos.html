@@ -1,0 +1,31 @@
+<section aria-label="Network Layer Routing Algorithms Congestion and QoS">
+  <header class="slide-header">
+    <div class="slide-eyebrow" data-reveal style="--stagger:0">CSPC2007 · Module III (Part 2) · 8 Hr</div>
+    <h2 class="slide-title" data-reveal style="--stagger:1"><span class="accent-text">Routing</span>, Congestion &amp; QoS</h2>
+  </header>
+  <div class="net-grid">
+    <div class="net-card">
+      <div class="net-lbl"><span>Live Dijkstra Shortest-Path Simulator (5-Router Mesh)</span></div>
+      <canvas id="rt-canvas" class="net-canvas"></canvas>
+      <div class="net-btn-row">
+        <label class="net-text">From <select id="rt-src" class="net-select"><option value="0">R1 (A)</option><option value="1">R2 (B)</option><option value="2">R3 (C)</option><option value="3">R4 (D)</option><option value="4">R5 (E)</option></select></label>
+        <label class="net-text">To <select id="rt-dst" class="net-select"><option value="4" selected>R5 (E)</option><option value="3">R4 (D)</option><option value="2">R3 (C)</option><option value="1">R2 (B)</option><option value="0">R1 (A)</option></select></label>
+      </div>
+      <p class="net-mono" id="rt-out">Shortest Path: —</p>
+    </div>
+    <div class="net-card">
+      <div class="net-lbl"><span>Routing Families &amp; Congestion / QoS</span></div>
+      <table class="net-tbl">
+        <thead><tr><th>Algorithm</th><th>View</th><th>Real Protocol</th></tr></thead>
+        <tbody>
+          <tr><td>Distance Vector</td><td>Neighbors (Bellman-Ford)</td><td>RIP</td></tr>
+          <tr><td>Link State</td><td>Full Map (Dijkstra)</td><td>OSPF</td></tr>
+          <tr><td>Path Vector</td><td>AS-Path Policy</td><td>BGP</td></tr>
+          <tr><td>Flood / Broad / Multi</td><td>No table / Group tree</td><td>IGMP / PIM</td></tr>
+          <tr><td>Hierarchical</td><td>Regions → Backbones</td><td>Internet Areas</td></tr>
+        </tbody>
+      </table>
+      <p class="net-text"><strong>Congestion Control:</strong> Leaky Bucket · Token Bucket · Traffic Shaping · Choke Packets · RED.<br><strong>QoS Metrics:</strong> Reliability · Delay · Jitter · Bandwidth (IntServ / DiffServ).</p>
+    </div>
+  </div>
+</section>

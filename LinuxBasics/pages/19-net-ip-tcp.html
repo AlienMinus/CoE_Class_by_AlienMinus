@@ -1,0 +1,35 @@
+<section aria-label="IPv4 CIDR IPv6 and TCP UDP Transport Protocols">
+  <header class="slide-header">
+    <div class="slide-eyebrow" data-reveal style="--stagger:0">CSPC2007 · Module IV (10 Hr) · Internetworking &amp; Transport</div>
+    <h2 class="slide-title" data-reveal style="--stagger:1"><span class="accent-text">IPv4 / CIDR</span> &amp; TCP/UDP</h2>
+  </header>
+  <div class="net-grid">
+    <div class="net-card">
+      <div class="net-lbl"><span>Live IPv4 / CIDR Subnet Calculator</span></div>
+      <div class="net-btn-row">
+        <input id="cidr-in" class="net-input" value="192.168.10.42/26" style="flex:1;min-width:170px;" aria-label="CIDR address">
+        <button id="cidr-calc" type="button" class="net-chip is-active">Calculate</button>
+      </div>
+      <div class="net-metrics">
+        <div class="net-metric"><small>Subnet Mask</small><strong id="cidr-mask">—</strong></div>
+        <div class="net-metric"><small>Network ID</small><strong id="cidr-net">—</strong></div>
+        <div class="net-metric"><small>Broadcast</small><strong id="cidr-bc">—</strong></div>
+        <div class="net-metric"><small>Usable Hosts</small><strong id="cidr-hosts">—</strong></div>
+      </div>
+      <p class="net-text"><strong>IPv6 (128-bit):</strong> <code>2001:0db8::1</code> — eliminates NAT exhaustion! · <strong>Helpers:</strong> <code>ARP</code> (IP→MAC) · <code>RARP</code> (MAC→IP) · <code>ICMP</code> (ping/errors) · <code>IGMP</code> (multicast) · <code>DHCP</code> (DORA dynamic IP).</p>
+    </div>
+    <div class="net-card">
+      <div class="net-lbl"><span>TCP vs UDP &amp; Congestion Control Phase</span></div>
+      <div class="net-btn-row">
+        <button type="button" class="net-chip is-active" data-tcp="hs">3-Way Handshake</button>
+        <button type="button" class="net-chip" data-tcp="cc">Slow Start → AIMD</button>
+        <button type="button" class="net-chip" data-tcp="udp">TCP vs UDP</button>
+      </div>
+      <p class="net-mono" id="tcp-view" style="white-space:pre-line;line-height:1.55;">1. Client ── SYN (seq=x) ──────────────► Server
+2. Client ◄── SYN+ACK (seq=y, ack=x+1) ── Server
+3. Client ── ACK (ack=y+1) ─────────────► Server
+✓ Full-duplex reliable byte stream OPEN!</p>
+      <p class="net-text"><strong>TCP Sliding Window:</strong> Receiver advertises <code>rwnd</code> (flow control); sender tracks <code>cwnd</code> (congestion control).</p>
+    </div>
+  </div>
+</section>

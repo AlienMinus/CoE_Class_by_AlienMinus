@@ -1,0 +1,32 @@
+<section aria-label="Standard Security Models Web Mail Mobile and Cloud Security">
+  <header class="slide-header">
+    <div class="slide-eyebrow" data-reveal style="--stagger:0">Cyber Security &amp; Laws · Module II (6 Hr)</div>
+    <h2 class="slide-title" data-reveal style="--stagger:1"><span class="accent-text">Security Models</span> &amp; Web/Cloud</h2>
+  </header>
+  <div class="net-grid">
+    <div class="net-card">
+      <div class="net-lbl"><span>Security Domain Explorer</span></div>
+      <div class="net-btn-row" id="sec-dom-btns">
+        <button type="button" class="net-chip is-active" data-sdom="info">InfoSec</button>
+        <button type="button" class="net-chip" data-sdom="net">Network</button>
+        <button type="button" class="net-chip" data-sdom="os">OS Sec</button>
+        <button type="button" class="net-chip" data-sdom="web">Web</button>
+        <button type="button" class="net-chip" data-sdom="mail">Mail</button>
+        <button type="button" class="net-chip" data-sdom="mob">Mobile</button>
+        <button type="button" class="net-chip" data-sdom="cloud">Cloud</button>
+      </div>
+      <p class="net-text" id="sec-dom-desc" style="margin-top:6px;"><strong>Information Security Models:</strong> <strong>Bell-LaPadula</strong> (Confidentiality: no read up, no write down) · <strong>Biba</strong> (Integrity: no read down, no write up) · <strong>Clark-Wilson</strong> &amp; <strong>RBAC</strong>.</p>
+    </div>
+    <div class="net-card">
+      <div class="net-lbl"><span>Live XSS / SQLi Input Risk Scanner</span></div>
+      <input id="sec-inj" class="net-input" value="' OR 1=1 --" style="width:100%;">
+      <div class="net-btn-row">
+        <button type="button" class="net-chip" data-inj="' OR 1=1 --">SQLi Payload</button>
+        <button type="button" class="net-chip" data-inj="<script>alert(1)</script>">XSS Payload</button>
+        <button type="button" class="net-chip" data-inj="alice_2027">Safe Input</button>
+      </div>
+      <p class="net-mono" id="sec-inj-out">—</p>
+      <p class="net-text"><strong>Defenses:</strong> Parameterized SQL queries, HTML output escaping, CSP headers, HTTPS/TLS, SPF+DKIM+DMARC for email!</p>
+    </div>
+  </div>
+</section>

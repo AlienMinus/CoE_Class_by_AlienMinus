@@ -1,0 +1,43 @@
+<section aria-label="Data Link Layer CRC and Sliding Window Protocols">
+  <header class="slide-header">
+    <div class="slide-eyebrow" data-reveal style="--stagger:0">CSPC2007 · Module II (Part 1) · Framing &amp; ARQ</div>
+    <h2 class="slide-title" data-reveal style="--stagger:1"><span class="accent-text">CRC</span> &amp; Sliding Window ARQ</h2>
+  </header>
+  <div class="net-grid">
+    <div class="net-card">
+      <div class="net-lbl"><span>Live CRC Binary Polynomial Checker</span></div>
+      <div class="net-btn-row">
+        <label class="net-text">Data Bits <input id="crc-data" class="net-input" value="1101011011" maxlength="16" style="width:130px;"></label>
+        <label class="net-text">Generator <input id="crc-gen" class="net-input" value="10011" maxlength="8" style="width:92px;"></label>
+      </div>
+      <div class="net-btn-row">
+        <button id="crc-flip" type="button" class="net-chip">⚡ Inject 1-Bit Error</button>
+        <button id="crc-clean" type="button" class="net-chip">✓ Clean Frame</button>
+      </div>
+      <div class="net-metrics">
+        <div class="net-metric"><small>CRC Remainder</small><strong id="crc-rem">—</strong></div>
+        <div class="net-metric"><small>Syndrome Check</small><strong id="crc-chk">—</strong></div>
+      </div>
+      <p class="net-mono" id="crc-tx">Transmitted Frame: —</p>
+      <p class="net-text"><strong>Design Issues &amp; Framing:</strong> Char count, Byte stuffing, Bit stuffing (<code>01111110</code> HDLC flag), physical violation.</p>
+    </div>
+    <div class="net-card">
+      <div class="net-lbl"><span>Elementary &amp; Sliding Window Protocols</span></div>
+      <table class="net-tbl">
+        <thead><tr><th>Protocol</th><th>Tx Win</th><th>Rx Win</th><th>Error Handling</th></tr></thead>
+        <tbody>
+          <tr><td>Simplex / Ideal</td><td>1</td><td>1</td><td>Error-free channel</td></tr>
+          <tr><td>Stop-and-Wait ARQ</td><td>1</td><td>1</td><td>ACK + Timer (1-bit seq)</td></tr>
+          <tr><td>1-Bit Sliding Win</td><td>1</td><td>1</td><td>Piggybacked duplex</td></tr>
+          <tr><td>Go-Back-N (GBN)</td><td>2ⁿ−1</td><td>1</td><td>Resend lost + all after</td></tr>
+          <tr><td>Selective Repeat</td><td>2ⁿ⁻¹</td><td>2ⁿ⁻¹</td><td>Resend ONLY lost frame</td></tr>
+        </tbody>
+      </table>
+      <label class="net-text">Bandwidth-Delay Product a = Tprop / Ttx: <strong id="arq-av">2.0</strong><input id="arq-a" class="net-range" type="range" min="1" max="100" value="20"></label>
+      <div class="net-metrics">
+        <div class="net-metric"><small>Stop-Wait η</small><strong id="arq-sw">—</strong></div>
+        <div class="net-metric"><small>GBN (W=7) η</small><strong id="arq-gbn">—</strong></div>
+      </div>
+    </div>
+  </div>
+</section>

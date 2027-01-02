@@ -2,6 +2,8 @@ import { DISTROS, ARCH_LAYERS, FHS_DIRS } from '../data/distros.data.js';
 import { COMMANDS } from '../data/commands.data.js';
 import { mountTerminal, onCommandRun, getFsState } from './terminal-sim.js';
 import { pi500KitViewer } from '../three/pi500-kit-viewer.js';
+import { wireNetworksLabs } from './networks-labs.js';
+import { wireCyberLabs } from './cyber-labs.js';
 
 let activeMissionUnsub = null;
 
@@ -18,6 +20,8 @@ export function wireSlideInteractions(slideEl) {
   wirePkgSwitcher(slideEl);
   wireMissions(slideEl);
   wireCheatSheet(slideEl);
+  wireNetworksLabs(slideEl);
+  wireCyberLabs(slideEl);
 }
 
 /* Slide 3: Distro explorer with live PC monitor screens per family */

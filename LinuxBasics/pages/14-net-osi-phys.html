@@ -1,0 +1,29 @@
+<section aria-label="OSI TCP/IP Reference Models and Physical Layer">
+  <header class="slide-header">
+    <div class="slide-eyebrow" data-reveal style="--stagger:0">CSPC2007 · Module I (8 Hr) · ARPANET → Internet</div>
+    <h2 class="slide-title" data-reveal style="--stagger:1"><span class="accent-text">OSI / TCP-IP</span> &amp; Physical Layer</h2>
+  </header>
+  <div class="net-grid">
+    <div class="net-card">
+      <div class="net-lbl"><span>Interactive OSI 7-Layer ↔ TCP/IP Stack</span><span>Click a Layer</span></div>
+      <div class="osi-stack" id="osi-stack"></div>
+      <p class="net-text" id="osi-detail">Select any layer to inspect its PDU, TCP/IP mapping, and key protocols.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div class="net-card">
+        <div class="net-lbl"><span>Nyquist &amp; Shannon Data-Rate Limit</span></div>
+        <label class="net-text">Bandwidth B (kHz): <strong id="phy-bv">4</strong><input id="phy-b" class="net-range" type="range" min="1" max="100" value="4"></label>
+        <label class="net-text">Signal-to-Noise SNR (dB): <strong id="phy-sv">30</strong><input id="phy-s" class="net-range" type="range" min="5" max="50" value="30"></label>
+        <label class="net-text">Signal Levels L (Nyquist): <strong id="phy-lv">4</strong><input id="phy-l" class="net-range" type="range" min="2" max="16" value="4"></label>
+        <div class="net-metrics">
+          <div class="net-metric"><small>Nyquist Max</small><strong id="phy-nyq">—</strong></div>
+          <div class="net-metric"><small>Shannon C</small><strong id="phy-shn">—</strong></div>
+        </div>
+      </div>
+      <div class="net-card">
+        <div class="net-lbl"><span>Transmission Media &amp; Impairments</span></div>
+        <p class="net-text"><strong>Guided:</strong> Twisted Pair (UTP/STP) · Coaxial · Fiber Optics (TIR, Gbps+).<br><strong>Unguided / Wireless:</strong> Radio, Microwave, Infrared, Satellite.<br><strong>Signals:</strong> Analog vs Digital · Periodic · <strong>Impairments:</strong> Attenuation, Distortion, Noise.</p>
+      </div>
+    </div>
+  </div>
+</section>
