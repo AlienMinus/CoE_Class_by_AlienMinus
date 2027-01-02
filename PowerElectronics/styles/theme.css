@@ -1,0 +1,87 @@
+/* Light Arcade Neo-Brutalist Theme Tokens — Power Electronics (Module 02) */
+:root {
+  --bg: #fffdf4;
+  --surface: #ffffff;
+  --ink: #18181b;
+  --muted: #475569;
+  --accent: #ef4444;
+  --accent-soft: #fee2e2;
+  --accent-deep: #b91c1c;
+  --ok: #22c55e;
+  --warn: #f59e0b;
+  --info: #0ea5e9;
+  --violet: #a855f7;
+  --crt: #06101c;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --display: 'Space Grotesk', system-ui, sans-serif;
+  --body: 'Inter', system-ui, sans-serif;
+  --shadow-sm: 3px 3px 0 #18181b;
+  --shadow-md: 5px 5px 0 #18181b;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+
+body {
+  min-height: 100dvh;
+  font-family: var(--body);
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 10% 12%, rgba(239, 68, 68, 0.20), transparent 36%),
+    radial-gradient(circle at 90% 12%, rgba(245, 158, 11, 0.22), transparent 38%),
+    radial-gradient(circle at 18% 88%, rgba(56, 189, 248, 0.18), transparent 38%),
+    radial-gradient(circle at 86% 88%, rgba(168, 85, 247, 0.16), transparent 38%),
+    var(--bg);
+  overflow: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(rgba(24, 24, 27, 0.13) 1.25px, transparent 1.25px);
+  background-size: 24px 24px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.mono { font-family: var(--mono); }
+.display { font-family: var(--display); }
+.hidden { display: none !important; }
+
+/* Tactile Neo-Brutalist Buttons */
+.arc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 var(--ink);
+  transition: transform 90ms ease, box-shadow 90ms ease, background 110ms ease;
+}
+.arc-btn:hover { background: #fef9c3; transform: translateY(1px); box-shadow: 0 2px 0 var(--ink); }
+.arc-btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
+.arc-btn:focus-visible { outline: 2.5px solid var(--info); outline-offset: 2px; }
+.arc-btn.is-amber { background: #fbbf24; }
+.arc-btn.is-yellow { background: #fef08a; }
+.arc-btn.is-green { background: #4ade80; }
+.arc-btn.is-sky { background: #7dd3fc; }
+.arc-btn.is-violet { background: #d8b4fe; }
+.arc-btn.is-rose { background: #ef4444; color: #fff; }
+.arc-btn.is-dark { background: #18181b; color: #fff; }
+.arc-btn.is-active { background: #fde047; box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.16); transform: translateY(2px); }
+.arc-btn.is-active.is-rose { background: #b91c1c; color: #fff; }
+.arc-btn:disabled { opacity: 0.42; cursor: not-allowed; }

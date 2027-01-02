@@ -1,0 +1,54 @@
+<div class="slide-frame">
+  <div class="s-head">
+    <div>
+      <span class="s-eyebrow">Mission 02 · Mod II · 2.4 · CO2</span>
+      <h2 class="s-title">Three-Phase Controlled Rectifiers</h2>
+      <p class="s-sub">Sweep <code>α</code> across <code>0°–170°</code> on <strong>3φ Half-Wave, Semiconverter &amp; Full Converter</strong> — spot inversion past <code>90°</code>!</p>
+    </div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+      <button type="button" class="arc-btn is-active" data-c3="half">3φ Half-Wave</button>
+      <button type="button" class="arc-btn" data-c3="semi">3φ Semiconverter</button>
+      <button type="button" class="arc-btn" data-c3="full">3φ Full (6-Pulse)</button>
+    </div>
+  </div>
+
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box">
+        <canvas id="c3-canvas" class="crt-canvas"></canvas>
+        <div class="crt-hud"><span id="c3-chip" class="crt-chip is-live">3φ FULL · RECTIFYING</span></div>
+      </div>
+      <div class="stim-bar">
+        <div class="stim-grp">
+          <label class="stim-lbl" for="c3-alpha">Firing α</label>
+          <input id="c3-alpha" class="arc-range" type="range" min="0" max="165" value="30">
+          <span id="c3-alpha-v" class="stim-val">30°</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-col">
+      <div class="card-box is-mint">
+        <span class="box-lbl">Live 3φ Metrics (V<sub>m,L</sub> = 100 V)</span>
+        <div class="metric-grid">
+          <div class="metric"><small>V<sub>dc</sub></small><strong id="c3-vdc">82.7 V</strong></div>
+          <div class="metric"><small>Mode</small><strong id="c3-mode">Rectifier</strong></div>
+          <div class="metric"><small>Ripple</small><strong id="c3-pulses">3-Pulse</strong></div>
+          <div class="metric"><small>Cos α</small><strong id="c3-cos">0.866</strong></div>
+        </div>
+      </div>
+      <div class="card-box is-yellow">
+        <span class="box-lbl">6-Pulse Firing Sequence</span>
+        <p class="story-text">Each SCR in a <strong>3φ Full Bridge</strong> is fired every <code>60°</code> in order: <code>T1 → T2 → T3 → T4 → T5 → T6</code>. Each SCR conducts <code>120°</code> while power flows smoothly back to the grid when <code>α &gt; 90°</code>!</p>
+      </div>
+      <div class="card-box is-sky">
+        <span class="box-lbl">Equations</span>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <span class="formula-pill">Half: (3√3Vm,ph/2π)cos α</span>
+          <span class="formula-pill">Semi: (3Vm,L/2π)(1+cos α)</span>
+          <span class="formula-pill">Full: (3Vm,L/π)cos α</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

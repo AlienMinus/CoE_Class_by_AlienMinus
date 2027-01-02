@@ -1,0 +1,60 @@
+<div class="slide-frame">
+  <div class="s-head">
+    <div>
+      <span class="s-eyebrow">Mission 04 · Mod IV · 4.5–4.6 · CO4</span>
+      <h2 class="s-title">PWM · Single-PWM &amp; 1φ / 3φ SPWM Lab</h2>
+      <p class="s-sub">Drag <strong>Modulation Index m<sub>a</sub></strong> &amp; <strong>Carrier Ratio m<sub>f</sub></strong> — watch harmonics jump to <code>m<sub>f</sub> ± 2</code> live!</p>
+    </div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+      <button type="button" class="arc-btn" data-pwm="single">Single-PWM</button>
+      <button type="button" class="arc-btn is-active" data-pwm="spwm1">1φ SPWM</button>
+      <button type="button" class="arc-btn" data-pwm="spwm3">3φ SPWM</button>
+    </div>
+  </div>
+
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="dual-crt">
+        <div class="crt-box" style="min-height:140px;">
+          <canvas id="pwm-canvas" class="crt-canvas"></canvas>
+          <div class="crt-hud"><span id="pwm-chip" class="crt-chip is-live">1φ SPWM · LINEAR</span></div>
+        </div>
+        <div class="crt-box" style="min-height:120px;">
+          <canvas id="pwm-fft" class="crt-canvas"></canvas>
+          <div class="crt-hud"><span class="crt-chip">LIVE FFT SPECTRUM</span></div>
+        </div>
+      </div>
+      <div class="stim-bar">
+        <div class="stim-grp">
+          <label class="stim-lbl" for="pwm-ma">m<sub>a</sub> (Amp)</label>
+          <input id="pwm-ma" class="arc-range" type="range" min="0.2" max="1.25" value="0.8" step="0.05">
+          <span id="pwm-ma-v" class="stim-val">0.80</span>
+        </div>
+        <div class="stim-grp">
+          <label class="stim-lbl" for="pwm-mf">m<sub>f</sub> (Freq)</label>
+          <input id="pwm-mf" class="arc-range" type="range" min="5" max="19" value="9" step="2">
+          <span id="pwm-mf-v" class="stim-val">9</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-col">
+      <div class="card-box is-mint">
+        <span class="box-lbl">Live SPWM Spectrum Metrics</span>
+        <div class="metric-grid">
+          <div class="metric"><small>Region</small><strong id="pwm-reg">Linear</strong></div>
+          <div class="metric"><small>Fund. Peak</small><strong id="pwm-v1">80.0 V</strong></div>
+          <div class="metric"><small>Harm. Band</small><strong id="pwm-band">m<sub>f</sub>=9</strong></div>
+        </div>
+      </div>
+      <div class="card-box is-yellow">
+        <span class="box-lbl">How SPWM Works Magic</span>
+        <p class="story-text">Compare a smooth <strong>sine reference</strong> (<code>A<sub>r</sub></code>) against a fast <strong>triangle carrier</strong> (<code>A<sub>c</sub></code>). Whenever <code>sine &gt; triangle</code>, output snaps HIGH! Low-order harmonics (3rd, 5th) disappear, pushing noise way up to <code>m<sub>f</sub></code> where a tiny filter easily erases it!</p>
+      </div>
+      <div class="card-box is-sky">
+        <span class="box-lbl">3φ SPWM Gain</span>
+        <span class="formula-pill">m<sub>a</sub> = A<sub>r</sub>/A<sub>c</sub> · m<sub>f</sub> = f<sub>c</sub>/f<sub>r</sub> · V<sub>L,1</sub> = 0.612·m<sub>a</sub>·V<sub>dc</sub></span>
+      </div>
+    </div>
+  </div>
+</div>

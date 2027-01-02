@@ -1,0 +1,47 @@
+<div class="slide-frame">
+  <div class="s-head">
+    <div>
+      <span class="s-eyebrow">Mission 03 · Mod III · 3.5 · CO3</span>
+      <h2 class="s-title">1-, 2- &amp; 4-Quadrant EV Chopper Lab</h2>
+      <p class="s-sub">Drive the animated <strong>EV Motor Wheel</strong> across all 4 quadrants — accelerate, regen-brake, and reverse!</p>
+    </div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+      <button type="button" class="arc-btn is-active" data-q="1">Q1 · Fwd Motor</button>
+      <button type="button" class="arc-btn is-green" data-q="2">Q2 · Regen Brake</button>
+      <button type="button" class="arc-btn is-sky" data-q="3">Q3 · Rev Motor</button>
+      <button type="button" class="arc-btn is-amber" data-q="4">Q4 · Rev Regen</button>
+    </div>
+  </div>
+
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box">
+        <canvas id="chop-canvas" class="crt-canvas"></canvas>
+        <div class="crt-hud"><span id="chop-chip" class="crt-chip is-live">Q1 · +V, +I</span></div>
+      </div>
+    </div>
+
+    <div class="info-col">
+      <div class="card-box is-yellow">
+        <span class="box-lbl">Active Chopper Quadrant</span>
+        <p id="chop-desc" class="story-text"><strong>First Quadrant (Class A / Step-Down):</strong> Both <code>V<sub>o</sub> &gt; 0</code> and <code>I<sub>o</sub> &gt; 0</code>. Power flows from battery → EV motor to accelerate forward!</p>
+      </div>
+      <div class="card-box is-sky">
+        <span class="box-lbl">Chopper Classification</span>
+        <table class="spec-tbl">
+          <thead><tr><th>Type</th><th>Class</th><th>Quadrants</th><th>Use</th></tr></thead>
+          <tbody>
+            <tr><td>1-Q Step-Down</td><td>Class A</td><td>Q1</td><td>Fan / scooter speed</td></tr>
+            <tr><td>1-Q Regen</td><td>Class B</td><td>Q2</td><td>Battery regen brake</td></tr>
+            <tr><td>2-Q</td><td>Class C / D</td><td>Q1+Q2 / Q1+Q4</td><td>Subway / DC hoist</td></tr>
+            <tr><td>4-Q (H-Bridge)</td><td>Class E</td><td>Q1–Q4</td><td>Full EV traction</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card-box is-mint">
+        <span class="box-lbl">Thyristor Choppers (Legacy Rail)</span>
+        <p class="story-text">Before MOSFETs/IGBTs, heavy metro trains used <strong>Jones &amp; Morgan Thyristor Choppers</strong> with resonant LC commutation to turn main SCRs off reliably.</p>
+      </div>
+    </div>
+  </div>
+</div>

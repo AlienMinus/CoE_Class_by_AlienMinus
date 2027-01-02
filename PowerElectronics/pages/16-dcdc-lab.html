@@ -1,0 +1,64 @@
+<div class="slide-frame">
+  <div class="s-head">
+    <div>
+      <span class="s-eyebrow">Mission 03 · Mod III · 3.3–3.4 · CO3</span>
+      <h2 class="s-title">Buck · Boost · Buck-Boost Sandbox</h2>
+      <p class="s-sub">Orbit the live 3D converter PCB while tuning <code>D</code>, <code>L</code>, and <code>R</code> — watch inductor ripple &amp; <strong>CCM/DCM</strong> live!</p>
+    </div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+      <button type="button" class="arc-btn is-active" data-dc3="buck">Buck</button>
+      <button type="button" class="arc-btn" data-dc3="boost">Boost</button>
+      <button type="button" class="arc-btn" data-dc3="bb">Buck-Boost</button>
+    </div>
+  </div>
+
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="dual-crt">
+        <div class="crt-box" style="min-height:130px;">
+          <div id="dcdc-3d" class="crt-host"></div>
+          <div class="crt-hud"><span id="dc3-chip" class="crt-chip is-live">BUCK · CCM</span></div>
+        </div>
+        <div class="crt-box" style="min-height:140px;">
+          <canvas id="dc3-canvas" class="crt-canvas"></canvas>
+        </div>
+      </div>
+      <div class="stim-bar">
+        <div class="stim-grp">
+          <label class="stim-lbl" for="dc3-d">Duty D</label>
+          <input id="dc3-d" class="arc-range" type="range" min="10" max="85" value="40">
+          <span id="dc3-d-v" class="stim-val">40%</span>
+        </div>
+        <div class="stim-grp">
+          <label class="stim-lbl" for="dc3-l">L (µH)</label>
+          <input id="dc3-l" class="arc-range" type="range" min="20" max="300" value="120">
+          <span id="dc3-l-v" class="stim-val">120 µH</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-col">
+      <div class="card-box is-mint">
+        <span class="box-lbl">Live Converter Metrics (V<sub>in</sub> = 24 V, f<sub>sw</sub> = 50 kHz, R = 10 Ω)</span>
+        <div class="metric-grid">
+          <div class="metric"><small>Output V<sub>o</sub></small><strong id="dc3-vo">9.6 V</strong></div>
+          <div class="metric"><small>Avg I<sub>L</sub></small><strong id="dc3-il">0.96 A</strong></div>
+          <div class="metric"><small>Ripple ΔI<sub>L</sub></small><strong id="dc3-rip">0.96 A</strong></div>
+          <div class="metric"><small>Mode</small><strong id="dc3-mode">CCM</strong></div>
+        </div>
+      </div>
+      <div class="card-box is-yellow">
+        <span class="box-lbl">Topology Gain Formula</span>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <span class="formula-pill">Buck: Vo = D·Vin</span>
+          <span class="formula-pill">Boost: Vo = Vin/(1−D)</span>
+          <span class="formula-pill">Buck-Boost: Vo = −D·Vin/(1−D)</span>
+        </div>
+      </div>
+      <div class="card-box is-rose">
+        <span class="box-lbl">CCM vs DCM Warning</span>
+        <p id="dc3-warn" class="story-text">In <strong>Continuous Conduction Mode (CCM)</strong>, inductor current never hits zero — clean, predictable voltage ratio! Lower <code>L</code> to watch it plunge into <strong>DCM</strong>!</p>
+      </div>
+    </div>
+  </div>
+</div>

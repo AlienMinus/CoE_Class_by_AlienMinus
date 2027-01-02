@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="VoltForge: Interactive 24-slide Power Electronics module covering Devices, Rectifiers, Thyristors, DC-DC Converters, Inverters, SPWM, AC-AC Controllers, Cycloconverters & Drives.">
+  <title>Power Electronics — VoltForge Lab | CoE Class by AlienMinus</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='56' height='56' rx='14' fill='%2318181b'/%3E%3Crect x='2' y='2' width='56' height='56' rx='14' fill='%23ef4444' stroke='%2318181b' stroke-width='4'/%3E%3Cpolygon points='34 12 18 35 30 35 27 52 46 28 33 28 34 12' fill='%23fde047' stroke='%2318181b' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/theme.css">
+  <link rel="stylesheet" href="styles/layout.css">
+  <link rel="stylesheet" href="styles/lab-controls.css">
+</head>
+<body>
+  <div class="deck-shell">
+    <div class="progress-rail" role="progressbar" aria-label="Slide progress" aria-valuemin="1" aria-valuemax="24" aria-valuenow="1">
+      <div id="progress-fill" class="progress-fill"></div>
+    </div>
+
+    <header class="hud">
+      <div class="hud-left">
+        <a class="arc-btn is-yellow" href="/" title="Back to CoE Class Hub">← Hub</a>
+        <div class="hud-brand">
+          <span class="brand-chip">MOD 02</span>
+          <span>Power Electronics · VoltForge</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <span id="cat-badge" class="cat-badge">PROLOGUE</span>
+        <span id="slide-counter" class="slide-badge">01 / 24</span>
+      </div>
+
+      <div class="hud-right">
+        <button id="overview-btn" class="arc-btn" type="button" title="Slide overview (O)">⊞ Grid</button>
+        <button id="notes-btn" class="arc-btn" type="button" title="Speaker notes (N)">Notes</button>
+        <button id="fullscreen-btn" class="arc-btn is-rose" type="button" title="Fullscreen (F)">⛶</button>
+      </div>
+    </header>
+
+    <main id="stage-viewport" class="stage-viewport" aria-live="polite"></main>
+
+    <footer class="deck-foot">
+      <button id="prev-btn" class="arc-btn" type="button">← Previous</button>
+      <span class="foot-hint">Keys: ← / → navigate · O overview · N notes · F fullscreen · VoltForge 30-Hr Syllabus Lab</span>
+      <button id="next-btn" class="arc-btn is-rose" type="button">Next →</button>
+    </footer>
+  </div>
+
+  <!-- Overview Modal -->
+  <div id="overview-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ov-heading">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="ov-heading" class="display">VoltForge Deck · Jump to Any Mission Slide</h2>
+        <button id="ov-close" class="arc-btn is-rose" type="button">✕ Close</button>
+      </div>
+      <div id="ov-grid" class="ov-grid"></div>
+    </div>
+  </div>
+
+  <!-- Speaker Notes Drawer -->
+  <aside id="notes-drawer" class="notes-drawer hidden" aria-label="Speaker notes">
+    <div class="notes-head">
+      <strong id="notes-title" class="mono" style="font-size:0.74rem;">NOTES</strong>
+      <button id="notes-close" class="arc-btn" style="padding:2px 8px;" type="button">✕</button>
+    </div>
+    <p id="notes-body" class="notes-body"></p>
+  </aside>
+
+  <div id="copy-toast" class="copy-toast hidden" role="status">Saved!</div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/python/scripts/vendor/three.module.min.js"
+      }
+    }
+  </script>
+  <script type="module" src="scripts/main.js"></script>
+</body>
+</html>

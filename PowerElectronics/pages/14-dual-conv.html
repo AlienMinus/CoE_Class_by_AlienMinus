@@ -1,0 +1,46 @@
+<div class="slide-frame">
+  <div class="s-head">
+    <div>
+      <span class="s-eyebrow">Mission 02 · Mod II · 2.6 · CO2</span>
+      <h2 class="s-title">Dual Converter &amp; 4-Quadrant Hoist</h2>
+      <p class="s-sub">Back-to-back Converters A &amp; B obey <strong><code>α₁ + α₂ = 180°</code></strong> so a heavy industrial crane hoists &amp; regenerates smoothly!</p>
+    </div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+      <button type="button" class="arc-btn is-active" data-dc="noncirc">Non-Circulating</button>
+      <button type="button" class="arc-btn" data-dc="circ">Circulating (L<sub>r</sub>)</button>
+    </div>
+  </div>
+
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box">
+        <canvas id="dc-canvas" class="crt-canvas"></canvas>
+        <div class="crt-hud"><span id="dc-chip" class="crt-chip is-live">Q1 · FORWARD MOTOR</span></div>
+      </div>
+      <div class="stim-bar">
+        <div class="stim-grp">
+          <label class="stim-lbl" for="dc-a1">Converter A (α₁)</label>
+          <input id="dc-a1" class="arc-range" type="range" min="15" max="165" value="45">
+          <span id="dc-a1-v" class="stim-val">45°</span>
+        </div>
+        <button type="button" id="dc-dir" class="arc-btn is-amber">Current: +I (Conv A)</button>
+      </div>
+    </div>
+
+    <div class="info-col">
+      <div class="card-box is-mint">
+        <span class="box-lbl">Live Dual Converter Balance</span>
+        <div class="metric-grid">
+          <div class="metric"><small>α₁ (Conv A)</small><strong id="dc-m1">45°</strong></div>
+          <div class="metric"><small>α₂ (Conv B)</small><strong id="dc-m2">135°</strong></div>
+          <div class="metric"><small>Active Unit</small><strong id="dc-act">Conv A</strong></div>
+          <div class="metric"><small>Quadrant</small><strong id="dc-quad">Q1 Hoist</strong></div>
+        </div>
+      </div>
+      <div class="card-box is-yellow">
+        <span class="box-lbl">Why α₁ + α₂ = 180°?</span>
+        <p class="story-text">If both converters are ON together, their average DC outputs must cancel: <code>V<sub>dc1</sub> + V<sub>dc2</sub> = 0 → cos α₁ + cos α₂ = 0 → <strong>α₁ + α₂ = 180°</strong></code>! Instantaneous mismatch drives circulating current limited by reactor <code>L<sub>r</sub></code>.</p>
+      </div>
+    </div>
+  </div>
+</div>

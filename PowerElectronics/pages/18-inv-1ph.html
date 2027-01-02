@@ -1,0 +1,50 @@
+<div class="slide-frame">
+  <div class="s-head">
+    <div>
+      <span class="s-eyebrow">Mission 04 · Mod IV · 4.1–4.2 · CO4</span>
+      <h2 class="s-title">1φ VSI H-Bridge Switching Game</h2>
+      <p class="s-sub">Toggle switches <strong>S1–S4</strong> manually (watch out for <strong>SHOOT-THROUGH!</strong>) or run Auto Square-Wave AC.</p>
+    </div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+      <button type="button" class="arc-btn is-active" id="inv1-auto">Auto Run AC</button>
+      <button type="button" class="arc-btn" data-sw="1">S1</button>
+      <button type="button" class="arc-btn" data-sw="2">S2</button>
+      <button type="button" class="arc-btn" data-sw="3">S3</button>
+      <button type="button" class="arc-btn" data-sw="4">S4</button>
+    </div>
+  </div>
+
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="dual-crt">
+        <div class="crt-box" style="min-height:130px;">
+          <canvas id="inv1-ckt" class="crt-canvas"></canvas>
+          <div class="crt-hud"><span id="inv1-chip" class="crt-chip is-live">AUTO · +VDC / −VDC</span></div>
+        </div>
+        <div class="crt-box" style="min-height:130px;">
+          <canvas id="inv1-fft" class="crt-canvas"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-col">
+      <div class="card-box is-mint">
+        <span class="box-lbl">1φ Full-Bridge VSI Metrics (V<sub>dc</sub> = 100 V)</span>
+        <div class="metric-grid">
+          <div class="metric"><small>RMS V<sub>o</sub></small><strong id="inv1-rms">100 V</strong></div>
+          <div class="metric"><small>Fund. V<sub>1,rms</sub></small><strong id="inv1-v1">90.0 V</strong></div>
+          <div class="metric"><small>THD</small><strong id="inv1-thd">48.3%</strong></div>
+          <div class="metric"><small>Dominant</small><strong>3rd, 5th, 7th</strong></div>
+        </div>
+      </div>
+      <div class="card-box is-rose">
+        <span class="box-lbl">⚠️ Shoot-Through Safety Rule</span>
+        <p id="inv1-msg" class="story-text"><strong>S1 + S2</strong> close for <code>+V<sub>dc</sub></code>. <strong>S3 + S4</strong> close for <code>−V<sub>dc</sub></code>. NEVER close <strong>S1 + S4</strong> or <strong>S3 + S2</strong> together — that shorts the battery directly!</p>
+      </div>
+      <div class="card-box is-sky">
+        <span class="box-lbl">Fourier Series</span>
+        <span class="formula-pill">v<sub>o</sub> = (4V<sub>dc</sub>/π) Σ (1/n) sin(nωt), n = 1, 3, 5…</span>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,56 @@
+<div class="slide-frame">
+  <div class="s-head">
+    <div>
+      <span class="s-eyebrow">Mission 02 · Mod II · 2.1 · CO2</span>
+      <h2 class="s-title">Principle of Phase Control (α)</h2>
+      <p class="s-sub"><strong>Timed Dam Sluice Gate:</strong> delay the SCR gate pulse by angle <code>α</code> to meter exact average output power!</p>
+    </div>
+    <div class="s-pills">
+      <span class="pill is-amber">α = 0° → Full Power</span>
+      <span class="pill is-rose">α = 180° → Zero Power</span>
+    </div>
+  </div>
+
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box">
+        <canvas id="pc-canvas" class="crt-canvas"></canvas>
+        <div class="crt-hud"><span id="pc-chip" class="crt-chip is-live">α = 45°</span></div>
+      </div>
+      <div class="stim-bar">
+        <div class="stim-grp">
+          <label class="stim-lbl" for="pc-alpha">Firing Angle α</label>
+          <input id="pc-alpha" class="arc-range" type="range" min="0" max="180" value="45">
+          <span id="pc-alpha-v" class="stim-val">45°</span>
+        </div>
+        <button type="button" class="arc-btn" data-pca="0">0°</button>
+        <button type="button" class="arc-btn is-sky" data-pca="60">60°</button>
+        <button type="button" class="arc-btn is-amber" data-pca="90">90°</button>
+        <button type="button" class="arc-btn is-rose" data-pca="135">135°</button>
+      </div>
+    </div>
+
+    <div class="info-col">
+      <div class="card-box is-mint">
+        <span class="box-lbl">Average Output vs Delay Angle (V<sub>m</sub> = 100 V)</span>
+        <div class="metric-grid">
+          <div class="metric"><small>Firing α</small><strong id="pc-a">45°</strong></div>
+          <div class="metric"><small>Conduction</small><strong id="pc-cond">135°</strong></div>
+          <div class="metric"><small>1φ HW V<sub>dc</sub></small><strong id="pc-hw">27.2 V</strong></div>
+          <div class="metric"><small>1φ Full V<sub>dc</sub></small><strong id="pc-fw">54.4 V</strong></div>
+        </div>
+      </div>
+      <div class="card-box is-yellow">
+        <span class="box-lbl">Everyday Analogy · Dam Sluice Gate</span>
+        <p class="story-text">Instead of wasting water by squeezing a pipe (like a resistor burning heat), you keep the <strong>SCR gate shut</strong> until time <code>ωt = α</code>, then swing it wide open for the rest of the half-cycle — achieving <strong>&gt;96% efficiency</strong>!</p>
+      </div>
+      <div class="card-box is-sky">
+        <span class="box-lbl">Golden Formulas</span>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <span class="formula-pill">HW (R): Vdc = Vm(1 + cos α) / 2π</span>
+          <span class="formula-pill">FW (R): Vdc = Vm(1 + cos α) / π</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,53 @@
+<div class="slide-frame">
+  <div class="s-head">
+    <div>
+      <span class="s-eyebrow">Mission 02 · Mod II · 2.2 · CO2</span>
+      <h2 class="s-title">Single-Phase Controlled Rectifiers</h2>
+      <p class="s-sub">Compare <strong>Half-Wave, Center-Tap, Semiconverter</strong> (1-Q) &amp; <strong>Full Converter</strong> (2-Q — watch negative V<sub>dc</sub>!).</p>
+    </div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+      <button type="button" class="arc-btn is-active" data-c1="half">Half-Wave</button>
+      <button type="button" class="arc-btn" data-c1="semi">Semiconverter</button>
+      <button type="button" class="arc-btn" data-c1="full">Full Converter (2-Q)</button>
+    </div>
+  </div>
+
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box">
+        <canvas id="c1-canvas" class="crt-canvas"></canvas>
+        <div class="crt-hud"><span id="c1-chip" class="crt-chip is-live">HALF-WAVE · α=45°</span></div>
+      </div>
+      <div class="stim-bar">
+        <div class="stim-grp">
+          <label class="stim-lbl" for="c1-alpha">Firing α</label>
+          <input id="c1-alpha" class="arc-range" type="range" min="0" max="170" value="45">
+          <span id="c1-alpha-v" class="stim-val">45°</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-col">
+      <div class="card-box is-mint">
+        <span class="box-lbl">Live Converter Metrics (Continuous RL, V<sub>m</sub>=100 V)</span>
+        <div class="metric-grid">
+          <div class="metric"><small>V<sub>dc</sub></small><strong id="c1-vdc">27.2 V</strong></div>
+          <div class="metric"><small>Quadrants</small><strong id="c1-q">1-Q</strong></div>
+          <div class="metric"><small>Mode</small><strong id="c1-mode">Rectifier</strong></div>
+          <div class="metric"><small>SCR / Diode</small><strong id="c1-parts">1 SCR</strong></div>
+        </div>
+      </div>
+      <div class="card-box is-yellow">
+        <span class="box-lbl">Semiconverter vs Full Converter</span>
+        <p id="c1-desc" class="story-text"><strong>Semiconverter (2 SCR + 2 Diodes):</strong> Freewheeling action prevents negative output — <strong>1-Quadrant only</strong>, better power factor! <strong>Full Converter (4 SCRs):</strong> For <code>α &gt; 90°</code>, <code>V<sub>dc</sub></code> goes <strong>negative</strong> (Regenerative Inversion back to grid!).</p>
+      </div>
+      <div class="card-box is-sky">
+        <span class="box-lbl">Key Equations</span>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <span class="formula-pill">Semi: Vdc = Vm(1+cos α)/π</span>
+          <span class="formula-pill">Full (RL): Vdc = (2Vm/π)cos α</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

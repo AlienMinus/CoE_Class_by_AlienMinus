@@ -1,0 +1,57 @@
+<div class="slide-frame">
+  <div class="s-head">
+    <div>
+      <span class="s-eyebrow">Mission 01 · Mod I · 1.2 · CO1</span>
+      <h2 class="s-title">Single-Phase Uncontrolled Rectifiers</h2>
+      <p class="s-sub">Turn sloshing AC ocean waves into one-way DC! Toggle <strong>Half / Full / Bridge</strong> and <strong>R vs RL Load</strong>.</p>
+    </div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+      <button type="button" class="arc-btn is-active" data-r1="half">Half-Wave</button>
+      <button type="button" class="arc-btn" data-r1="ct">Center-Tap</button>
+      <button type="button" class="arc-btn" data-r1="bridge">Bridge</button>
+      <button type="button" id="r1-load" class="arc-btn is-sky">Load: R</button>
+    </div>
+  </div>
+
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box">
+        <canvas id="r1-canvas" class="crt-canvas"></canvas>
+        <div class="crt-hud"><span id="r1-chip" class="crt-chip is-live">HALF-WAVE · R</span></div>
+      </div>
+      <div class="stim-bar">
+        <div class="stim-grp">
+          <label class="stim-lbl" for="r1-vm">Peak V<sub>m</sub></label>
+          <input id="r1-vm" class="arc-range" type="range" min="12" max="325" value="100">
+          <span id="r1-vm-v" class="stim-val">100 V</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-col">
+      <div class="card-box is-mint">
+        <span class="box-lbl">Live Performance Parameters (Bimbhra)</span>
+        <div class="metric-grid">
+          <div class="metric"><small>V<sub>dc</sub></small><strong id="r1-vdc">31.8 V</strong></div>
+          <div class="metric"><small>V<sub>rms</sub></small><strong id="r1-vrms">50.0 V</strong></div>
+          <div class="metric"><small>Ripple Factor</small><strong id="r1-rf">1.21</strong></div>
+          <div class="metric"><small>Efficiency η</small><strong id="r1-eff">40.6%</strong></div>
+          <div class="metric"><small>PIV / Diode</small><strong id="r1-piv">100 V</strong></div>
+          <div class="metric"><small>TUF</small><strong id="r1-tuf">0.287</strong></div>
+        </div>
+      </div>
+      <div class="card-box is-yellow">
+        <span class="box-lbl">Story Check · R vs RL Load</span>
+        <p id="r1-note" class="story-text"><strong>Half-Wave (R):</strong> Only the positive half passes — half the energy wave is thrown away! Switching to <strong>Bridge</strong> flips the negative wave upright, jumping efficiency from <code>40.6%</code> to <code>81.2%</code>.</p>
+      </div>
+      <div class="card-box is-sky">
+        <span class="box-lbl">Key Equations</span>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <span class="formula-pill">HW: Vdc = Vm/π</span>
+          <span class="formula-pill">FW/Br: Vdc = 2Vm/π</span>
+          <span class="formula-pill">RF = √(FF² − 1)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

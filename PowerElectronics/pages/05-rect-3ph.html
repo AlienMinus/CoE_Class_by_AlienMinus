@@ -1,0 +1,48 @@
+<div class="slide-frame">
+  <div class="s-head">
+    <div>
+      <span class="s-eyebrow">Mission 01 · Mod I · 1.2 · CO1</span>
+      <h2 class="s-title">Three-Phase Uncontrolled Rectifiers</h2>
+      <p class="s-sub">Three staggered AC runners pass the baton every <code>120°</code> (M3) or <code>60°</code> (B6) — watch ripple plummet!</p>
+    </div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+      <button type="button" class="arc-btn is-active" data-r3="half">3φ Half-Wave (M3)</button>
+      <button type="button" class="arc-btn" data-r3="bridge">3φ Bridge (B6)</button>
+      <button type="button" id="r3-load" class="arc-btn is-sky">Load: R</button>
+    </div>
+  </div>
+
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box">
+        <canvas id="r3-canvas" class="crt-canvas"></canvas>
+        <div class="crt-hud"><span id="r3-chip" class="crt-chip is-live">3φ M3 · 3-PULSE</span></div>
+      </div>
+    </div>
+
+    <div class="info-col">
+      <div class="card-box is-mint">
+        <span class="box-lbl">Performance Readout (V<sub>m,ph</sub> = 100 V)</span>
+        <div class="metric-grid">
+          <div class="metric"><small>Pulse #</small><strong id="r3-p">3</strong></div>
+          <div class="metric"><small>V<sub>dc</sub></small><strong id="r3-vdc">82.7 V</strong></div>
+          <div class="metric"><small>Ripple Factor</small><strong id="r3-rf">0.183</strong></div>
+          <div class="metric"><small>Efficiency η</small><strong id="r3-eff">96.8%</strong></div>
+          <div class="metric"><small>Form Factor</small><strong id="r3-ff">1.017</strong></div>
+          <div class="metric"><small>Conduction</small><strong id="r3-cond">120°</strong></div>
+        </div>
+      </div>
+      <div class="card-box is-yellow">
+        <span class="box-lbl">Why Factories Love 3φ Bridge (B6)</span>
+        <p class="story-text">With 6 overlapping pulses per cycle, DC output barely sags — <strong>ripple is only 4.2%</strong> even with <em>zero filter capacitor</em>! Notice each diode stays ON for <code>120°</code> while the two most-separated phases carry load.</p>
+      </div>
+      <div class="card-box is-sky">
+        <span class="box-lbl">Equations</span>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <span class="formula-pill">M3: Vdc = (3√3/2π)Vm,ph</span>
+          <span class="formula-pill">B6: Vdc = (3√3/π)Vm,ph = (3/π)Vm,L</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,65 @@
+<div class="slide-frame">
+  <div class="s-head">
+    <div>
+      <span class="s-eyebrow">Mission 01 · Mod I · 1.1 · CO1</span>
+      <h2 class="s-title">Power Semiconductor Arena (3D)</h2>
+      <p class="s-sub">Switch between the 5 heroes of power electronics &amp; click <strong>Cutaway Layers</strong> to peek inside the silicon!</p>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:5px;">
+      <button type="button" class="arc-btn is-active" data-dev="mosfet">MOSFET</button>
+      <button type="button" class="arc-btn" data-dev="diode">Diode</button>
+      <button type="button" class="arc-btn" data-dev="bjt">BJT</button>
+      <button type="button" class="arc-btn" data-dev="igbt">IGBT</button>
+      <button type="button" class="arc-btn" data-dev="scr">SCR</button>
+    </div>
+  </div>
+
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box">
+        <div id="pe-dev-3d" class="crt-host"></div>
+        <div class="crt-hud">
+          <span id="dev-chip" class="crt-chip is-live">IRLZ44N · MOSFET</span>
+        </div>
+        <div class="crt-actions">
+          <button type="button" id="cut-dev-btn" class="arc-btn is-yellow" style="padding:4px 9px;font-size:0.6rem;">Cutaway Layers</button>
+          <button type="button" id="rst-dev-btn" class="arc-btn" style="padding:4px 9px;font-size:0.6rem;">Reset</button>
+        </div>
+        <span class="crt-hint">Drag 360° · Scroll to zoom</span>
+      </div>
+    </div>
+
+    <div class="info-col">
+      <div class="card-box is-yellow">
+        <span class="box-lbl">VoltForge Valve Analogy</span>
+        <p id="dev-story" class="story-text"></p>
+      </div>
+      <div class="card-box is-mint">
+        <span class="box-lbl">Live Device Specs</span>
+        <div class="metric-grid">
+          <div class="metric"><small>Gate Control</small><strong id="dev-ctrl" style="font-size:0.7rem;"></strong></div>
+          <div class="metric"><small>Switching</small><strong id="dev-speed" style="font-size:0.7rem;"></strong></div>
+          <div class="metric"><small>Voltage</small><strong id="dev-v"></strong></div>
+          <div class="metric"><small>Current</small><strong id="dev-i"></strong></div>
+        </div>
+      </div>
+      <div class="card-box is-sky">
+        <span class="box-lbl">Best For</span>
+        <p id="dev-use" class="story-text"></p>
+      </div>
+      <div class="card-box is-rose">
+        <span class="box-lbl">Quick Comparison Rule</span>
+        <table class="spec-tbl">
+          <thead><tr><th>Device</th><th>Control</th><th>Speed</th><th>Power</th></tr></thead>
+          <tbody>
+            <tr><td>Diode</td><td>Passive</td><td>Fast</td><td>Very High</td></tr>
+            <tr><td>BJT</td><td>Current (I<sub>B</sub>)</td><td>Med</td><td>Medium</td></tr>
+            <tr><td>MOSFET</td><td>Voltage (V<sub>GS</sub>)</td><td>Ultra-Fast</td><td>Low–Med</td></tr>
+            <tr><td>IGBT</td><td>Voltage (V<sub>GE</sub>)</td><td>Fast</td><td>High</td></tr>
+            <tr><td>SCR</td><td>Gate Pulse</td><td>Slow</td><td>Massive</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,52 @@
+<div class="slide-frame">
+  <div class="s-head">
+    <div>
+      <span class="s-eyebrow">Mission 04 · Mod IV · 4.4 · CO4</span>
+      <h2 class="s-title">Current Source Inverter (CSI) vs VSI</h2>
+      <p class="s-sub">Flip between a <strong>Stiff Voltage Source</strong> (big capacitor) and a <strong>Stiff Current Source</strong> (big inductor)!</p>
+    </div>
+    <div class="s-pills">
+      <span class="pill is-sky">VSI: Constant V<sub>dc</sub></span>
+      <span class="pill is-amber">CSI: Constant I<sub>dc</sub></span>
+    </div>
+  </div>
+
+  <div class="lab-grid is-even" style="align-items:stretch;">
+    <div class="card-box is-sky" style="justify-content:space-between;padding:14px;">
+      <div>
+        <span class="box-lbl">Voltage Source Inverter (VSI)</span>
+        <h3 class="display" style="font-size:1.25rem;margin-top:2px;">Large DC-Link Capacitor (C<sub>dc</sub>)</h3>
+        <p class="story-text" style="margin-top:6px;">Acts like a <strong>huge pressurized water tank</strong> holding voltage rock-steady. Output <em>voltage</em> is a crisp square/SPWM wave while output <em>current</em> depends on the load!</p>
+      </div>
+      <table class="spec-tbl" style="margin-top:8px;">
+        <tbody>
+          <tr><th>Source Element</th><td>Large shunt capacitor <code>C<sub>dc</sub></code></td></tr>
+          <tr><th>Switch Diode</th><td><strong>Antiparallel</strong> freewheeling diode</td></tr>
+          <tr><th>Output Wave</th><td>Voltage = Square / SPWM</td></tr>
+          <tr><th>Best For</th><td>EVs, solar inverters, general VFDs</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card-box is-yellow" style="justify-content:space-between;padding:14px;">
+      <div>
+        <span class="box-lbl">Current Source Inverter (CSI)</span>
+        <h3 class="display" style="font-size:1.25rem;margin-top:2px;">Large DC-Link Inductor (L<sub>dc</sub>)</h3>
+        <p class="story-text" style="margin-top:6px;">Acts like a <strong>heavy spinning flywheel</strong> pushing constant current regardless of load! Naturally <strong>short-circuit proof</strong> — giant industrial drives love it!</p>
+      </div>
+      <table class="spec-tbl" style="margin-top:8px;">
+        <tbody>
+          <tr><th>Source Element</th><td>Large series inductor <code>L<sub>dc</sub></code></td></tr>
+          <tr><th>Switch Diode</th><td><strong>Series</strong> reverse-blocking diode</td></tr>
+          <tr><th>Output Wave</th><td>Current = Quasi-square 120° steps</td></tr>
+          <tr><th>Best For</th><td>MW-scale fans, pumps, mine hoists</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card-box is-mint" style="flex:0 0 auto;">
+    <span class="box-lbl">Classroom Memory Hack</span>
+    <p class="story-text"><strong>VSI</strong> = Voltage tank (<code>C</code> in parallel, NEVER short-circuit output!). &nbsp;<strong>CSI</strong> = Current flywheel (<code>L</code> in series, NEVER open-circuit output!).</p>
+  </div>
+</div>

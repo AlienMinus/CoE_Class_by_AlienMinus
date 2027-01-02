@@ -1,0 +1,46 @@
+<div class="slide-frame">
+  <div class="s-head">
+    <div>
+      <span class="s-eyebrow">Mission 04 · Mod IV · 4.3 · CO4</span>
+      <h2 class="s-title">3φ Bridge Inverter: 180° vs 120° Mode</h2>
+      <p class="s-sub">Step through all <strong>6 sectors (60° each)</strong> — watch phase/line waveforms &amp; the rotating stator vector!</p>
+    </div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+      <button type="button" class="arc-btn is-active" data-i3="180">180° Mode (3 ON)</button>
+      <button type="button" class="arc-btn" data-i3="120">120° Mode (2 ON)</button>
+    </div>
+  </div>
+
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box">
+        <canvas id="i3-canvas" class="crt-canvas"></canvas>
+        <div class="crt-hud"><span id="i3-chip" class="crt-chip is-live">180° · SECTOR 1</span></div>
+      </div>
+      <div class="stim-bar">
+        <div class="stim-grp">
+          <label class="stim-lbl" for="i3-sec">Sector</label>
+          <input id="i3-sec" class="arc-range" type="range" min="1" max="6" value="1" step="1">
+          <span id="i3-sec-v" class="stim-val">1 (0°–60°)</span>
+        </div>
+        <button type="button" id="i3-play" class="arc-btn is-amber">Pause Spin</button>
+      </div>
+    </div>
+
+    <div class="info-col">
+      <div class="card-box is-mint">
+        <span class="box-lbl">180° vs 120° Comparison (V<sub>dc</sub> = 100 V)</span>
+        <div class="metric-grid">
+          <div class="metric"><small>Switches ON</small><strong id="i3-on">3</strong></div>
+          <div class="metric"><small>Line V<sub>L,rms</sub></small><strong id="i3-vl">81.6 V</strong></div>
+          <div class="metric"><small>Phase V<sub>ph,rms</sub></small><strong id="i3-vph">47.1 V</strong></div>
+          <div class="metric"><small>Dead Time</small><strong id="i3-dt">0° (Risk!)</strong></div>
+        </div>
+      </div>
+      <div class="card-box is-yellow">
+        <span class="box-lbl">Active Switches This Sector</span>
+        <p id="i3-sw" class="story-text"><strong>Sector 1 (0°–60°):</strong> Switches <code>T1, T5, T6</code> ON. In <strong>180° mode</strong> you get 6-step phase voltage (higher RMS!). In <strong>120° mode</strong> a <code>60°</code> safety gap prevents shoot-through between upper &amp; lower switches on the same leg!</p>
+      </div>
+    </div>
+  </div>
+</div>

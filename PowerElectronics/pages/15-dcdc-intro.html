@@ -1,0 +1,48 @@
+<div class="slide-frame">
+  <div class="s-head">
+    <div>
+      <span class="s-eyebrow">Mission 03 · Mod III · 3.1–3.2 · CO3</span>
+      <h2 class="s-title">DC-DC Principle &amp; Duty Cycle (PWM)</h2>
+      <p class="s-sub"><strong>Bicycle Gears &amp; Magnetic Slingshot Coil:</strong> chop DC rapidly with duty cycle <code>D = T<sub>on</sub> / T</code> — ~95% efficient!</p>
+    </div>
+    <div style="display:flex;gap:5px;">
+      <button type="button" class="arc-btn is-active" data-dp="buck">Step-Down (Buck)</button>
+      <button type="button" class="arc-btn" data-dp="boost">Step-Up (Boost)</button>
+    </div>
+  </div>
+
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box">
+        <canvas id="dp-canvas" class="crt-canvas"></canvas>
+        <div class="crt-hud"><span id="dp-chip" class="crt-chip is-live">BUCK · D = 50%</span></div>
+      </div>
+      <div class="stim-bar">
+        <div class="stim-grp">
+          <label class="stim-lbl" for="dp-d">Duty Cycle D</label>
+          <input id="dp-d" class="arc-range" type="range" min="10" max="90" value="50">
+          <span id="dp-d-v" class="stim-val">50%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-col">
+      <div class="card-box is-mint">
+        <span class="box-lbl">Volt-Second Balance (V<sub>in</sub> = 24 V)</span>
+        <div class="metric-grid">
+          <div class="metric"><small>Duty D</small><strong id="dp-dm">0.50</strong></div>
+          <div class="metric"><small>Output V<sub>o</sub></small><strong id="dp-vo">12.0 V</strong></div>
+          <div class="metric"><small>Ideal Gain</small><strong id="dp-gain">0.50×</strong></div>
+        </div>
+      </div>
+      <div class="card-box is-yellow">
+        <span class="box-lbl">Everyday Analogy · Slingshot Inductor</span>
+        <p id="dp-story" class="story-text"><strong>Step-Down (Buck):</strong> Imagine rapidly tapping a light switch 100,000× per second while a heavy flywheel (inductor <code>L</code>) &amp; reservoir (cap <code>C</code>) smooth the pulses into silky <strong>12 V DC</strong>!</p>
+      </div>
+      <div class="card-box is-sky">
+        <span class="box-lbl">PWM Control Strategies</span>
+        <p class="story-text"><strong>1. TRC (Time Ratio Control):</strong> Vary <code>D</code> at fixed frequency <code>f</code> (most common!).<br><strong>2. CLC (Current Limit Control):</strong> Hysteresis band turns switch ON/OFF between <code>I<sub>min</sub></code> &amp; <code>I<sub>max</sub></code>.</p>
+      </div>
+    </div>
+  </div>
+</div>

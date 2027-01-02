@@ -26,8 +26,8 @@ MODULES = [
         "title": "Power Electronics",
         "subtitle": "Rectifiers, LDO & buck/boost regulators, PWM switching & MOSFET drivers.",
         "accent": "#ef4444",
-        "slides": "Coming Soon",
-        "tags": ["Buck/Boost", "MOSFET", "Rectifiers"],
+        "slides": "24 Slides",
+        "tags": ["3D Devices", "Live Scopes", "5 Missions"],
         "icon": "⚡",
         "svg": '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
     },
@@ -107,6 +107,10 @@ MODULES = [
 
 MODULES_BY_SLUG = {m["slug"]: m for m in MODULES}
 FOLDER_TO_SLUG = {m["folder"].lower(): m["slug"] for m in MODULES}
+ROUTE_ALIASES = {
+    "ed": "electronic-devices",
+    "pe": "power-electronics",
+}
 
 app = Flask(__name__)
 
@@ -1398,8 +1402,10 @@ def serve_reference_asset(filename: str):
 
 @app.route("/<slug>")
 def redirect_module_slash(slug: str):
-    """Redirect bare module paths (e.g. /linux-basics or /MyPython) to trailing-slash URLs."""
+    """Redirect bare module paths (e.g. /linux-basics or /MyPython or /pe) to trailing-slash URLs."""
     key = slug.lower()
+    if key in ROUTE_ALIASES:
+        return redirect(url_for("serve_module", slug=ROUTE_ALIASES[key]), code=302)
     if key in MODULES_BY_SLUG:
         return redirect(url_for("serve_module", slug=key), code=302)
     if key in FOLDER_TO_SLUG:
@@ -1411,6 +1417,8 @@ def redirect_module_slash(slug: str):
 def serve_module(slug: str):
     """Serve a module's index.html entry point."""
     key = slug.lower()
+    if key in ROUTE_ALIASES:
+        return redirect(url_for("serve_module", slug=ROUTE_ALIASES[key]), code=302)
     if key in FOLDER_TO_SLUG and key not in MODULES_BY_SLUG:
         return redirect(url_for("serve_module", slug=FOLDER_TO_SLUG[key]), code=302)
     module = MODULES_BY_SLUG.get(key)
@@ -1435,7 +1443,8 @@ def serve_module(slug: str):
 @app.route("/<slug>/<path:filename>")
 def serve_module_asset(slug: str, filename: str):
     """Serve static assets (HTML partials, CSS, JS modules, images) for a module."""
-    key = FOLDER_TO_SLUG.get(slug.lower(), slug.lower())
+    raw = slug.lower()
+    key = ROUTE_ALIASES.get(raw, FOLDER_TO_SLUG.get(raw, raw))
     module = MODULES_BY_SLUG.get(key)
     if not module:
         abort(404)

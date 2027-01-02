@@ -1,0 +1,43 @@
+<div class="slide-frame">
+  <div class="s-head">
+    <div>
+      <span class="s-eyebrow">Mission 01 · Mod I · 1.5 · CO1</span>
+      <h2 class="s-title">Natural vs Forced Commutation</h2>
+      <p class="s-sub">Remember: removing the gate does NOT stop an SCR! Compare AC zero-cross turn-off vs DC reverse-bias pulse.</p>
+    </div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+      <button type="button" class="arc-btn is-active" data-comm="nat">Natural (AC Line)</button>
+      <button type="button" class="arc-btn" data-comm="frc">Forced (DC Pulse)</button>
+      <button type="button" id="comm-hit" class="arc-btn is-rose">🛑 Turn SCR Off!</button>
+    </div>
+  </div>
+
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box">
+        <canvas id="comm-canvas" class="crt-canvas"></canvas>
+        <div class="crt-hud"><span id="comm-chip" class="crt-chip is-live">SCR CONDUCTING</span></div>
+      </div>
+    </div>
+
+    <div class="info-col">
+      <div class="card-box is-yellow">
+        <span class="box-lbl">How Each Method Extinguishes Current</span>
+        <p id="comm-desc" class="story-text"><strong>Natural (Line) Commutation:</strong> Used on AC mains! Every half cycle, the AC wave naturally crosses zero and reverses polarity — automatically shutting the SCR OFF with zero extra parts.</p>
+      </div>
+      <div class="card-box is-sky">
+        <span class="box-lbl">Forced Commutation Classes (DC Circuits)</span>
+        <table class="spec-tbl">
+          <thead><tr><th>Class</th><th>Name</th><th>How It Turns Off</th></tr></thead>
+          <tbody>
+            <tr><td>Class A</td><td>Self / Load</td><td>Underdamped RLC resonance</td></tr>
+            <tr><td>Class B</td><td>Resonant Pulse</td><td>Parallel LC ring-back</td></tr>
+            <tr><td>Class C</td><td>Complementary</td><td>2nd SCR flips charged cap</td></tr>
+            <tr><td>Class D</td><td>Auxiliary</td><td>Dedicated aux SCR + cap</td></tr>
+            <tr><td>Class E</td><td>External Pulse</td><td>External voltage source</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

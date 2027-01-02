@@ -1,0 +1,56 @@
+<div class="slide-frame">
+  <div class="s-head">
+    <div>
+      <span class="s-eyebrow">Mission 02 · Mod II · 2.3 · CO2</span>
+      <h2 class="s-title">1φ Load Analysis: R, RL, RLE &amp; FWD</h2>
+      <p class="s-sub">Toggle <strong>Freewheeling Diode (FWD)</strong> on an RL/RLE load and watch the negative spike disappear live!</p>
+    </div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+      <button type="button" class="arc-btn is-active" data-l1="R">R Load</button>
+      <button type="button" class="arc-btn" data-l1="RL">RL Load</button>
+      <button type="button" class="arc-btn" data-l1="RLE">RLE (Motor)</button>
+      <button type="button" id="l1-fwd" class="arc-btn is-sky">FWD: OFF</button>
+    </div>
+  </div>
+
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box">
+        <canvas id="l1-canvas" class="crt-canvas"></canvas>
+        <div class="crt-hud"><span id="l1-chip" class="crt-chip is-live">R LOAD · CONT.</span></div>
+      </div>
+      <div class="stim-bar">
+        <div class="stim-grp">
+          <label class="stim-lbl" for="l1-alpha">α</label>
+          <input id="l1-alpha" class="arc-range" type="range" min="10" max="150" value="60">
+          <span id="l1-alpha-v" class="stim-val">60°</span>
+        </div>
+        <div class="stim-grp">
+          <label class="stim-lbl" for="l1-emf">Back-EMF E</label>
+          <input id="l1-emf" class="arc-range" type="range" min="0" max="70" value="35">
+          <span id="l1-emf-v" class="stim-val">35 V</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-col">
+      <div class="card-box is-mint">
+        <span class="box-lbl">Conduction State &amp; Performance</span>
+        <div class="metric-grid">
+          <div class="metric"><small>Conduction</small><strong id="l1-cond">Continuous</strong></div>
+          <div class="metric"><small>V<sub>dc</sub></small><strong id="l1-vdc">47.7 V</strong></div>
+          <div class="metric"><small>Input PF</small><strong id="l1-pf">0.68</strong></div>
+          <div class="metric"><small>Extinction β</small><strong id="l1-beta">180°</strong></div>
+        </div>
+      </div>
+      <div class="card-box is-yellow">
+        <span class="box-lbl">Why Engineers Add a Freewheeling Diode</span>
+        <p id="l1-note" class="story-text">Without an <strong>FWD</strong>, inductive energy keeps the SCR latched past <code>180°</code> — dragging output voltage negative and hurting power factor. With an <strong>FWD</strong>, load current bypasses the AC source safely during <code>π → π+α</code>!</p>
+      </div>
+      <div class="card-box is-rose">
+        <span class="box-lbl">RLE Back-EMF Cutoff</span>
+        <p class="story-text">An SCR feeding a DC motor (<code>RLE</code>) can ONLY turn on when source voltage exceeds back-EMF: <code>θ₁ = sin⁻¹(E / V<sub>m</sub>)</code>!</p>
+      </div>
+    </div>
+  </div>
+</div>

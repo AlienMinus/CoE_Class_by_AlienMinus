@@ -1,0 +1,44 @@
+<div class="slide-frame">
+  <div class="s-head">
+    <div>
+      <span class="s-eyebrow">Mission 01 · Mod I · 1.1 · CO1</span>
+      <h2 class="s-title">Device I–V Characteristics Lab</h2>
+      <p class="s-sub">Drag the bias voltage to trace real conduction curves, then play <strong>"Pick the Right Valve!"</strong></p>
+    </div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+      <button type="button" class="arc-btn is-active" data-iv="diode">Diode</button>
+      <button type="button" class="arc-btn" data-iv="bjt">BJT</button>
+      <button type="button" class="arc-btn" data-iv="mosfet">MOSFET</button>
+      <button type="button" class="arc-btn" data-iv="igbt">IGBT</button>
+    </div>
+  </div>
+
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box">
+        <canvas id="iv-canvas" class="crt-canvas"></canvas>
+        <div class="crt-hud"><span id="iv-chip" class="crt-chip is-live">DIODE I–V</span></div>
+      </div>
+      <div class="stim-bar">
+        <div class="stim-grp">
+          <label class="stim-lbl" for="iv-drive">Drive / Bias</label>
+          <input id="iv-drive" class="arc-range" type="range" min="10" max="100" value="70">
+          <span id="iv-drive-v" class="stim-val">70%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-col">
+      <div class="card-box is-yellow">
+        <span class="box-lbl">What You See on the Curve</span>
+        <p id="iv-desc" class="story-text"></p>
+      </div>
+      <div class="card-box is-sky">
+        <span class="box-lbl"><span>Activity · Pick the Right Valve!</span><span id="quiz-score" class="mono">0 / 3</span></span>
+        <p id="q-prompt" class="story-text"><strong>Scenario 1:</strong> A 100 kHz laptop USB-C charger needs ultra-fast switching at 400 V.</p>
+        <div id="q-opts" class="quiz-opts"></div>
+        <button type="button" id="q-next" class="arc-btn is-amber" style="align-self:flex-start;margin-top:4px;">Next Scenario →</button>
+      </div>
+    </div>
+  </div>
+</div>

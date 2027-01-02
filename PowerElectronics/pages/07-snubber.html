@@ -1,0 +1,52 @@
+<div class="slide-frame">
+  <div class="s-head">
+    <div>
+      <span class="s-eyebrow">Mission 01 · Mod I · 1.4 · CO1</span>
+      <h2 class="s-title">SCR Protection, Snubber &amp; Sharing</h2>
+      <p class="s-sub"><strong>Snubber Tuner Game:</strong> Fire a lethal <code>dv/dt</code> spike, then tune <code>R<sub>s</sub> &amp; C<sub>s</sub></code> to save the SCR!</p>
+    </div>
+    <div style="display:flex;gap:5px;">
+      <button type="button" id="snub-spike" class="arc-btn is-rose">⚡ Fire Voltage Spike!</button>
+    </div>
+  </div>
+
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box">
+        <canvas id="snub-canvas" class="crt-canvas"></canvas>
+        <div class="crt-hud"><span id="snub-chip" class="crt-chip is-alert">UNPROTECTED!</span></div>
+      </div>
+      <div class="stim-bar">
+        <div class="stim-grp">
+          <label class="stim-lbl" for="snub-c">C<sub>s</sub></label>
+          <input id="snub-c" class="arc-range" type="range" min="1" max="100" value="10">
+          <span id="snub-c-v" class="stim-val">10 nF</span>
+        </div>
+        <div class="stim-grp">
+          <label class="stim-lbl" for="snub-r">R<sub>s</sub></label>
+          <input id="snub-r" class="arc-range" type="range" min="5" max="150" value="20">
+          <span id="snub-r-v" class="stim-val">20 Ω</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-col">
+      <div class="card-box is-mint">
+        <span class="box-lbl">Live Spike Protection</span>
+        <div class="metric-grid">
+          <div class="metric"><small>Peak dv/dt</small><strong id="snub-dvdt">420 V/µs</strong></div>
+          <div class="metric"><small>SCR Limit</small><strong>100 V/µs</strong></div>
+          <div class="metric"><small>Status</small><strong id="snub-stat">FALSE ON!</strong></div>
+        </div>
+      </div>
+      <div class="card-box is-yellow">
+        <span class="box-lbl">Full Protection Armor</span>
+        <p class="story-text"><strong>di/dt:</strong> Series inductor <code>L</code> slows surge current. <strong>dv/dt:</strong> Parallel <code>R<sub>s</sub>–C<sub>s</sub></code> snubber absorbs spikes. <strong>Over-I / Over-V:</strong> Fast HRC fuse + MOV/crowbar. <strong>Thermal:</strong> Aluminum heatsink + fan.</p>
+      </div>
+      <div class="card-box is-sky">
+        <span class="box-lbl">Series &amp; Parallel Sharing</span>
+        <p class="story-text"><strong>Series (High Voltage):</strong> Equalizing resistor <code>R</code> + <code>R<sub>s</sub>C<sub>s</sub></code> balances blocking voltage.<br><strong>Parallel (High Current):</strong> Small series inductor / resistor forces equal current sharing (derating factor applies!).</p>
+      </div>
+    </div>
+  </div>
+</div>

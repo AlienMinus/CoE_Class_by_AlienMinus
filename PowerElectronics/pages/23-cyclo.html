@@ -1,0 +1,42 @@
+<div class="slide-frame">
+  <div class="s-head">
+    <div>
+      <span class="s-eyebrow">Mission 05 · Mod V · 5.3 · CO5</span>
+      <h2 class="s-title">Single-Phase Cycloconverter Lab</h2>
+      <p class="s-sub">Direct <strong>AC → AC frequency step-down</strong> with NO DC link! Watch the <strong>P-Group</strong> &amp; <strong>N-Group</strong> sculpt slow waves.</p>
+    </div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+      <button type="button" class="arc-btn is-active" data-cy="2">÷2 (25 Hz)</button>
+      <button type="button" class="arc-btn" data-cy="3">÷3 (16.7 Hz)</button>
+      <button type="button" class="arc-btn" data-cy="4">÷4 (12.5 Hz)</button>
+    </div>
+  </div>
+
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box">
+        <canvas id="cy-canvas" class="crt-canvas"></canvas>
+        <div class="crt-hud"><span id="cy-chip" class="crt-chip is-live">50 Hz → 25.0 Hz</span></div>
+      </div>
+    </div>
+
+    <div class="info-col">
+      <div class="card-box is-mint">
+        <span class="box-lbl">Live Frequency Synthesizer</span>
+        <div class="metric-grid">
+          <div class="metric"><small>Input f<sub>s</sub></small><strong>50 Hz</strong></div>
+          <div class="metric"><small>Output f<sub>o</sub></small><strong id="cy-fo">25.0 Hz</strong></div>
+          <div class="metric"><small>Ratio</small><strong id="cy-rat">1 / 2</strong></div>
+        </div>
+      </div>
+      <div class="card-box is-yellow">
+        <span class="box-lbl">P-Group vs N-Group</span>
+        <p class="story-text">Two anti-parallel controlled converters take turns! <strong>P-Group (Green)</strong> feeds positive half-cycles of the slow wave; <strong>N-Group (Rose)</strong> feeds negative half-cycles. Ideal for <strong>giant low-speed cement mills, ship propulsion &amp; wind turbines</strong>!</p>
+      </div>
+      <div class="card-box is-sky">
+        <span class="box-lbl">Practical Limit</span>
+        <p class="story-text">Step-down cycloconverters run best at <code>f<sub>o</sub> ≤ f<sub>s</sub> / 3</code> (≈16.7 Hz from 50 Hz mains) before waveform ripple gets harsh.</p>
+      </div>
+    </div>
+  </div>
+</div>

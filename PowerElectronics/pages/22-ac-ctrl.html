@@ -1,0 +1,45 @@
+<div class="slide-frame">
+  <div class="s-head">
+    <div>
+      <span class="s-eyebrow">Mission 05 · Mod V · 5.1–5.2 · CO5</span>
+      <h2 class="s-title">1φ AC Voltage Controller (Dimmer)</h2>
+      <p class="s-sub">Compare <strong>Phase Control (Fan Dimmer)</strong> vs <strong>Integral Cycle Control (Zero-Cross Heater)</strong>!</p>
+    </div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+      <button type="button" class="arc-btn is-active" data-ac="phase">Phase Control (α)</button>
+      <button type="button" class="arc-btn" data-ac="int">Integral Cycle (ON/OFF)</button>
+      <button type="button" id="ac-load" class="arc-btn is-sky">Load: R</button>
+    </div>
+  </div>
+
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box">
+        <canvas id="ac-canvas" class="crt-canvas"></canvas>
+        <div class="crt-hud"><span id="ac-chip" class="crt-chip is-live">PHASE CTRL · α=60°</span></div>
+      </div>
+      <div class="stim-bar">
+        <div class="stim-grp">
+          <label class="stim-lbl" id="ac-lbl" for="ac-val">Firing α</label>
+          <input id="ac-val" class="arc-range" type="range" min="0" max="165" value="60">
+          <span id="ac-val-v" class="stim-val">60°</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-col">
+      <div class="card-box is-yellow" style="align-items:center;flex-direction:row;gap:12px;">
+        <div id="ac-bulb" style="width:52px;height:52px;border-radius:50%;border:2.5px solid #18181b;background:#facc15;box-shadow:0 0 24px rgba(250,204,21,0.7);flex-shrink:0;"></div>
+        <div>
+          <span class="box-lbl">Live Lamp / Heater Glow</span>
+          <strong id="ac-rms" class="mono" style="font-size:1.15rem;">206 V<sub>rms</sub></strong>
+          <p id="ac-pf" class="story-text">Power Factor: <strong>0.897</strong> · Duty: <strong>80%</strong></p>
+        </div>
+      </div>
+      <div class="card-box is-sky">
+        <span class="box-lbl">When to Pick Which?</span>
+        <p class="story-text"><strong>Phase Control (TRIAC / Anti-parallel SCR):</strong> Instant response for ceiling fans &amp; lights — creates harmonics.<br><strong>Integral Cycle (n ON / m OFF):</strong> Switches <em>only at zero crossings</em> — zero EMI, perfect for slow industrial ovens &amp; heaters!</p>
+      </div>
+    </div>
+  </div>
+</div>
