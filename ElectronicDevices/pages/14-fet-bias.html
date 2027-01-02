@@ -1,0 +1,24 @@
+<section class="slide-frame" data-slide="14-fet-bias">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act II · Ch 6.1–6.2 · Signal Forge</span><h2 class="s-title">JFET & MOSFET DC Biasing Lab</h2><p class="s-sub">Fixed, Self-Bias & Voltage-Divider configurations — graphical Q-point & bias circuit design.</p></div>
+    <div class="s-pills"><span class="pill is-sky">IG = 0 A</span><span class="pill is-ok">Active Region Check</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live" id="fb-chip">JFET SELF-BIAS</span></div><canvas id="fbias-canvas" class="crt-canvas"></canvas></div>
+      <div class="stim-bar">
+        <div class="btn-row"><button class="arc-btn is-sm is-active" data-fb="jf-self">JFET Self</button><button class="arc-btn is-sm" data-fb="jf-vdiv">JFET V-Div</button><button class="arc-btn is-sm" data-fb="mos-vdiv">E-MOS V-Div</button><button class="arc-btn is-sm" data-fb="mos-fb">E-MOS Feedback</button></div>
+        <div class="stim-grp"><span class="stim-lbl">RS / RD</span><input id="fb-r" type="range" class="arc-range" min="20" max="150" value="60"><span id="fb-rv" class="stim-val">600 Ω</span></div>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="metric-grid">
+        <div class="metric"><small>VGSQ</small><strong id="fb-vgs">—</strong></div>
+        <div class="metric"><small>IDQ</small><strong id="fb-id">—</strong></div>
+        <div class="metric"><small>VDSQ</small><strong id="fb-vds">—</strong></div>
+      </div>
+      <div class="card-box is-sky"><div class="box-lbl">Intersection = Q-Point!</div><p class="story-text" id="fb-desc">For <strong>JFET Self-Bias</strong>, plotting the load line <code>VGS = −ID·RS</code> across Shockley's curve pins down the exact DC operating point without a second negative supply!</p></div>
+      <div class="card-box"><div class="box-lbl">6 Biasing Topologies Summary</div><p class="story-text"><strong>JFET:</strong> Fixed, Self-Bias, Voltage-Divider.<br><strong>MOSFET:</strong> Fixed, Self-Bias / Drain-Feedback, Voltage-Divider.<br>Always confirm <code>VDS &gt; VGS − Vth</code> (pinch-off/saturation) for distortion-free amplification.</p></div>
+    </div>
+  </div>
+</section>

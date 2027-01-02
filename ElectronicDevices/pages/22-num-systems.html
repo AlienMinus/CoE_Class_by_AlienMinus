@@ -1,0 +1,41 @@
+<section class="slide-frame" data-slide="22-num-systems">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act V · Ch 13.1–13.4 · Binary Outpost</span><h2 class="s-title">Number Systems, Complements & Binary Math</h2><p class="s-sub">Dec/Bin/Oct/Hex conversions with live steps, Sign-Mag / 1’s / 2’s complement & binary arithmetic.</p></div>
+    <div class="s-pills"><span class="pill is-sky">Base 2/8/10/16</span><span class="pill is-orange">2’s Complement</span></div>
+  </div>
+  <div class="lab-grid is-even">
+    <div class="info-col">
+      <div class="card-box is-sky"><div class="box-lbl">Live Multi-Base Converter</div>
+        <div class="btn-row">
+          <select id="ns-base" class="arc-select"><option value="10">Decimal (10)</option><option value="2">Binary (2)</option><option value="8">Octal (8)</option><option value="16">Hex (16)</option></select>
+          <input id="ns-in" class="arc-input" type="text" value="42" style="flex:1;min-width:100px;">
+        </div>
+        <div class="metric-grid" style="margin-top:4px;">
+          <div class="metric"><small>Dec</small><strong id="ns-dec">42</strong></div>
+          <div class="metric"><small>Bin</small><strong id="ns-bin">101010</strong></div>
+          <div class="metric"><small>Oct</small><strong id="ns-oct">52</strong></div>
+          <div class="metric"><small>Hex</small><strong id="ns-hex">2A</strong></div>
+        </div>
+      </div>
+      <div class="card-box is-dark"><div class="box-lbl">Repeated-Division Steps (→ Base 2)</div><pre id="ns-steps" class="mono" style="font-size:0.64rem;line-height:1.45;color:#86efac;white-space:pre-wrap;"></pre></div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-yellow"><div class="box-lbl">8-Bit Signed Representations</div>
+        <div class="stim-grp"><span class="stim-lbl">Signed Int</span><input id="ns-sval" type="range" class="arc-range" min="-127" max="127" value="-25"><span id="ns-svv" class="stim-val">-25</span></div>
+        <div class="mono" style="font-size:0.67rem;line-height:1.55;">
+          Sign-Mag : <strong id="ns-sm">10011001</strong><br>
+          1’s Comp : <strong id="ns-1c">11100110</strong><br>
+          2’s Comp : <strong id="ns-2c">11100111</strong>
+        </div>
+      </div>
+      <div class="card-box is-orange"><div class="box-lbl">Binary Arithmetic Sandbox</div>
+        <div class="btn-row">
+          <input id="bm-a" class="arc-input" value="1011" style="width:90px;">
+          <select id="bm-op" class="arc-select"><option value="+">+</option><option value="-">−</option><option value="*">×</option><option value="/">÷</option></select>
+          <input id="bm-b" class="arc-input" value="0101" style="width:90px;">
+        </div>
+        <p class="mono" id="bm-out" style="font-size:0.78rem;font-weight:800;margin-top:4px;">Result: 10000 (16)</p>
+      </div>
+    </div>
+  </div>
+</section>

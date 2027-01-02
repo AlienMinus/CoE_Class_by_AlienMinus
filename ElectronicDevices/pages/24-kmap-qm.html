@@ -1,0 +1,28 @@
+<section class="slide-frame" data-slide="24-kmap-qm">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act V · Ch 15.1–15.3 · Binary Outpost</span><h2 class="s-title">Canonical Forms, K-Maps & Quine-McCluskey</h2><p class="s-sub">Click cells to cycle 0 → 1 → X (don’t-care)! Live SOP, POS & tabular QM prime-implicant steps.</p></div>
+    <div class="s-pills"><span class="pill is-ok">2 / 3 / 4-Var</span><span class="pill is-orange">Live QM Solver</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box" style="padding:14px;justify-content:center;align-items:center;">
+        <div class="crt-hud"><span class="crt-chip is-live" id="km-chip">4-VAR K-MAP</span><span class="crt-chip">Click cell: 0 → 1 → X</span></div>
+        <div id="kmap-wrap" style="margin-top:20px;"></div>
+      </div>
+      <div class="stim-bar">
+        <div class="btn-row">
+          <button class="arc-btn is-sm" data-kvar="2">2-Var</button>
+          <button class="arc-btn is-sm" data-kvar="3">3-Var</button>
+          <button class="arc-btn is-sm is-active" data-kvar="4">4-Var</button>
+          <button id="km-preset" class="arc-btn is-sm is-yellow">Load Example</button>
+          <button id="km-clear" class="arc-btn is-sm is-rose">Clear</button>
+        </div>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-mint"><div class="box-lbl">Minimized SOP (Minterms)</div><p id="km-sop" class="mono" style="font-size:0.84rem;font-weight:800;">—</p><small id="km-mterms" class="mono" style="font-size:0.59rem;color:var(--muted);">Σm()</small></div>
+      <div class="card-box is-sky"><div class="box-lbl">Minimized POS (Maxterms)</div><p id="km-pos" class="mono" style="font-size:0.78rem;font-weight:800;">—</p><small id="km-Mterms" class="mono" style="font-size:0.59rem;color:var(--muted);">ΠM()</small></div>
+      <div class="card-box is-dark"><div class="box-lbl">Quine-McCluskey Tabular Rounds</div><pre id="km-qm" class="mono" style="font-size:0.6rem;line-height:1.45;color:#fde68a;white-space:pre-wrap;"></pre></div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,27 @@
+<section class="slide-frame" data-slide="13-mosfet-3d">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act II · Ch 5.2 · Signal Forge</span><h2 class="s-title">D-MOSFET & E-MOSFET 3D Lab</h2><p class="s-sub">Insulated SiO₂ gate oxide, depletion vs enhancement modes, N/P-channel & transfer characteristics.</p></div>
+    <div class="s-pills"><span class="pill is-orange">SiO₂ Insulator</span><span class="pill is-sky">Zi ≈ 10¹⁴ Ω</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="dual-crt">
+        <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live" id="mos-chip">E-MOSFET (N-CH)</span></div><div id="mosfet-3d" class="crt-host"></div></div>
+        <div class="crt-box"><div class="crt-hud"><span class="crt-chip">TRANSFER CURVE (ID vs VGS)</span></div><canvas id="mosfet-canvas" class="crt-canvas"></canvas></div>
+      </div>
+      <div class="stim-bar">
+        <div class="btn-row"><button class="arc-btn is-sm is-active" data-mos="emos">E-MOSFET</button><button class="arc-btn is-sm" data-mos="dmos">D-MOSFET</button></div>
+        <div class="stim-grp"><span class="stim-lbl">Gate VGS</span><input id="mos-vgs" type="range" class="arc-range" min="-30" max="80" value="40"><span id="mos-vgsv" class="stim-val">4.0 V</span></div>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="metric-grid">
+        <div class="metric"><small>Channel</small><strong id="mos-ch">Induced ON</strong></div>
+        <div class="metric"><small>Region</small><strong id="mos-reg">Saturation</strong></div>
+        <div class="metric"><small>ID (mA)</small><strong id="mos-id">—</strong></div>
+      </div>
+      <div class="card-box is-orange"><div class="box-lbl">D-MOSFET vs E-MOSFET</div><p class="story-text"><strong>D-MOSFET (Normally ON):</strong> Built-in channel conducts even at <code>VGS = 0</code>. Works for both negative (depletion) and positive (enhancement) gate voltage.<br><strong>E-MOSFET (Normally OFF):</strong> No channel until <code>VGS &gt; Vth</code> pulls free electrons under the oxide glass!</p></div>
+      <div class="card-box is-mint"><div class="box-lbl">Square-Law Formula (E-MOSFET)</div><span class="formula-pill">ID = k · (VGS − Vth)²</span><p class="story-text">Virtually zero steady-state gate current makes MOSFETs the backbone of every CPU & smartphone chip!</p></div>
+    </div>
+  </div>
+</section>

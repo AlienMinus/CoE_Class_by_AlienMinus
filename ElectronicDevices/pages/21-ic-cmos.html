@@ -1,0 +1,20 @@
+<section class="slide-frame" data-slide="21-ic-cmos">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act IV · Ch 12.1–12.3 · Silicon Brain</span><h2 class="s-title">IC Fabrication, CMOS & VLSI Scaling</h2><p class="s-sub">Monolithic IC classes, 6-step wafer fabrication stack, CMOS inverter & VLSI physical limits.</p></div>
+    <div class="s-pills"><span class="pill is-violet">3D Wafer Stack</span><span class="pill is-ok">CMOS Static P ≈ 0</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live" id="wf-chip">STEP 6 / 6: METAL</span></div><div id="wafer-3d" class="crt-host"></div><span class="crt-hint">Orbit wafer layers</span></div>
+      <div class="stim-bar">
+        <div class="stim-grp"><span class="stim-lbl">Fab Step</span><input id="wf-step" type="range" class="arc-range" min="0" max="5" value="5"><span id="wf-sv" class="stim-val">6 / 6</span></div>
+        <button id="cmos-tog" class="arc-btn is-sm is-sky">CMOS Input: 0 → OUT: 1</button>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-violet"><div class="box-lbl">Current Fabrication Stage</div><p class="story-text" id="wf-desc"><strong>6. Metallization & Passivation:</strong> Sputtered Cu/Al interconnects wire billions of transistors together under a protective glass cap.</p></div>
+      <div class="card-box is-mint"><div class="box-lbl">CMOS Inverter State</div><p class="story-text" id="cmos-state"><code>IN = 0</code> → <strong>PMOS ON</strong>, NMOS OFF → <code>OUT = VDD (1)</code>. No direct VDD-to-GND path, so static power is near zero!</p></div>
+      <div class="card-box"><div class="box-lbl">IC Scales & VLSI Limits</div><p class="story-text"><strong>SSI → MSI → LSI → VLSI → ULSI</strong> (analog, digital & mixed-signal monolithic chips).<br><strong>VLSI Limits:</strong> Quantum tunneling leakage, heat density, interconnect RC delay & EUV lithography cost.</p></div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,20 @@
+<section class="slide-frame" data-slide="32-comm-systems">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act VIII · Ch 23.1–23.2 · Signal Horizon</span><h2 class="s-title">Communication Systems & Modulation Scope</h2><p class="s-sub">Tx → Channel → Rx block diagram, analog vs digital signals & live AM / FM / ASK / PSK waves.</p></div>
+    <div class="s-pills"><span class="pill is-sky">Tx → Channel → Rx</span><span class="pill is-ok">AM · FM · ASK · PSK</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live" id="cm-chip">AM (AMPLITUDE MOD)</span></div><canvas id="cm-canvas" class="crt-canvas"></canvas></div>
+      <div class="stim-bar">
+        <div class="btn-row"><button class="arc-btn is-sm is-active" data-mod="am">AM</button><button class="arc-btn is-sm" data-mod="fm">FM</button><button class="arc-btn is-sm" data-mod="ask">ASK (Digital)</button><button class="arc-btn is-sm" data-mod="psk">PSK (Digital)</button></div>
+        <div class="stim-grp"><span class="stim-lbl">Channel Noise</span><input id="cm-noi" type="range" class="arc-range" min="0" max="60" value="8"><span id="cm-nv" class="stim-val">8%</span></div>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-sky"><div class="box-lbl">Basic Communication Chain</div><p class="story-text"><strong>Message → Transmitter (Modulator) → Channel (+ Noise) → Receiver (Demodulator) → Destination.</strong></p></div>
+      <div class="card-box"><div class="box-lbl">Why Modulate?</div><p class="story-text">1. Shrinks antenna size (<code>λ = c/f</code>).<br>2. Lets many stations share airwaves (FDM).<br>3. Boosts noise immunity (especially <strong>FM</strong> & digital <strong>PSK</strong>!).</p></div>
+      <div class="card-box is-mint"><div class="box-lbl">Analog vs Digital</div><p class="story-text"><strong>Analog (AM/FM):</strong> Continuous amplitude/frequency.<br><strong>Digital (ASK/PSK):</strong> Encodes <code>0</code> and <code>1</code> symbols — easy to regenerate cleanly with parity/CRC!</p></div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,42 @@
+<section class="slide-frame" data-slide="34-8086-arch">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act IX · ECPC3001 Mod I (7 Hr) · 8086 Core</span><h2 class="s-title">8086 Architecture, Registers, Pins &amp; Memory</h2><p class="s-sub">BIU &amp; EU pipeline, 14 registers, 16-bit Flags, 20-bit physical addressing &amp; Min/Max mode pins.</p></div>
+    <div class="s-pills"><span class="pill is-violet">16-Bit CPU · 1 MB</span><span class="pill is-sky">6-Byte Queue</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="info-col">
+      <div class="card-box is-dark">
+        <div class="box-lbl">Live 20-Bit Physical Address Calculator (PA = Seg × 10H + Offset)</div>
+        <div class="btn-row" style="margin-top:4px;">
+          <select id="x86-seg-name" class="arc-select"><option value="CS">CS:IP (Code)</option><option value="DS">DS:BX (Data)</option><option value="SS">SS:SP (Stack)</option><option value="ES">ES:DI (Extra)</option></select>
+          <input id="x86-seg" class="arc-input" value="1234" maxlength="4" style="width:82px;" aria-label="Segment hex">
+          <span class="mono" style="color:#94a3b8;">:</span>
+          <input id="x86-off" class="arc-input" value="0050" maxlength="4" style="width:82px;" aria-label="Offset hex">
+        </div>
+        <p id="x86-pa-out" class="mono" style="font-size:0.86rem;color:#86efac;font-weight:800;margin-top:6px;">PA = 12340H + 0050H = 12390H</p>
+      </div>
+      <div class="card-box is-sky">
+        <div class="box-lbl">8086 Register Organization (14 Registers)</div>
+        <div class="reg-grid">
+          <div class="reg-box is-hi"><small>Accumulator</small><strong>AX (AH/AL)</strong></div>
+          <div class="reg-box is-hi"><small>Base</small><strong>BX (BH/BL)</strong></div>
+          <div class="reg-box is-hi"><small>Count</small><strong>CX (CH/CL)</strong></div>
+          <div class="reg-box is-hi"><small>Data</small><strong>DX (DH/DL)</strong></div>
+          <div class="reg-box"><small>Segments</small><strong>CS DS SS ES</strong></div>
+          <div class="reg-box"><small>Pointers</small><strong>IP SP BP</strong></div>
+          <div class="reg-box"><small>Index</small><strong>SI DI</strong></div>
+          <div class="reg-box"><small>Status</small><strong>FLAGS (16b)</strong></div>
+        </div>
+      </div>
+      <div class="card-box is-yellow"><div class="box-lbl">Pin Configuration &amp; Mode Switch (40-Pin DIP)</div>
+        <div class="btn-row"><button class="arc-btn is-sm is-active" data-x86mode="min">Minimum Mode (MN/MX' = 1)</button><button class="arc-btn is-sm" data-x86mode="max">Maximum Mode (MN/MX' = 0)</button></div>
+        <p id="x86-mode-desc" class="story-text" style="margin-top:4px;"><strong>Single-processor mode:</strong> 8086 generates <code>RD'</code>, <code>WR'</code>, <code>M/IO'</code>, <code>ALE</code>, <code>DT/R'</code>, <code>DEN'</code>, <code>HOLD/HLDA</code> directly!</p>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-orange"><div class="box-lbl">BIU vs EU Split Architecture</div><p class="story-text"><strong>BIU (Bus Interface Unit):</strong> Computes 20-bit addresses, manages <code>AD0–AD15</code>/<code>A16–A19</code> muxed buses, and keeps the <strong>6-byte instruction prefetch queue</strong> fed.<br><strong>EU (Execution Unit):</strong> Fetches from queue, decodes instructions, runs the <strong>16-bit ALU</strong> &amp; updates 9 active Flags (<code>CF, PF, AF, ZF, SF, OF, IF, DF, TF</code>).</p></div>
+      <div class="card-box"><div class="box-lbl">Segmented Memory (Even/Odd Banks)</div><p class="story-text">1 MB space (<code>00000H–FFFFFH</code>) split into 64 KB segments. Even bytes sit in <strong>Low Bank (D0–D7, A0=0)</strong>; odd bytes sit in <strong>High Bank (D8–D15, BHE'=0)</strong> so 16-bit words fetch in 1 cycle!</p></div>
+      <div class="card-box is-mint"><div class="box-lbl">Flags Bit Legend</div><p class="story-text"><strong>Status (6):</strong> <code>CF</code> Carry · <code>PF</code> Parity · <code>AF</code> Aux · <code>ZF</code> Zero · <code>SF</code> Sign · <code>OF</code> Overflow.<br><strong>Control (3):</strong> <code>TF</code> Trap · <code>IF</code> Interrupt Enable · <code>DF</code> Direction.</p></div>
+    </div>
+  </div>
+</section>

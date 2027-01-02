@@ -1,0 +1,25 @@
+<section class="slide-frame" data-slide="15-fet-amps">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act II · Ch 7.1–7.3 · Signal Forge</span><h2 class="s-title">Small-Signal FET Amps & Cascades</h2><p class="s-sub">Transconductance gm, CS / CS w/ RS / CG / CD (Source Follower), Bode response & cascaded stages.</p></div>
+    <div class="s-pills"><span class="pill is-orange">Av ≈ −gm·RD</span><span class="pill is-violet">Cascade Gain</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live" id="fa-chip">COMMON SOURCE (CS)</span></div><canvas id="famp-canvas" class="crt-canvas"></canvas></div>
+      <div class="stim-bar">
+        <div class="btn-row"><button class="arc-btn is-sm is-active" data-famp="cs">CS</button><button class="arc-btn is-sm" data-famp="csrs">CS + RS</button><button class="arc-btn is-sm" data-famp="cg">CG</button><button class="arc-btn is-sm" data-famp="cd">CD (Follower)</button><button class="arc-btn is-sm" data-famp="casc">2-Stage Cascade</button></div>
+        <div class="stim-grp"><span class="stim-lbl">gm (mS)</span><input id="fa-gm" type="range" class="arc-range" min="10" max="80" value="35"><span id="fa-gmv" class="stim-val">3.5 mS</span></div>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="metric-grid">
+        <div class="metric"><small>Av</small><strong id="fa-av">—</strong></div>
+        <div class="metric"><small>Zi</small><strong id="fa-zi">—</strong></div>
+        <div class="metric"><small>Zo</small><strong id="fa-zo">—</strong></div>
+        <div class="metric"><small>fH</small><strong id="fa-fh">—</strong></div>
+      </div>
+      <div class="card-box is-orange"><div class="box-lbl">FET Amp Behavior</div><p class="story-text" id="fa-story"><strong>Common Source (CS):</strong> FET twin of CE — high voltage gain, <code>180°</code> phase shift, and huge input impedance <code>Zi ≈ RG</code>!</p></div>
+      <div class="card-box"><div class="box-lbl">Quick Comparison</div><p class="story-text"><strong>CS + unbypassed RS:</strong> <code>Av ≈ −gmRD/(1+gmRS)</code> — trades gain for linearity.<br><strong>CG:</strong> Low <code>Zi</code>, non-inverting, great RF bandwidth.<br><strong>CD (Source Follower):</strong> Unity buffer (<code>Av ≈ +1</code>, low <code>Zo</code>).</p></div>
+    </div>
+  </div>
+</section>

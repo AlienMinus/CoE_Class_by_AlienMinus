@@ -1,0 +1,25 @@
+<section class="slide-frame" data-slide="20-opamp-apps">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act IV · Ch 11.2–11.3 · Silicon Brain</span><h2 class="s-title">Op-Amp Lab: Inv, Non-Inv, Adder & Sub</h2><p class="s-sub">Live closed-loop analog math workbench with real-time ±12 V supply rail clipping!</p></div>
+    <div class="s-pills"><span class="pill is-ok">Analog Math</span><span class="pill is-rose">±12 V Rails</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live" id="oa-chip">INVERTING</span><span class="crt-chip" id="oa-clip">LINEAR</span></div><canvas id="opamp-canvas" class="crt-canvas"></canvas></div>
+      <div class="stim-bar">
+        <div class="btn-row"><button class="arc-btn is-sm is-active" data-oa="inv">Inverting</button><button class="arc-btn is-sm" data-oa="noninv">Non-Inverting</button><button class="arc-btn is-sm" data-oa="add">Adder</button><button class="arc-btn is-sm" data-oa="sub">Subtractor</button></div>
+        <div class="stim-grp"><span class="stim-lbl">Rf (kΩ)</span><input id="oa-rf" type="range" class="arc-range" min="1" max="20" value="5"><span id="oa-rfv" class="stim-val">5 kΩ</span></div>
+        <div class="stim-grp"><span class="stim-lbl">V1 (V)</span><input id="oa-v1" type="range" class="arc-range" min="-50" max="50" value="20"><span id="oa-v1v" class="stim-val">2.0 V</span></div>
+        <div class="stim-grp"><span class="stim-lbl">V2 (V)</span><input id="oa-v2" type="range" class="arc-range" min="-50" max="50" value="10"><span id="oa-v2v" class="stim-val">1.0 V</span></div>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="metric-grid">
+        <div class="metric"><small>Formula</small><strong id="oa-eq" style="font-size:0.7rem;">−Rf/R1·V1</strong></div>
+        <div class="metric"><small>Vout (DC)</small><strong id="oa-vo">-5.00 V</strong></div>
+      </div>
+      <div class="card-box is-sky"><div class="box-lbl">Closed-Loop Equations (R1 = 2 kΩ)</div><p class="story-text"><strong>Inverting:</strong> <code>Vo = −(Rf/R1)·V1</code><br><strong>Non-Inverting:</strong> <code>Vo = (1 + Rf/R1)·V1</code><br><strong>Adder (Summing):</strong> <code>Vo = −(Rf/R1)·(V1 + V2)</code><br><strong>Subtractor (Diff):</strong> <code>Vo = (Rf/R1)·(V2 − V1)</code></p></div>
+      <div class="card-box is-rose"><div class="box-lbl">Watch Rail Clipping!</div><p class="story-text">Crank <code>Rf</code> or <code>V1</code> high enough and the wave flattens at <code>±12 V</code> — an Op-Amp can NEVER output more voltage than its power supply rails!</p></div>
+    </div>
+  </div>
+</section>

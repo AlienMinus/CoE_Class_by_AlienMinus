@@ -1,0 +1,37 @@
+<section class="slide-frame" data-slide="02-semiconductors">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act I · Ch 1.1 · Crystal Foundry</span><h2 class="s-title">Semiconductors, Doping & Energy Bands</h2><p class="s-sub">Conductors, insulators, intrinsic vs extrinsic (N/P-type), energy band theory & Fermi level.</p></div>
+    <div class="s-pills"><span class="pill is-orange">Eg ≈ 1.1 eV (Si)</span><span class="pill is-sky">Fermi Level Ef</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live" id="semi-chip">SILICON</span><span class="crt-chip" id="semi-eg">Eg = 1.12 eV</span></div><canvas id="band-canvas" class="crt-canvas"></canvas></div>
+      <div class="stim-bar">
+        <div class="btn-row">
+          <button class="arc-btn is-sm" data-mat="cond">Conductor</button>
+          <button class="arc-btn is-sm is-active" data-mat="si">Si (Intrinsic)</button>
+          <button class="arc-btn is-sm" data-mat="ge">Ge</button>
+          <button class="arc-btn is-sm" data-mat="ins">Insulator</button>
+        </div>
+        <div class="stim-grp"><span class="stim-lbl">Doping (P ↔ N)</span><input id="band-dope" type="range" class="arc-range" min="-100" max="100" value="0"><span id="band-dope-v" class="stim-val">0</span></div>
+        <div class="stim-grp"><span class="stim-lbl">Temp K</span><input id="band-temp" type="range" class="arc-range" min="150" max="500" value="300"><span id="band-temp-v" class="stim-val">300 K</span></div>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-orange"><div class="box-lbl">Story Beat · Awakening Si</div><p class="story-text" id="band-story">Pure crystalline silicon locks valence electrons in covalent bonds at 0 K. Warm it to 300 K—a few leap across <strong>1.12 eV</strong> to conduct!</p></div>
+      <div class="metric-grid">
+        <div class="metric"><small>Type</small><strong id="band-type">Intrinsic</strong></div>
+        <div class="metric"><small>Majority</small><strong id="band-maj">n = p</strong></div>
+        <div class="metric"><small>Ef Position</small><strong id="band-ef">Mid-gap</strong></div>
+      </div>
+      <div class="card-box"><div class="box-lbl">Material Comparison</div>
+        <table class="spec-tbl"><thead><tr><th>Class</th><th>Bandgap Eg</th><th>σ (S/m)</th><th>Example</th></tr></thead><tbody>
+          <tr><td>Conductor</td><td>Overlap (0 eV)</td><td>~10⁷</td><td>Cu, Al, Ag</td></tr>
+          <tr><td>Semiconductor</td><td>0.67–1.4 eV</td><td>10⁻³–10³</td><td>Si, Ge, GaAs</td></tr>
+          <tr><td>Insulator</td><td>&gt; 5 eV</td><td>&lt; 10⁻¹⁰</td><td>Glass, SiO₂</td></tr>
+        </tbody></table>
+      </div>
+      <div class="card-box is-sky"><div class="box-lbl">N-Type vs P-Type Doping</div><p class="story-text"><strong>N-type (Donor, Group V):</strong> P, As, Sb add extra free electrons → <code>Ef</code> rises toward <code>Ec</code>.<br><strong>P-type (Acceptor, Group III):</strong> B, Al, Ga create mobile holes → <code>Ef</code> drops toward <code>Ev</code>.</p></div>
+    </div>
+  </div>
+</section>

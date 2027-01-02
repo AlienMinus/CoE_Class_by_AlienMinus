@@ -1,0 +1,22 @@
+<section class="slide-frame" data-slide="25-arith-comp">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act VI · Ch 16.1–16.2 · Logic Factory</span><h2 class="s-title">Adders, Multipliers & Magnitude Comparators</h2><p class="s-sub">4-bit Ripple-Carry Adder (HA/FA), Binary Multiplier partial products & comparator flags.</p></div>
+    <div class="s-pills"><span class="pill is-sky">4-Bit ALU</span><span class="pill is-ok">A &gt; B · A = B · A &lt; B</span></div>
+  </div>
+  <div class="lab-grid is-even">
+    <div class="info-col">
+      <div class="card-box is-dark"><div class="box-lbl">Toggle 4-Bit Inputs (MSB → LSB)</div>
+        <div class="bit-row" style="margin-top:4px;"><span class="mono" style="color:#94a3b8;width:38px;">A =</span><span id="alu-a" class="bit-row"></span><span id="alu-ad" class="mono" style="color:#fde047;font-size:0.78rem;font-weight:800;">(5)</span></div>
+        <div class="bit-row" style="margin-top:6px;"><span class="mono" style="color:#94a3b8;width:38px;">B =</span><span id="alu-b" class="bit-row"></span><span id="alu-bd" class="mono" style="color:#38bdf8;font-size:0.78rem;font-weight:800;">(3)</span></div>
+      </div>
+      <div class="card-box is-mint"><div class="box-lbl">Ripple-Carry Adder (HA + 3×FA)</div><p id="alu-sum" class="mono" style="font-size:0.9rem;font-weight:800;">Sum = 01000 (8)</p><small id="alu-cin" class="mono" style="font-size:0.6rem;color:var(--muted);">Carry Out = 0</small></div>
+      <div class="card-box is-yellow"><div class="box-lbl">Magnitude Comparator Outputs</div>
+        <div class="led-row" style="margin-top:4px;"><span id="cmp-gt" class="led-pill">A &gt; B</span><span id="cmp-eq" class="led-pill">A = B</span><span id="cmp-lt" class="led-pill">A &lt; B</span></div>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-orange"><div class="box-lbl">Binary Multiplier (Partial Products)</div><pre id="alu-mul" class="mono" style="font-size:0.72rem;line-height:1.5;font-weight:700;"></pre></div>
+      <div class="card-box"><div class="box-lbl">Half-Adder vs Full-Adder Equations</div><p class="story-text"><strong>Half-Adder:</strong> <code>S = A ⊕ B</code>, <code>C = A·B</code><br><strong>Full-Adder:</strong> <code>S = A ⊕ B ⊕ Cin</code>, <code>Cout = AB + Cin(A⊕B)</code></p></div>
+    </div>
+  </div>
+</section>

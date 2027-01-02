@@ -1,0 +1,25 @@
+<section class="slide-frame" data-slide="10-bjt-smallsig">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act II · Ch 4.1 · Signal Forge</span><h2 class="s-title">Small-Signal Models: re & Hybrid (h)</h2><p class="s-sub">Linearizing a nonlinear BJT for tiny AC signals — re model, h-parameter equivalent, Zi & Zo.</p></div>
+    <div class="s-pills"><span class="pill is-sky">re = 26 mV / IE</span><span class="pill is-violet">hie = β·re</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live" id="ss-chip">re MODEL</span></div><canvas id="ss-canvas" class="crt-canvas"></canvas></div>
+      <div class="stim-bar">
+        <div class="btn-row"><button class="arc-btn is-sm is-active" data-ss="re">re Model</button><button class="arc-btn is-sm" data-ss="hyb">Hybrid (h-param)</button></div>
+        <div class="stim-grp"><span class="stim-lbl">IE (mA)</span><input id="ss-ie" type="range" class="arc-range" min="1" max="20" value="2"><span id="ss-iev" class="stim-val">2.0 mA</span></div>
+        <div class="stim-grp"><span class="stim-lbl">Beta β</span><input id="ss-b" type="range" class="arc-range" min="40" max="250" value="100"><span id="ss-bv" class="stim-val">100</span></div>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="metric-grid">
+        <div class="metric"><small>re</small><strong id="ss-re">13.0 Ω</strong></div>
+        <div class="metric"><small>hie ≈ β·re</small><strong id="ss-hie">1.30 kΩ</strong></div>
+        <div class="metric"><small>gm</small><strong id="ss-gm">76.9 mS</strong></div>
+      </div>
+      <div class="card-box is-sky"><div class="box-lbl">Hybrid Parameter Quartet</div><p class="story-text"><strong>hie:</strong> Input impedance (Ω)<br><strong>hre:</strong> Reverse voltage ratio (~10⁻⁴ ≈ 0)<br><strong>hfe:</strong> Forward AC current gain (≈ β)<br><strong>hoe:</strong> Output admittance (1/ro, S)</p></div>
+      <div class="card-box is-yellow"><div class="box-lbl">Why Small-Signal Works</div><p class="story-text">Zoom into a tiny curve segment around the Q-point — it looks straight! Replace DC supplies with AC ground and coupling caps with shorts.</p></div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,47 @@
+<section class="slide-frame" data-slide="39-8051-if">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act IX · ECPC3001 Mod IV (6 Hr) · 8051 Interfacing</span><h2 class="s-title">8051 Timers, Interrupts, 16×2 LCD &amp; Serial</h2><p class="s-sub">Live backlit 16×2 LCD simulator, Timer 1 baud-rate calculator, IE/IP interrupts &amp; sensor interfacing.</p></div>
+    <div class="s-pills"><span class="pill is-ok">Live 16×2 LCD</span><span class="pill is-orange">11.0592 MHz UART</span></div>
+  </div>
+  <div class="lab-grid is-even">
+    <div class="info-col">
+      <div class="card-box is-yellow">
+        <div class="box-lbl">Live 16×2 Character LCD Simulator (HD44780)</div>
+        <div id="lcd-disp" class="lcd-screen">HELLO COE CLASS!
+8051 LCD READY _</div>
+        <div class="btn-row" style="margin-top:6px;">
+          <input id="lcd-l1" class="arc-input" maxlength="16" value="HELLO COE CLASS!" style="flex:1;min-width:130px;">
+          <input id="lcd-l2" class="arc-input" maxlength="16" value="8051 LCD READY _" style="flex:1;min-width:130px;">
+        </div>
+        <div class="btn-row" style="margin-top:4px;">
+          <button class="arc-btn is-sm is-mint" data-lcdp="HELLO COE CLASS!|8051 LCD READY _">Greeting</button>
+          <button class="arc-btn is-sm is-sky" data-lcdp="TEMP: 26.4 C|HUMIDITY: 54%">Sensor</button>
+          <button class="arc-btn is-sm is-orange" data-lcdp="CMD: 0x38 0x0C|RS=0 EN=PULSE">Init Cmd</button>
+        </div>
+      </div>
+      <div class="card-box"><div class="box-lbl">Control Pins (RS, RW, EN)</div><p class="story-text"><code>RS=0</code> sends commands (<code>0x38</code> 2-line, <code>0x0C</code> display ON, <code>0x01</code> clear); <code>RS=1</code> sends ASCII data bytes clocked on falling <code>EN</code> edge!</p></div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-sky">
+        <div class="box-lbl">Timer 1 Serial Baud Calculator (Mode 2 Auto-Reload)</div>
+        <div class="btn-row" style="margin:4px 0;">
+          <button class="arc-btn is-sm is-active" data-baud="9600">9600 bps</button>
+          <button class="arc-btn is-sm" data-baud="4800">4800 bps</button>
+          <button class="arc-btn is-sm" data-baud="2400">2400 bps</button>
+          <button class="arc-btn is-sm" data-baud="1200">1200 bps</button>
+        </div>
+        <p id="baud-out" class="mono" style="font-size:0.74rem;font-weight:800;">TH1 = 253 (0xFD / -3) · SCON = 0x50 · TMOD = 0x20</p>
+        <p class="story-text">Why <strong>11.0592 MHz</strong>? Dividing by <code>12 × 32 = 384</code> gives exact <code>28,800 Hz</code> — zero UART baud error!</p>
+      </div>
+      <div class="card-box is-rose"><div class="box-lbl">8051 Interrupt Vector Table (IE &amp; IP)</div>
+        <table class="spec-tbl"><thead><tr><th>Priority</th><th>Source</th><th>Vector</th><th>Flag</th></tr></thead><tbody>
+          <tr><td>1 (High)</td><td>External INT0'</td><td>0003H</td><td>IE0</td></tr>
+          <tr><td>2</td><td>Timer 0</td><td>000BH</td><td>TF0</td></tr>
+          <tr><td>3</td><td>External INT1'</td><td>0013H</td><td>IE1</td></tr>
+          <tr><td>4</td><td>Timer 1</td><td>001BH</td><td>TF1</td></tr>
+          <tr><td>5</td><td>Serial (UART)</td><td>0023H</td><td>RI / TI</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+</section>

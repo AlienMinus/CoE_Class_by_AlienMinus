@@ -1,0 +1,38 @@
+<section class="slide-frame" data-slide="30-registers">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act VII · Ch 21.1–21.2 · Clockwork Citadel</span><h2 class="s-title">Shift Registers: SISO, SIPO, PISO, PIPO</h2><p class="s-sub">Interactive 4-bit LED register supporting serial shifting, parallel loading & all 4 modes.</p></div>
+    <div class="s-pills"><span class="pill is-ok">4 Modes Live</span><span class="pill is-sky">SPI / UART Core</span></div>
+  </div>
+  <div class="lab-grid is-even">
+    <div class="info-col">
+      <div class="btn-row">
+        <button class="arc-btn is-sm is-active" data-reg="siso">SISO</button>
+        <button class="arc-btn is-sm" data-reg="sipo">SIPO</button>
+        <button class="arc-btn is-sm" data-reg="piso">PISO</button>
+        <button class="arc-btn is-sm" data-reg="pipo">PIPO</button>
+      </div>
+      <div class="card-box is-dark">
+        <div class="box-lbl">4-Bit Shift Register Stages</div>
+        <div class="led-row" id="reg-leds" style="margin:6px 0;"></div>
+        <div class="btn-row">
+          <button id="reg-sin" class="arc-btn is-sm is-yellow">Serial In = 1</button>
+          <button id="reg-shift" class="arc-btn is-sm is-orange">↑ Shift Right</button>
+          <button id="reg-load" class="arc-btn is-sm is-sky">Load 1011</button>
+          <button id="reg-clr" class="arc-btn is-sm is-rose">Clear</button>
+        </div>
+        <p id="reg-out" class="mono" style="font-size:0.7rem;color:#86efac;margin-top:8px;">Serial Out (Q0): 0</p>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-sky"><div class="box-lbl">Active Mode Story</div><p class="story-text" id="reg-desc"><strong>SISO (Serial-In Serial-Out):</strong> Bits march through one flip-flop per clock edge — ideal for digital time delay lines!</p></div>
+      <div class="card-box"><div class="box-lbl">Where Shift Registers Live</div>
+        <table class="spec-tbl"><thead><tr><th>Mode</th><th>Use Case</th><th>Clock Latency</th></tr></thead><tbody>
+          <tr><td>SISO</td><td>Digital delay line</td><td>N clocks</td></tr>
+          <tr><td>SIPO</td><td>74HC595 LED expander</td><td>N clocks in, instant out</td></tr>
+          <tr><td>PISO</td><td>UART/SPI serializer</td><td>1 load + N shifts</td></tr>
+          <tr><td>PIPO</td><td>CPU data buffer</td><td>1 clock</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+</section>

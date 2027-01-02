@@ -1,0 +1,39 @@
+<section class="slide-frame" data-slide="35-8086-asm">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act IX · ECPC3001 Mod I (7 Hr) · 8086 Programming</span><h2 class="s-title">8086 Addressing, Instructions &amp; Interrupts</h2><p class="s-sub">Machine format, addressing modes, assembler directives, live ASM stepper &amp; IVT handling.</p></div>
+    <div class="s-pills"><span class="pill is-ok">Live ASM Stepper</span><span class="pill is-violet">IVT 00000H–003FFH</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="info-col">
+      <div class="card-box is-dark">
+        <div class="box-lbl">Interactive 8086 Assembly Stepper<span id="asm-pc" style="color:#fde047;">LINE 0 / 5</span></div>
+        <pre id="asm-code" class="mono" style="font-size:0.7rem;line-height:1.58;color:#cbd5e1;"></pre>
+        <div class="btn-row" style="margin-top:6px;">
+          <button id="asm-step" class="arc-btn is-sm is-orange">▶ Step Instruction</button>
+          <button id="asm-rst" class="arc-btn is-sm">Reset</button>
+        </div>
+        <div class="reg-grid" style="margin-top:8px;">
+          <div class="reg-box is-hi"><small>AX</small><strong id="asm-ax">0000H</strong></div>
+          <div class="reg-box"><small>BX</small><strong id="asm-bx">0000H</strong></div>
+          <div class="reg-box"><small>CX</small><strong id="asm-cx">0000H</strong></div>
+          <div class="reg-box"><small>FLAGS</small><strong id="asm-fl">ZF=0 CF=0</strong></div>
+        </div>
+      </div>
+      <div class="card-box is-sky"><div class="box-lbl">Machine Instruction Format (1–6 Bytes)</div><p class="mono" style="font-size:0.65rem;font-weight:700;">[ Opcode (6b) | D | W ] [ Mod (2b) | Reg (3b) | R/M (3b) ] [ Disp ] [ Data ]</p><p class="story-text"><code>D=1</code> → Reg is destination; <code>W=1</code> → 16-bit word operation; <code>Mod</code> selects register vs memory displacement.</p></div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-yellow"><div class="box-lbl">Addressing Modes Explorer</div>
+        <div class="btn-row" style="margin-bottom:4px;">
+          <button class="arc-btn is-sm is-active" data-am="imm">Immediate</button>
+          <button class="arc-btn is-sm" data-am="reg">Register</button>
+          <button class="arc-btn is-sm" data-am="dir">Direct</button>
+          <button class="arc-btn is-sm" data-am="ind">Reg Indirect</button>
+          <button class="arc-btn is-sm" data-am="bi">Based-Indexed</button>
+        </div>
+        <p id="am-desc" class="story-text"><strong>Immediate:</strong> Operand lives right inside the instruction — <code>MOV AX, 1234H</code> (zero extra memory read!).</p>
+      </div>
+      <div class="card-box"><div class="box-lbl">Key Assembler Directives &amp; Groups</div><p class="story-text"><strong>Directives:</strong> <code>DB, DW, DD</code> · <code>EQU</code> · <code>ORG</code> · <code>ASSUME</code> · <code>SEGMENT/ENDS</code> · <code>PROC/ENDP</code> · <code>END</code>.<br><strong>Groups:</strong> Data Transfer, Arithmetic, Logical, Shift/Rotate, String (<code>MOVSB</code>), Branch &amp; Control.</p></div>
+      <div class="card-box is-rose"><div class="box-lbl">Interrupt Vector Table (256 Types · 1 KB)</div><p class="story-text">Each interrupt stores <code>IP:CS</code> (4 bytes at <code>type × 4</code>).<br><strong>Hardware:</strong> <code>NMI</code> (Type 2, edge) · <code>INTR</code> (maskable).<br><strong>Software:</strong> <code>INT 0</code> (Div/0) · <code>INT 3</code> (Breakpoint) · <code>INT 21H</code> (DOS).</p></div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,31 @@
+<section class="slide-frame" data-slide="05-rectifiers">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act I · Ch 1.4 · Crystal Foundry</span><h2 class="s-title">Rectifier Circuits: Ripple, η & PIV</h2><p class="s-sub">Half-wave, center-tap full-wave & bridge rectifiers with optional capacitor smoothing.</p></div>
+    <div class="s-pills"><span class="pill is-ok">Bridge η = 81.2%</span><span class="pill is-sky">γ = 0.482</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live" id="rect-chip">BRIDGE</span><span class="crt-chip">Vin (dashed) · Vout (solid)</span></div><canvas id="rect-canvas" class="crt-canvas"></canvas></div>
+      <div class="stim-bar">
+        <div class="btn-row"><button class="arc-btn is-sm" data-rect="hw">Half-Wave</button><button class="arc-btn is-sm" data-rect="ct">Full-Wave CT</button><button class="arc-btn is-sm is-active" data-rect="br">Bridge</button><button class="arc-btn is-sm" id="rect-cap-btn">Filter Cap: OFF</button></div>
+        <div class="stim-grp"><span class="stim-lbl">Vm (V)</span><input id="rect-vm" type="range" class="arc-range" min="5" max="30" value="12"><span id="rect-vmv" class="stim-val">12 V</span></div>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="metric-grid">
+        <div class="metric"><small>Vdc</small><strong id="rect-vdc">—</strong></div>
+        <div class="metric"><small>Ripple γ</small><strong id="rect-gam">—</strong></div>
+        <div class="metric"><small>Efficiency η</small><strong id="rect-eta">—</strong></div>
+        <div class="metric"><small>PIV</small><strong id="rect-piv">—</strong></div>
+      </div>
+      <div class="card-box"><div class="box-lbl">Rectifier Comparison</div>
+        <table class="spec-tbl"><thead><tr><th>Topology</th><th>Diodes</th><th>Vdc</th><th>γ</th><th>η max</th><th>PIV</th></tr></thead><tbody>
+          <tr><td>Half-Wave</td><td>1</td><td>Vm/π</td><td>1.21</td><td>40.6%</td><td>Vm</td></tr>
+          <tr><td>Center-Tap</td><td>2</td><td>2Vm/π</td><td>0.482</td><td>81.2%</td><td>2Vm</td></tr>
+          <tr><td>Bridge</td><td>4</td><td>2Vm/π</td><td>0.482</td><td>81.2%</td><td>Vm</td></tr>
+        </tbody></table>
+      </div>
+      <div class="card-box is-sky"><div class="box-lbl">Why Bridge Wins</div><p class="story-text">No expensive center-tap transformer needed, and every diode only faces <strong>half the PIV</strong> (<code>Vm</code> instead of <code>2Vm</code>) — ideal for mains chargers!</p></div>
+    </div>
+  </div>
+</section>

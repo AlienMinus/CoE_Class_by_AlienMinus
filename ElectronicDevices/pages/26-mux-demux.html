@@ -1,0 +1,30 @@
+<section class="slide-frame" data-slide="26-mux-demux">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act VI · Ch 17.1–17.5 · Logic Factory</span><h2 class="s-title">Decoder, Encoder, MUX, DEMUX & Codes</h2><p class="s-sub">Interactive signal routing matrix + Binary ↔ Gray & BCD code conversion.</p></div>
+    <div class="s-pills"><span class="pill is-orange">Data Selectors</span><span class="pill is-violet">Gray / BCD</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="info-col">
+      <div class="btn-row">
+        <button class="arc-btn is-sm is-active" data-mx="mux">4:1 MUX</button>
+        <button class="arc-btn is-sm" data-mx="demux">1:4 DEMUX</button>
+        <button class="arc-btn is-sm" data-mx="dec">2→4 Decoder</button>
+        <button class="arc-btn is-sm" data-mx="penc">4→2 Priority Enc</button>
+        <button class="arc-btn is-sm" data-mx="code">Bin ↔ Gray / BCD</button>
+      </div>
+      <div class="card-box is-dark" id="mx-panel" style="min-height:190px;justify-content:center;"></div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-sky"><div class="box-lbl">How It Works</div><p class="story-text" id="mx-desc"><strong>4:1 Multiplexer:</strong> Uses 2 select lines (<code>S1, S0</code>) to funnel one of 4 input channels (<code>I0–I3</code>) onto a single output wire!</p></div>
+      <div class="card-box"><div class="box-lbl">Quick Selection Guide</div>
+        <table class="spec-tbl"><thead><tr><th>Block</th><th>In → Out</th><th>Real Use</th></tr></thead><tbody>
+          <tr><td>Decoder</td><td>n → 2ⁿ</td><td>7-seg display, RAM row select</td></tr>
+          <tr><td>Priority Enc</td><td>2ⁿ → n</td><td>CPU interrupt controller</td></tr>
+          <tr><td>MUX</td><td>2ⁿ → 1</td><td>Sensor sharing, logic synth</td></tr>
+          <tr><td>DEMUX</td><td>1 → 2ⁿ</td><td>Serial data distributor</td></tr>
+          <tr><td>Gray Code</td><td>1-bit step</td><td>Rotary encoder glitch-free!</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,26 @@
+<section class="slide-frame" data-slide="17-oscillators">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act III · Ch 9.1–9.2 · Echo Chamber</span><h2 class="s-title">Oscillators & Barkhausen Criterion</h2><p class="s-sub">Positive feedback self-start, |Aβ| = 1 & ∠Aβ = 0°/360° — Wien Bridge, RC Phase Shift & Crystal.</p></div>
+    <div class="s-pills"><span class="pill is-orange">Game: Ignite Sine!</span><span class="pill is-sky">f₀ = 1/(2πRC√…)</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip" id="osc-chip">DAMPED</span></div><canvas id="osc-canvas" class="crt-canvas"></canvas></div>
+      <div class="stim-bar">
+        <div class="btn-row"><button class="arc-btn is-sm is-active" data-osc="wien">Wien Bridge (|A|=3)</button><button class="arc-btn is-sm" data-osc="rc">RC Phase Shift (|A|=29)</button><button class="arc-btn is-sm" data-osc="xtal">Crystal (Quartz)</button></div>
+        <div class="stim-grp"><span class="stim-lbl">Loop |Aβ|</span><input id="osc-ab" type="range" class="arc-range" min="40" max="160" value="75"><span id="osc-abv" class="stim-val">0.75</span></div>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-yellow"><div class="box-lbl">Barkhausen Status</div><p class="story-text" id="osc-status"><strong>Under-damped!</strong> Increase loop gain <code>|Aβ|</code> until it hits <strong>1.00</strong> — watch the sine wave sustain forever without dying out or clipping!</p></div>
+      <div class="card-box"><div class="box-lbl">Oscillator Trio</div>
+        <table class="spec-tbl"><thead><tr><th>Type</th><th>Phase Net</th><th>Min Gain</th><th>f₀ Formula</th></tr></thead><tbody>
+          <tr><td>Wien Bridge</td><td>Lead-Lag</td><td>A ≥ 3</td><td>1 / (2πRC)</td></tr>
+          <tr><td>RC Phase Shift</td><td>3× 60° RC</td><td>A ≥ 29</td><td>1 / (2πRC√6)</td></tr>
+          <tr><td>Crystal</td><td>Piezo Quartz</td><td>High Q!</td><td>Ultra-stable MHz</td></tr>
+        </tbody></table>
+      </div>
+      <div class="card-box is-sky"><div class="box-lbl">Story Beat · Heartbeat</div><p class="story-text">Every clock pulse inside your laptop, watch, and Wi-Fi radio starts from tiny thermal noise amplified by a <strong>Barkhausen-tuned oscillator</strong>!</p></div>
+    </div>
+  </div>
+</section>

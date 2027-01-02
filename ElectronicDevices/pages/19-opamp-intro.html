@@ -1,0 +1,27 @@
+<section class="slide-frame" data-slide="19-opamp-intro">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act IV · Ch 11.1 · Silicon Brain</span><h2 class="s-title">Op-Amp 3D DIP-8 & Virtual Ground</h2><p class="s-sub">Ideal vs practical Op-Amp characteristics, open-loop vs closed-loop & virtual ground concept.</p></div>
+    <div class="s-pills"><span class="pill is-violet">LM741 DIP-8</span><span class="pill is-sky">V− ≈ V+</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live">3D DIP-8 OP-AMP</span></div><div id="opamp-3d" class="crt-host"></div><div class="crt-actions"><button id="op-cut-btn" class="arc-btn is-sm is-yellow">Cutaway Die</button></div><span class="crt-hint">Orbit DIP-8 · Inspect silicon die</span></div>
+      <div class="stim-bar">
+        <div class="btn-row"><button class="arc-btn is-sm is-active" data-opmode="ideal">Ideal Op-Amp</button><button class="arc-btn is-sm" data-opmode="real">Practical (LM741)</button></div>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-violet"><div class="box-lbl">Ideal vs Practical Parameters</div>
+        <table class="spec-tbl"><thead><tr><th>Parameter</th><th>Ideal</th><th>Practical (741)</th></tr></thead><tbody>
+          <tr><td>Open-Loop Gain AOL</td><td>∞</td><td>~10⁵ (100 dB)</td></tr>
+          <tr><td>Input Impedance Zi</td><td>∞</td><td>~2 MΩ (FET: TΩ)</td></tr>
+          <tr><td>Output Impedance Zo</td><td>0 Ω</td><td>~75 Ω</td></tr>
+          <tr><td>Bandwidth</td><td>∞</td><td>1 MHz GBW</td></tr>
+          <tr><td>CMRR</td><td>∞</td><td>~90 dB</td></tr>
+          <tr><td>Slew Rate</td><td>∞</td><td>0.5 V/µs</td></tr>
+        </tbody></table>
+      </div>
+      <div class="card-box is-yellow"><div class="box-lbl">Two Golden Rules (Negative Feedback)</div><p class="story-text">1. <strong>Zero input current:</strong> <code>I+ = I− = 0 A</code> (huge <code>Zi</code>).<br>2. <strong>Virtual short / ground:</strong> <code>V− ≈ V+</code> (infinite open-loop gain drives the difference to zero!).</p></div>
+    </div>
+  </div>
+</section>

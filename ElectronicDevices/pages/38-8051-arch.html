@@ -1,0 +1,31 @@
+<section class="slide-frame" data-slide="38-8051-arch">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act IX · ECPC3001 Mod III (6 Hr) · 8051 Core</span><h2 class="s-title">8051 Architecture, Memory, ASM &amp; Embedded C</h2><p class="s-sub">Harvard 4 KB ROM / 128 B RAM / SFR map, stack, Ports P0–P3 &amp; side-by-side ASM vs Embedded C.</p></div>
+    <div class="s-pills"><span class="pill is-ok">Single-Chip µC</span><span class="pill is-sky">ASM ↔ Embedded C</span></div>
+  </div>
+  <div class="lab-grid is-even">
+    <div class="info-col">
+      <div class="card-box is-sky"><div class="box-lbl">8051 Key Specs &amp; Internal RAM Map (128 B)</div>
+        <table class="spec-tbl"><thead><tr><th>Region</th><th>Address</th><th>Purpose</th></tr></thead><tbody>
+          <tr><td>Register Banks 0–3</td><td>00H – 1FH</td><td>R0–R7 (4 switchable banks)</td></tr>
+          <tr><td>Bit-Addressable</td><td>20H – 2FH</td><td>128 single bits (00H–7FH)</td></tr>
+          <tr><td>Scratchpad RAM</td><td>30H – 7FH</td><td>General vars &amp; Stack (SP=07H)</td></tr>
+          <tr><td>SFRs</td><td>80H – FFH</td><td>P0–P3, ACC, B, PSW, TMOD, SBUF</td></tr>
+          <tr><td>On-Chip ROM</td><td>0000H–0FFFH</td><td>4 KB Flash / Program memory</td></tr>
+        </tbody></table>
+      </div>
+      <div class="card-box is-yellow"><div class="box-lbl">I/O Ports P0 – P3 (40-Pin DIP)</div><p class="story-text"><strong>P0:</strong> Open-drain (needs pull-ups), muxed <code>AD0–AD7</code>.<br><strong>P1:</strong> Pure general-purpose bidirectional I/O.<br><strong>P2:</strong> High address byte <code>A8–A15</code> or I/O.<br><strong>P3:</strong> Alt functions — <code>RXD/TXD, INT0'/INT1', T0/T1, WR'/RD'</code>.</p></div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-dark">
+        <div class="box-lbl">8051 Instruction Set: ASM vs Embedded C</div>
+        <div class="btn-row" style="margin:4px 0;">
+          <button class="arc-btn is-sm is-active" data-c51="asm">Assembly (ASM)</button>
+          <button class="arc-btn is-sm" data-c51="c">Embedded C (Keil C51)</button>
+        </div>
+        <pre id="c51-code" class="mono" style="font-size:0.68rem;line-height:1.52;color:#86efac;white-space:pre-wrap;"></pre>
+      </div>
+      <div class="card-box is-mint"><div class="box-lbl">5 Instruction Groups (8051)</div><p class="story-text"><strong>Data Transfer</strong> (<code>MOV, MOVX, MOVC, PUSH/POP</code>) · <strong>Arithmetic</strong> (<code>ADD, SUBB, MUL AB, DIV AB</code>) · <strong>Logical</strong> (<code>ANL, ORL, XRL, RL</code>) · <strong>Branching</strong> (<code>SJMP, LJMP, DJNZ, CJNE</code>) · <strong>Bit Ops</strong> (<code>SETB, CLR, JB, CPL</code>).</p></div>
+    </div>
+  </div>
+</section>

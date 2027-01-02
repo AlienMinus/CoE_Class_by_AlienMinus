@@ -1,0 +1,26 @@
+<section class="slide-frame" data-slide="03-carrier-flow">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act I · Ch 1.2 · Crystal Foundry</span><h2 class="s-title">Current Flow: Drift vs Diffusion</h2><p class="s-sub">Electron & hole concentration, carrier mobility (µn, µp), drift current, diffusion current & conductivity.</p></div>
+    <div class="s-pills"><span class="pill is-sky">J = Jdrift + Jdiff</span><span class="pill is-ok">σ = q(nµn + pµp)</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live" id="flow-chip">DRIFT</span><span class="crt-chip">BLUE e⁻ · RED h⁺</span></div><canvas id="flow-canvas" class="crt-canvas"></canvas></div>
+      <div class="stim-bar">
+        <div class="btn-row"><button class="arc-btn is-sm is-active" data-flow="drift">Drift (E-Field)</button><button class="arc-btn is-sm" data-flow="diff">Diffusion (Gradient)</button><button class="arc-btn is-sm" data-flow="both">Both</button></div>
+        <div class="stim-grp"><span class="stim-lbl">Drive Strength</span><input id="flow-drv" type="range" class="arc-range" min="0" max="100" value="65"><span id="flow-drv-v" class="stim-val">65%</span></div>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-yellow"><div class="box-lbl">Live Carrier Telemetry</div>
+        <div class="metric-grid">
+          <div class="metric"><small>J_drift</small><strong id="flow-jd">—</strong></div>
+          <div class="metric"><small>J_diff</small><strong id="flow-jf">—</strong></div>
+          <div class="metric"><small>σ (S/m)</small><strong id="flow-sig">—</strong></div>
+        </div>
+      </div>
+      <div class="card-box"><div class="box-lbl">Drift vs Diffusion</div><p class="story-text"><strong>Drift Current:</strong> Electric field <code>E</code> pushes free carriers (like gravity pulling water downhill): <code>J = q(nµn + pµp)E</code>.<br><strong>Diffusion Current:</strong> Carriers spread from high to low concentration (like ink in water): <code>Jn = qDn dn/dx</code>.</p></div>
+      <div class="card-box is-mint"><div class="box-lbl">Mobility Insight (Silicon @ 300 K)</div><p class="story-text">Electrons move ~<strong>3× faster</strong> than holes! <code>µn ≈ 1350 cm²/Vs</code> vs <code>µp ≈ 480 cm²/Vs</code>. That is why NPN transistors and NMOS FETs are faster than PNP / PMOS.</p></div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,25 @@
+<section class="slide-frame" data-slide="27-parity">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act VI · Ch 18.1–18.2 · Logic Factory</span><h2 class="s-title">Parity Generators, Checkers & Bit-Flip Game</h2><p class="s-sub">Even & odd parity generation, wire-noise injection & real-time error detection.</p></div>
+    <div class="s-pills"><span class="pill is-ok">XOR Trees</span><span class="pill is-rose">Game: Catch Errors</span></div>
+  </div>
+  <div class="lab-grid is-even">
+    <div class="info-col">
+      <div class="card-box is-dark"><div class="box-lbl">1) Transmitter — 4-Bit Data + Parity Bit</div>
+        <div class="btn-row" style="margin-bottom:6px;"><button class="arc-btn is-sm is-active" data-par="even">Even Parity</button><button class="arc-btn is-sm" data-par="odd">Odd Parity</button></div>
+        <div class="bit-row"><span id="par-tx" class="bit-row"></span><span class="mono" style="color:#fde047;">| P =</span><span id="par-bit" class="led-pill is-warn">0</span></div>
+      </div>
+      <div class="card-box is-rose"><div class="box-lbl">2) Noisy Channel — Inject Bit Flips!</div>
+        <div class="btn-row"><button id="par-flip1" class="arc-btn is-sm is-rose">⚡ Flip 1 Random Bit</button><button id="par-flip2" class="arc-btn is-sm is-orange">⚡⚡ Flip 2 Bits (Trick!)</button><button id="par-rst" class="arc-btn is-sm">Reset Wire</button></div>
+        <div class="bit-row" style="margin-top:8px;" id="par-rx"></div>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-yellow"><div class="box-lbl">3) Receiver Parity Checker Output</div>
+        <p id="par-status" class="mono" style="font-size:0.86rem;font-weight:800;">✓ CLEAN FRAME (0 errors detected)</p>
+        <p class="story-text" id="par-exp">Total 1s received is even — matches Even Parity rule.</p>
+      </div>
+      <div class="card-box is-sky"><div class="box-lbl">Why Single Parity Isn’t Enough</div><p class="story-text">Parity detects <strong>any odd number</strong> of flipped bits (1, 3, 5…). If noise flips <strong>2 bits at once</strong>, the parity looks valid again — which is why real networks upgrade to <strong>CRC / Hamming Codes</strong>!</p></div>
+    </div>
+  </div>
+</section>

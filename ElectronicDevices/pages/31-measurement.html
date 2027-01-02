@@ -1,0 +1,20 @@
+<section class="slide-frame" data-slide="31-measurement">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act VIII · Ch 22.1–22.2 · Signal Horizon</span><h2 class="s-title">Measuring Instruments: Accuracy vs Precision</h2><p class="s-sub">Instrument characteristics, sensitivity, resolution & error types via an interactive dartboard!</p></div>
+    <div class="s-pills"><span class="pill is-ok">Interactive Target</span><span class="pill is-orange">Error Analysis</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live" id="ms-chip">HIGH ACC · HIGH PREC</span></div><canvas id="ms-canvas" class="crt-canvas"></canvas></div>
+      <div class="stim-bar">
+        <div class="stim-grp"><span class="stim-lbl">Systematic Bias</span><input id="ms-bias" type="range" class="arc-range" min="0" max="100" value="10"><span id="ms-bv" class="stim-val">10%</span></div>
+        <div class="stim-grp"><span class="stim-lbl">Random Spread</span><input id="ms-spr" type="range" class="arc-range" min="5" max="100" value="14"><span id="ms-sv" class="stim-val">14%</span></div>
+        <button id="ms-fire" class="arc-btn is-sm is-orange">Re-Throw 10 Shots</button>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-yellow"><div class="box-lbl">Key Measurement Concepts</div><p class="story-text"><strong>Accuracy:</strong> Closeness to the TRUE value (bullseye center).<br><strong>Precision:</strong> Repeatability / tight clustering of readings.<br><strong>Sensitivity:</strong> Output change ÷ input change (<code>ΔO / ΔI</code>).<br><strong>Resolution:</strong> Smallest detectable increment (e.g., <code>0.001 V</code> on a DMM).</p></div>
+      <div class="card-box is-rose"><div class="box-lbl">3 Classes of Errors</div><p class="story-text"><strong>Gross Errors:</strong> Human reading/wiring mistakes.<br><strong>Systematic Errors:</strong> Calibration offset, loading effect, drift.<br><strong>Random Errors:</strong> Thermal noise & unpredictable jitter (reduced by averaging!).</p></div>
+    </div>
+  </div>
+</section>

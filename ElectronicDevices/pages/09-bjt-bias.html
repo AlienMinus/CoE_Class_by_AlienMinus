@@ -1,0 +1,24 @@
+<section class="slide-frame" data-slide="09-bjt-bias">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act II · Ch 3.1–3.2 · Signal Forge</span><h2 class="s-title">DC Biasing, Load Line & Q-Point Stability</h2><p class="s-sub">Fixed, Emitter, Voltage-Divider & Collector-Feedback biasing + thermal runaway defense.</p></div>
+    <div class="s-pills"><span class="pill is-ok">Best: Voltage-Divider</span><span class="pill is-rose">Avoid Clipping!</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live" id="bias-chip">VOLTAGE-DIVIDER</span></div><canvas id="bias-canvas" class="crt-canvas"></canvas></div>
+      <div class="stim-bar">
+        <div class="btn-row"><button class="arc-btn is-sm" data-bias="fixed">Fixed</button><button class="arc-btn is-sm" data-bias="emitter">Emitter</button><button class="arc-btn is-sm is-active" data-bias="vdiv">V-Divider</button><button class="arc-btn is-sm" data-bias="cfb">V-Feedback</button></div>
+        <div class="stim-grp"><span class="stim-lbl">Temp °C</span><input id="bias-temp" type="range" class="arc-range" min="25" max="125" value="25"><span id="bias-tv" class="stim-val">25°C</span></div>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="metric-grid">
+        <div class="metric"><small>Stability S</small><strong id="bias-s">1.8</strong></div>
+        <div class="metric"><small>ICQ (mA)</small><strong id="bias-ic">—</strong></div>
+        <div class="metric"><small>VCEQ (V)</small><strong id="bias-vce">—</strong></div>
+      </div>
+      <div class="card-box is-orange"><div class="box-lbl">Thermal Runaway Check</div><p class="story-text" id="bias-desc"><strong>Voltage-Divider Bias:</strong> Lowest stability factor <code>S</code>! Keeps the Q-point rock-steady right at center of the DC load line even as <code>β</code> rises with heat.</p></div>
+      <div class="card-box"><div class="box-lbl">Stability Factor Definitions</div><p class="story-text"><code>S = ∂IC/∂ICO</code> (leakage drift)<br><code>S' = ∂IC/∂VBE</code> (VBE −2.5 mV/°C)<br><code>S'' = ∂IC/∂β</code> (transistor replacement swap)</p></div>
+    </div>
+  </div>
+</section>

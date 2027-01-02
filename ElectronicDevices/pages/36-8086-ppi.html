@@ -1,0 +1,26 @@
+<section class="slide-frame" data-slide="36-8086-ppi">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act IX · ECPC3001 Mod II (8 Hr) · 8086 Peripherals</span><h2 class="s-title">8255 PPI, 8253 Timer &amp; 8279 Keyboard/Display</h2><p class="s-sub">Live 8255 Control Word bit builder (Modes 0, 1, 2), 8253 PIT modes, 8279 &amp; I/O mapping.</p></div>
+    <div class="s-pills"><span class="pill is-orange">8255 CWR Builder</span><span class="pill is-sky">8253 · 8279</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="info-col">
+      <div class="card-box is-dark">
+        <div class="box-lbl">Live 8255 PPI Control Word Builder (I/O Mode: D7 = 1)</div>
+        <div class="bit-row" id="ppi-bits" style="margin:6px 0;"></div>
+        <p id="ppi-hex" class="mono" style="font-size:0.88rem;color:#86efac;font-weight:800;">Control Word = 80H (10000000B)</p>
+        <p id="ppi-desc" class="story-text" style="color:#cbd5e1;margin-top:4px;">Port A: Mode 0 OUT · Port B: Mode 0 OUT · Port C Upper/Lower: OUT.</p>
+      </div>
+      <div class="card-box is-sky"><div class="box-lbl">8255 Modes Summary</div><p class="story-text"><strong>Mode 0:</strong> Simple Basic I/O (no handshake).<br><strong>Mode 1:</strong> Strobed I/O with handshake signals (<code>STB', IBF, INTR</code>).<br><strong>Mode 2:</strong> Bidirectional Bus (Port A only — great for peripheral data buses).</p></div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-yellow"><div class="box-lbl">8253 Programmable Interval Timer (3× 16-Bit Counters)</div>
+        <div class="stim-grp"><span class="stim-lbl">Count N</span><input id="pit-n" type="range" class="arc-range" min="2" max="1000" value="250"><span id="pit-nv" class="stim-val">250</span></div>
+        <p id="pit-out" class="mono" style="font-size:0.72rem;font-weight:800;">With f_CLK = 1 MHz → Square Wave (Mode 3) = 4.00 kHz</p>
+        <p class="story-text">Modes: <strong>0</strong> Int on TC · <strong>1</strong> One-Shot · <strong>2</strong> Rate Gen · <strong>3</strong> Square Wave · <strong>4/5</strong> SW/HW Strobe.</p>
+      </div>
+      <div class="card-box"><div class="box-lbl">8279 Keyboard/Display Controller</div><p class="story-text">Hardware auto-scans up to <strong>64 keys</strong> (debounce + 8-byte FIFO) and refreshes <strong>16× 7-segment LEDs</strong>, freeing the 8086 CPU from busy polling!</p></div>
+      <div class="card-box is-mint"><div class="box-lbl">Memory-Mapped vs I/O-Mapped I/O</div><p class="story-text"><strong>Memory-Mapped:</strong> 20-bit address, any instruction (<code>MOV</code>), smaller RAM.<br><strong>I/O-Mapped (Isolated):</strong> 8/16-bit port (<code>IN/OUT</code>), full 1 MB RAM preserved!</p></div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,31 @@
+<section class="slide-frame" data-slide="37-8086-periph">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act IX · ECPC3001 Mod II (8 Hr) · Interfacing</span><h2 class="s-title">8259 PIC, 8251 USART, ADC/DAC &amp; Stepper</h2><p class="s-sub">Live rotating stepper motor coil sequence, priority interrupt triggers, USART &amp; ADC step size.</p></div>
+    <div class="s-pills"><span class="pill is-ok">Live Stepper Motor</span><span class="pill is-violet">8259 · 8251</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live" id="stp-chip">FULL-STEP (1001)</span><span class="crt-chip" id="stp-ang">0°</span></div><canvas id="stp-canvas" class="crt-canvas"></canvas></div>
+      <div class="stim-bar">
+        <div class="btn-row">
+          <button class="arc-btn is-sm" data-stp="wave">Wave (1-Coil)</button>
+          <button class="arc-btn is-sm is-active" data-stp="full">Full-Step (2-Coil)</button>
+          <button class="arc-btn is-sm" data-stp="half">Half-Step (8-Seq)</button>
+          <button id="stp-btn" class="arc-btn is-sm is-orange">↻ Step Rotor</button>
+          <button id="stp-dir" class="arc-btn is-sm">Dir: CW</button>
+        </div>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-rose"><div class="box-lbl">8259 PIC Priority Interrupt Demo (IR0 Highest → IR7 Lowest)</div>
+        <div class="btn-row" id="pic-btns"></div>
+        <p id="pic-out" class="mono" style="font-size:0.7rem;font-weight:800;margin-top:4px;">Active IRQ: None (CPU running main loop)</p>
+      </div>
+      <div class="card-box is-sky"><div class="box-lbl">8251 USART Serial Frame</div><p class="mono" style="font-size:0.65rem;font-weight:800;">[ START (0) | D0 D1 D2 D3 D4 D5 D6 D7 | PARITY | STOP (1) ]</p><p class="story-text">Supports both <strong>Async (UART)</strong> and <strong>Sync (USART)</strong> full-duplex serial links with RS-232 level shifting (MAX232).</p></div>
+      <div class="card-box is-yellow"><div class="box-lbl">ADC / DAC Step Resolution Calculator</div>
+        <div class="stim-grp"><span class="stim-lbl">Bits (n)</span><input id="adc-n" type="range" class="arc-range" min="4" max="12" value="8"><span id="adc-nv" class="stim-val">8-bit</span></div>
+        <p id="adc-out" class="mono" style="font-size:0.72rem;font-weight:800;">Vref = 5.0 V → 255 steps → 19.61 mV / LSB</p>
+      </div>
+    </div>
+  </div>
+</section>

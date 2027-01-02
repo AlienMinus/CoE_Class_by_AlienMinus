@@ -1,0 +1,39 @@
+<section class="slide-frame" data-slide="28-latches-ff">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act VII · Ch 19.1–19.4 · Clockwork Citadel</span><h2 class="s-title">Latches, Flip-Flops & Excitation Tables</h2><p class="s-sub">Combinational vs sequential memory, SR Latch, SR / D / JK / T & Master-Slave FFs + conversion.</p></div>
+    <div class="s-pills"><span class="pill is-ok">1-Bit Memory</span><span class="pill is-orange">Live Clock Pulse</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="info-col">
+      <div class="btn-row">
+        <button class="arc-btn is-sm is-active" data-ff="sr">SR Latch/FF</button>
+        <button class="arc-btn is-sm" data-ff="d">D FF</button>
+        <button class="arc-btn is-sm" data-ff="jk">JK FF</button>
+        <button class="arc-btn is-sm" data-ff="t">T FF</button>
+        <button class="arc-btn is-sm" data-ff="ms">Master-Slave JK</button>
+      </div>
+      <div class="card-box is-dark">
+        <div class="box-lbl">Interactive Flip-Flop State</div>
+        <div class="bit-row" id="ff-inputs"></div>
+        <div class="btn-row" style="margin-top:8px;">
+          <button id="ff-clk" class="arc-btn is-orange">↑ Pulse Clock Edge</button>
+          <span class="mono" style="color:#94a3b8;">Q =</span><span id="ff-q" class="led-pill">0</span>
+          <span class="mono" style="color:#94a3b8;">Q' =</span><span id="ff-qb" class="led-pill is-on">1</span>
+        </div>
+        <p id="ff-note" class="mono" style="font-size:0.68rem;color:#fde68a;margin-top:6px;">Set inputs and pulse ↑ CLK!</p>
+      </div>
+      <div class="card-box is-mint"><div class="box-lbl">FF Conversion Trick</div><p class="story-text"><strong>JK → D:</strong> Tie <code>J=D, K=D'</code>. · <strong>JK → T:</strong> Tie <code>J=K=T</code>. · <strong>Master-Slave:</strong> Two cascaded latches kill the race-around glitch!</p></div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-yellow"><div class="box-lbl" id="ff-tbl-lbl">Characteristic Table</div><table class="spec-tbl" id="ff-tbl"><thead></thead><tbody></tbody></table></div>
+      <div class="card-box is-sky"><div class="box-lbl">Excitation Table Quick Ref (Q → Qnext)</div>
+        <table class="spec-tbl"><thead><tr><th>Q→Q+</th><th>SR</th><th>JK</th><th>D</th><th>T</th></tr></thead><tbody>
+          <tr><td>0 → 0</td><td>0 X</td><td>0 X</td><td>0</td><td>0</td></tr>
+          <tr><td>0 → 1</td><td>1 0</td><td>1 X</td><td>1</td><td>1</td></tr>
+          <tr><td>1 → 0</td><td>0 1</td><td>X 1</td><td>0</td><td>1</td></tr>
+          <tr><td>1 → 1</td><td>X 0</td><td>X 0</td><td>1</td><td>0</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+</section>

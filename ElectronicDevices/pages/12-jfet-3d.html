@@ -1,0 +1,26 @@
+<section class="slide-frame" data-slide="12-jfet-3d">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act II · Ch 5.1 · Signal Forge</span><h2 class="s-title">JFET 3D Cutaway & Pinch-Off (Vp)</h2><p class="s-sub">N/P-channel structure, voltage-controlled gate, drain & transfer curves, Vp & transconductance gm.</p></div>
+    <div class="s-pills"><span class="pill is-sky">Unipolar · High Zi</span><span class="pill is-orange">Shockley Law</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="dual-crt">
+        <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live">3D N-JFET CUTAWAY</span><span class="crt-chip" id="jf-zone">OPEN CHANNEL</span></div><div id="jfet-3d" class="crt-host"></div></div>
+        <div class="crt-box"><div class="crt-hud"><span class="crt-chip">DRAIN & TRANSFER CURVES</span></div><canvas id="jfet-canvas" class="crt-canvas"></canvas></div>
+      </div>
+      <div class="stim-bar">
+        <div class="stim-grp"><span class="stim-lbl">VGS (Vp = −4 V)</span><input id="jf-vgs" type="range" class="arc-range" min="-40" max="0" value="-10"><span id="jf-vgsv" class="stim-val">-1.0 V</span></div>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="metric-grid">
+        <div class="metric"><small>ID (mA)</small><strong id="jf-id">—</strong></div>
+        <div class="metric"><small>gm (mS)</small><strong id="jf-gm">—</strong></div>
+        <div class="metric"><small>Gate IG</small><strong>≈ 0 nA</strong></div>
+      </div>
+      <div class="card-box is-sky"><div class="box-lbl">Shockley's Equation</div><span class="formula-pill">ID = IDSS · (1 − VGS / Vp)²</span><p class="story-text">Reverse-biasing the P-type gate squeezes the N-channel like stepping on a garden hose — at <code>VGS = Vp</code>, flow pinches off completely!</p></div>
+      <div class="card-box"><div class="box-lbl">Why Engineers Love JFETs</div><p class="story-text">Ultra-high input impedance (<code>10⁹ Ω</code>), low noise (great for guitar pickups & sensor preamps), and negative temp coefficient avoids thermal runaway.</p></div>
+    </div>
+  </div>
+</section>

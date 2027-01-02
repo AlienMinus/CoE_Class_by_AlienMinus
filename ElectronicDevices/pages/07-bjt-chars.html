@@ -1,0 +1,30 @@
+<section class="slide-frame" data-slide="07-bjt-chars">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act I · Ch 2.2 · Crystal Foundry</span><h2 class="s-title">BJT Characteristics & α, β, γ Lab</h2><p class="s-sub">Input, output & transfer curves for Common Base (CB), Common Emitter (CE) & Common Collector (CC).</p></div>
+    <div class="s-pills"><span class="pill is-sky">β = α/(1−α)</span><span class="pill is-ok">γ = β + 1</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live" id="bc-chip">CE OUTPUT CURVES</span></div><canvas id="bjt-char-canvas" class="crt-canvas"></canvas></div>
+      <div class="stim-bar">
+        <div class="btn-row"><button class="arc-btn is-sm" data-cfg="cb">CB (α)</button><button class="arc-btn is-sm is-active" data-cfg="ce">CE (β)</button><button class="arc-btn is-sm" data-cfg="cc">CC (γ)</button></div>
+        <div class="stim-grp"><span class="stim-lbl">Alpha (α)</span><input id="bc-alpha" type="range" class="arc-range" min="900" max="995" value="990"><span id="bc-av" class="stim-val">0.990</span></div>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="metric-grid">
+        <div class="metric"><small>Alpha α</small><strong id="bc-a">0.990</strong></div>
+        <div class="metric"><small>Beta β</small><strong id="bc-b">99.0</strong></div>
+        <div class="metric"><small>Gamma γ</small><strong id="bc-g">100.0</strong></div>
+      </div>
+      <div class="card-box"><div class="box-lbl">CB vs CE vs CC Matrix</div>
+        <table class="spec-tbl"><thead><tr><th>Config</th><th>Zi</th><th>Zo</th><th>Av</th><th>Ai</th><th>Phase</th></tr></thead><tbody>
+          <tr><td>CB</td><td>Low</td><td>High</td><td>High</td><td>α &lt; 1</td><td>0°</td></tr>
+          <tr><td>CE</td><td>Med</td><td>Med-Hi</td><td>High</td><td>β (High)</td><td>180°</td></tr>
+          <tr><td>CC</td><td>High</td><td>Low</td><td>≈ 1</td><td>γ = β+1</td><td>0°</td></tr>
+        </tbody></table>
+      </div>
+      <div class="card-box is-sky"><div class="box-lbl">Three Characteristic Curves</div><p class="story-text"><strong>Input:</strong> Base-Emitter diode curve (<code>IB</code> vs <code>VBE</code>).<br><strong>Output:</strong> Family of <code>IC</code> vs <code>VCE</code> lines per <code>IB</code>.<br><strong>Transfer:</strong> Slope of <code>IC</code> vs <code>IB</code> equals current gain <code>β</code>.</p></div>
+    </div>
+  </div>
+</section>

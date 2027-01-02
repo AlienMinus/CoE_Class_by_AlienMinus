@@ -1,0 +1,29 @@
+<section class="slide-frame" data-slide="23-gates-bool">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act V · Ch 14.1–14.4 · Binary Outpost</span><h2 class="s-title">Logic Gates, Universal NAND/NOR & De Morgan</h2><p class="s-sub">Basic, universal & special gates, Boolean laws, identities & live De Morgan equivalence proof.</p></div>
+    <div class="s-pills"><span class="pill is-ok">7 Gates Live</span><span class="pill is-sky">De Morgan Verified</span></div>
+  </div>
+  <div class="lab-grid is-even">
+    <div class="info-col">
+      <div class="card-box is-dark"><div class="box-lbl">Interactive Gate Simulator</div>
+        <div class="btn-row" id="gate-btns">
+          <button class="arc-btn is-sm is-active" data-gate="AND">AND</button><button class="arc-btn is-sm" data-gate="OR">OR</button><button class="arc-btn is-sm" data-gate="NOT">NOT A</button>
+          <button class="arc-btn is-sm" data-gate="NAND">NAND</button><button class="arc-btn is-sm" data-gate="NOR">NOR</button><button class="arc-btn is-sm" data-gate="XOR">XOR</button><button class="arc-btn is-sm" data-gate="XNOR">XNOR</button>
+        </div>
+        <div class="bit-row" style="margin-top:8px;">
+          <span class="mono" style="font-size:0.7rem;color:#94a3b8;">A =</span><button id="g-a" class="bit-btn">0</button>
+          <span class="mono" style="font-size:0.7rem;color:#94a3b8;">B =</span><button id="g-b" class="bit-btn">0</button>
+          <span class="mono" style="font-size:0.9rem;color:#fff;">→ Y =</span><span id="g-y" class="led-pill">0</span>
+        </div>
+        <p id="g-eq" class="mono" style="font-size:0.72rem;color:#fdba74;margin-top:6px;">Y = A · B</p>
+      </div>
+      <div class="card-box is-sky"><div class="box-lbl">Universal Gates (NAND / NOR)</div><p class="story-text"><strong>Every Boolean function</strong> can be built using only <code>NAND</code> or only <code>NOR</code>!<br>• <code>NOT A</code> = <code>A NAND A</code><br>• <code>A AND B</code> = <code>(A NAND B) NAND (A NAND B)</code><br>• <code>A OR B</code> = <code>(A NAND A) NAND (B NAND B)</code></p></div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-yellow"><div class="box-lbl">De Morgan’s Live Proof Table</div>
+        <table class="spec-tbl" id="dm-tbl"><thead><tr><th>A</th><th>B</th><th>(A·B)'</th><th>A'+B'</th><th>(A+B)'</th><th>A'·B'</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div class="card-box"><div class="box-lbl">Key Boolean Laws</div><p class="story-text"><strong>Identity:</strong> <code>A+0=A, A·1=A</code> · <strong>Null:</strong> <code>A+1=1, A·0=0</code><br><strong>Complement:</strong> <code>A+A'=1, A·A'=0</code> · <strong>Idempotent:</strong> <code>A+A=A</code><br><strong>Absorption:</strong> <code>A+AB=A</code> · <strong>Distributive:</strong> <code>A+BC=(A+B)(A+C)</code></p></div>
+    </div>
+  </div>
+</section>

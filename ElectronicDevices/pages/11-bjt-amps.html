@@ -1,0 +1,24 @@
+<section class="slide-frame" data-slide="11-bjt-amps">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act II · Ch 4.2–4.3 · Signal Forge</span><h2 class="s-title">Single-Stage & Advanced BJT Amplifiers</h2><p class="s-sub">CE, CC, CB gain & Bode response + Emitter Follower, Cascade, Darlington & Current Mirror.</p></div>
+    <div class="s-pills"><span class="pill is-ok">Bode Live</span><span class="pill is-orange">Darlington β1·β2</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live" id="ba-chip">CE AMPLIFIER</span><span class="crt-chip">MAGNITUDE (dB) vs FREQ</span></div><canvas id="bjt-amp-canvas" class="crt-canvas"></canvas></div>
+      <div class="stim-bar">
+        <div class="btn-row"><button class="arc-btn is-sm is-active" data-bamp="ce">CE</button><button class="arc-btn is-sm" data-bamp="cc">CC (Follower)</button><button class="arc-btn is-sm" data-bamp="cb">CB</button><button class="arc-btn is-sm" data-bamp="darl">Darlington</button><button class="arc-btn is-sm" data-bamp="mirror">Current Mirror</button></div>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="metric-grid">
+        <div class="metric"><small>Av (mid)</small><strong id="ba-av">-120×</strong></div>
+        <div class="metric"><small>Ai</small><strong id="ba-ai">100×</strong></div>
+        <div class="metric"><small>Phase</small><strong id="ba-ph">180°</strong></div>
+        <div class="metric"><small>BW</small><strong id="ba-bw">820 kHz</strong></div>
+      </div>
+      <div class="card-box is-orange"><div class="box-lbl">Configuration Story</div><p class="story-text" id="ba-story"><strong>Common Emitter (CE):</strong> The all-rounder! High voltage & current gain with <code>180°</code> phase inversion. Coupling caps set <code>fL</code>; Miller & stray caps set <code>fH</code>.</p></div>
+      <div class="card-box is-mint"><div class="box-lbl">Advanced Trio (Ch 4.3)</div><p class="story-text"><strong>Cascade:</strong> Stages multiply gain (<code>Av = Av1·Av2</code>).<br><strong>Darlington:</strong> Twin BJTs yield monster gain <code>β ≈ β1·β2</code>.<br><strong>Current Mirror:</strong> Copies reference <code>IREF</code> precisely inside ICs.</p></div>
+    </div>
+  </div>
+</section>

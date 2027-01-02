@@ -1,0 +1,19 @@
+<section class="slide-frame" data-slide="29-counters">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act VII · Ch 20.1–20.2 · Clockwork Citadel</span><h2 class="s-title">Async Ripple vs Sync Counters & Timing</h2><p class="s-sub">4-bit Ripple vs Synchronous Binary Counter with live timing diagram & propagation lag.</p></div>
+    <div class="s-pills"><span class="pill is-rose">Ripple Skew</span><span class="pill is-ok">Sync Aligned</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live" id="cnt-chip">ASYNC RIPPLE (SKEW VISIBLE)</span><span class="crt-chip" id="cnt-val">COUNT: 0 (0000)</span></div><canvas id="cnt-canvas" class="crt-canvas"></canvas></div>
+      <div class="stim-bar">
+        <div class="btn-row"><button class="arc-btn is-sm is-active" data-cnt="async">Async Ripple</button><button class="arc-btn is-sm" data-cnt="sync">Synchronous</button><button id="cnt-step" class="arc-btn is-sm is-orange">↑ Clock Pulse</button><button id="cnt-auto" class="arc-btn is-sm is-mint">Auto: OFF</button><button id="cnt-rst" class="arc-btn is-sm">Reset</button></div>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-dark"><div class="box-lbl">Live 4-Bit LED Output (Q3 Q2 Q1 Q0)</div><div class="led-row" id="cnt-leds"></div></div>
+      <div class="card-box is-rose"><div class="box-lbl">Propagation Delay Comparison</div><p class="story-text"><strong>Async (Ripple):</strong> Output <code>Q0</code> clocks <code>FF1</code>, which clocks <code>FF2</code>… Total delay = <code>N × t_pd</code> (creates temporary false glitch states!).<br><strong>Synchronous:</strong> All flip-flops share <strong>one global clock</strong> — total delay is just <code>1 × t_pd</code> regardless of bit width!</p></div>
+      <div class="card-box"><div class="box-lbl">Modulus Rule</div><p class="story-text">An <code>N</code>-bit binary counter cycles through <code>2ᴺ</code> states (4 bits = <code>MOD-16</code>: <code>0..15</code>). Force reset early for <code>MOD-10</code> (BCD decade counter).</p></div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,32 @@
+<section class="slide-frame" data-slide="16-feedback">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act III · Ch 8.1–8.3 · Echo Chamber</span><h2 class="s-title">Feedback Amplifiers & 4 Topologies</h2><p class="s-sub">Positive vs negative feedback, gain stability, noise/distortion cut, bandwidth boost & all 4 block diagrams.</p></div>
+    <div class="s-pills"><span class="pill is-ok">Af = A / (1 + Aβ)</span><span class="pill is-sky">BW × (1 + Aβ)</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live" id="fbk-chip">NEGATIVE FEEDBACK</span></div><canvas id="fbk-canvas" class="crt-canvas"></canvas></div>
+      <div class="stim-bar">
+        <div class="btn-row"><button class="arc-btn is-sm is-active" data-ftop="vs">Voltage-Series</button><button class="arc-btn is-sm" data-ftop="vsh">Voltage-Shunt</button><button class="arc-btn is-sm" data-ftop="cs">Current-Series</button><button class="arc-btn is-sm" data-ftop="csh">Current-Shunt</button></div>
+        <div class="stim-grp"><span class="stim-lbl">Feedback β</span><input id="fbk-b" type="range" class="arc-range" min="0" max="20" value="5"><span id="fbk-bv" class="stim-val">0.05</span></div>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="metric-grid">
+        <div class="metric"><small>Loop Aβ</small><strong id="fbk-ab">5.0</strong></div>
+        <div class="metric"><small>Closed Af</small><strong id="fbk-af">16.7×</strong></div>
+        <div class="metric"><small>THD Drop</small><strong id="fbk-thd">÷6.0</strong></div>
+        <div class="metric"><small>BW Boost</small><strong id="fbk-bw">×6.0</strong></div>
+      </div>
+      <div class="card-box is-mint"><div class="box-lbl">Active Topology Effect (Zi & Zo)</div><p class="story-text" id="fbk-desc"><strong>Voltage-Series:</strong> Samples output voltage, mixes series voltage → <code>Zi ↑</code>, <code>Zo ↓</code> (ideal voltage amplifier!).</p></div>
+      <div class="card-box"><div class="box-lbl">4 Topologies Rule</div>
+        <table class="spec-tbl"><thead><tr><th>Topology</th><th>Mixing (Zi)</th><th>Sampling (Zo)</th><th>Amp Type</th></tr></thead><tbody>
+          <tr><td>Voltage-Series</td><td>Series (↑)</td><td>Shunt V (↓)</td><td>Voltage</td></tr>
+          <tr><td>Voltage-Shunt</td><td>Shunt (↓)</td><td>Shunt V (↓)</td><td>Transresist.</td></tr>
+          <tr><td>Current-Series</td><td>Series (↑)</td><td>Series I (↑)</td><td>Transcond.</td></tr>
+          <tr><td>Current-Shunt</td><td>Shunt (↓)</td><td>Series I (↑)</td><td>Current</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,23 @@
+<section class="slide-frame" data-slide="18-power-amps">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act III · Ch 10.1–10.4 · Echo Chamber</span><h2 class="s-title">Power Amplifiers: Class A, B & Push-Pull</h2><p class="s-sub">Conduction angle, power dissipation, conversion efficiency η & crossover distortion.</p></div>
+    <div class="s-pills"><span class="pill is-rose">Class A: 25%/50%</span><span class="pill is-ok">Class B: 78.5%</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live" id="pa-chip">CLASS A (360°)</span></div><canvas id="pa-canvas" class="crt-canvas"></canvas></div>
+      <div class="stim-bar">
+        <div class="btn-row"><button class="arc-btn is-sm is-active" data-pa="a">Class A</button><button class="arc-btn is-sm" data-pa="b">Class B</button><button class="arc-btn is-sm" data-pa="pp">Push-Pull (Dead-Zone)</button><button class="arc-btn is-sm" data-pa="ab">Class AB Fixed</button></div>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="metric-grid">
+        <div class="metric"><small>Angle</small><strong id="pa-ang">360°</strong></div>
+        <div class="metric"><small>Max η</small><strong id="pa-eta">25%</strong></div>
+        <div class="metric"><small>Heat Loss</small><strong id="pa-heat">HIGH</strong></div>
+      </div>
+      <div class="card-box is-orange"><div class="box-lbl">Conduction Analysis</div><p class="story-text" id="pa-desc"><strong>Class A:</strong> Transistor conducts all <code>360°</code> — zero crossover distortion, great sound, but burns DC power even in silence (max 25% direct, 50% transformer-coupled).</p></div>
+      <div class="card-box is-sky"><div class="box-lbl">Push-Pull Crossover Fix</div><p class="story-text">Complementary NPN + PNP transistors each handle one half-cycle (<code>180°</code>). Because each needs <code>0.7 V</code> to wake up, a tiny flat <strong>dead-zone</strong> appears at zero crossing unless tiny diode bias creates <strong>Class AB</strong>!</p></div>
+    </div>
+  </div>
+</section>

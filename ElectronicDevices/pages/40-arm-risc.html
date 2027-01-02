@@ -1,0 +1,33 @@
+<section class="slide-frame" data-slide="40-arm-risc">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act IX · ECPC3001 Mod V (3 Hr) · ARM Core</span><h2 class="s-title">ARM Microcontrollers, RISC vs CISC &amp; Pipeline</h2><p class="s-sub">Live 5-stage ARM pipeline animator, stall hazard toggle, RISC vs CISC &amp; embedded IDE toolkit (CO5).</p></div>
+    <div class="s-pills"><span class="pill is-ok">CPI ≈ 1.0</span><span class="pill is-violet">Keil · Proteus · STM32Cube</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="info-col">
+      <div class="card-box is-dark">
+        <div class="box-lbl">Live 5-Stage ARM Pipeline (F · D · E · M · W)<span id="pipe-clk" style="color:#fde047;">CYCLE: 1</span></div>
+        <div id="pipe-wrap" style="margin-top:6px;overflow-x:auto;"></div>
+        <div class="btn-row" style="margin-top:8px;">
+          <button id="pipe-step" class="arc-btn is-sm is-orange">↑ Step Clock</button>
+          <button id="pipe-haz" class="arc-btn is-sm is-rose">Inject Branch Stall: OFF</button>
+          <button id="pipe-rst" class="arc-btn is-sm">Reset</button>
+        </div>
+        <p class="story-text" style="color:#cbd5e1;margin-top:6px;">Every stage stays busy simultaneously — finishing <strong>1 instruction per clock cycle</strong> instead of waiting 5 cycles each!</p>
+      </div>
+      <div class="card-box is-mint"><div class="box-lbl">Embedded IDE &amp; Simulation Toolkit (CO5)</div><p class="story-text"><strong>Keil µVision:</strong> 8051 &amp; ARM compilation + register debugger.<br><strong>Proteus:</strong> Full schematic + LCD/motor live co-simulation.<br><strong>MPLAB / STM32Cube IDE:</strong> Pin-mux code generation &amp; SWD flashing.</p></div>
+    </div>
+    <div class="info-col">
+      <div class="card-box is-sky"><div class="box-lbl">RISC (ARM) vs CISC (8086 / x86)</div>
+        <table class="spec-tbl"><thead><tr><th>Feature</th><th>RISC (ARM)</th><th>CISC (8086)</th></tr></thead><tbody>
+          <tr><td>Instruction Length</td><td>Fixed (32b / 16b Thumb)</td><td>Variable (1–6 bytes)</td></tr>
+          <tr><td>Memory Access</td><td>Load / Store only</td><td>Many ALU-to-mem ops</td></tr>
+          <tr><td>Registers</td><td>Many (R0–R15 banked)</td><td>Fewer (AX–DX, segs)</td></tr>
+          <tr><td>Execution</td><td>Hardwired, 1-cycle avg</td><td>Microcoded, multi-cycle</td></tr>
+          <tr><td>Power Efficiency</td><td>Ultra-low (IoT / Mobile)</td><td>Higher</td></tr>
+        </tbody></table>
+      </div>
+      <div class="card-box is-yellow"><div class="box-lbl">ARM Core Highlights</div><p class="story-text"><strong>3-Stage (ARM7):</strong> Fetch → Decode → Execute.<br><strong>Barrel Shifter:</strong> Shifts operands for free inside ALU instructions (<code>ADD R0, R1, R2, LSL #2</code>).<br><strong>CPSR:</strong> Flags + Mode bits (User, FIQ, IRQ, Supervisor).</p></div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,24 @@
+<section class="slide-frame" data-slide="08-bjt-switch">
+  <div class="s-head">
+    <div><span class="s-eyebrow">Act I · Ch 2.3 · Crystal Foundry</span><h2 class="s-title">BJT as an Electronic Switch</h2><p class="s-sub">Cut-off & saturation switching, base overdrive, and switching delays (td, tr, ts, tf).</p></div>
+    <div class="s-pills"><span class="pill is-ok">LOW = Cut-off</span><span class="pill is-orange">HIGH = Sat</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="crt-col">
+      <div class="crt-box"><div class="crt-hud"><span class="crt-chip is-live" id="sw-chip">CUT-OFF</span></div><canvas id="sw-canvas" class="crt-canvas"></canvas></div>
+      <div class="stim-bar">
+        <button id="sw-toggle" class="arc-btn is-orange">Toggle Base Pulse (LOW → HIGH)</button>
+        <div class="stim-grp"><span class="stim-lbl">Base IB (mA)</span><input id="sw-ib" type="range" class="arc-range" min="0" max="50" value="15"><span id="sw-ibv" class="stim-val">1.5 mA</span></div>
+      </div>
+    </div>
+    <div class="info-col">
+      <div class="metric-grid">
+        <div class="metric"><small>State</small><strong id="sw-state">OFF</strong></div>
+        <div class="metric"><small>VCE</small><strong id="sw-vce">12.0 V</strong></div>
+        <div class="metric"><small>Storage ts</small><strong id="sw-ts">0 ns</strong></div>
+      </div>
+      <div class="card-box is-orange"><div class="box-lbl">Switching Time Anatomy</div><p class="story-text"><strong>Turn-ON (t_on = td + tr):</strong> Delay time charges junction caps; Rise time lifts <code>IC</code> to 90%.<br><strong>Turn-OFF (t_off = ts + tf):</strong> Storage time sweeps trapped excess minority carriers out of the saturated base before <code>IC</code> falls!</p></div>
+      <div class="card-box is-yellow"><div class="box-lbl">Classroom Rule of Thumb</div><p class="story-text">Always guarantee <code>IB &gt; IC(sat) / β_min</code> (usually <code>2–3×</code> overdrive) so the switch stays cool at <code>VCE(sat) ≈ 0.2 V</code>, not cooking in Active mode!</p></div>
+    </div>
+  </div>
+</section>
