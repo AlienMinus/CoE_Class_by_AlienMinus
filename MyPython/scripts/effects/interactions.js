@@ -17,6 +17,9 @@ import { mountTrainViewer } from '../three/train-viewer.js';
 import { mountBaggageScanner } from '../three/baggage-scanner.js';
 import { mountFunctionStudio3D } from '../three/chai-machine-3d.js';
 import { mountTrapeze3D } from '../three/trapeze-3d.js';
+import { mountOopShowroom3D } from '../three/oop-showroom-3d.js?v=9';
+import { mountTextScanner3D } from '../three/text-scanner-3d.js?v=3';
+import { mountDiaryDesk3D } from '../three/diary-desk-3d.js?v=5';
 
 let cleanups = [];
 const addCleanup = (fn) => cleanups.push(fn);
@@ -3162,124 +3165,449 @@ function initExceptions(el) {
   run();
 }
 
-/* ==================== EP 11: CAR BLUEPRINT FACTORY ==================== */
+/* ==================== EP 11: 3D CAR BLUEPRINT SHOWROOM (5 OOP PILLARS) ==================== */
 function initVehicles(el) {
-  const addBtn = el.querySelector('#veh-add-btn');
-  const clrBtn = el.querySelector('#veh-clr-btn');
-  const grid = el.querySelector('#veh-grid');
-  if (!grid) return;
+  const host = el.querySelector('#oop-3d-stage');
+  const btns = [...el.querySelectorAll('[data-oop]')];
+  const lblEl = el.querySelector('#oop-lbl');
+  const chipEl = el.querySelector('#oop-chip');
+  const codeEl = el.querySelector('#oop-code');
+  const actEl = el.querySelector('#oop-actions');
+  const noteEl = el.querySelector('#oop-note');
+  const traceEl = el.querySelector('#oop-trace');
+  const hudPill = el.querySelector('#oop-hud-pill');
+  const camBtn = el.querySelector('#oop-cam');
+  const doorsBtn = el.querySelector('#oop-doors');
+  const hoodBtn = el.querySelector('#oop-hood');
+  if (!host || !codeEl) return;
 
-  const paintPalette = ['#f8fafc', '#ef4444', '#3b82f6', '#facc15', '#22c55e', '#a855f7'];
-  const specs = [
-    { name: 'Sedan', speed: 200, mileage: 20, seats: 5 },
-    { name: 'SUV', speed: 180, mileage: 25, seats: 7 },
-    { name: 'Coupe', speed: 260, mileage: 14, seats: 2 },
-    { name: 'Van', speed: 155, mileage: 18, seats: 8 }
+  const PAINTS = [
+    { name: 'Crimson', hex: 0xef4444 },
+    { name: 'Cobalt',  hex: 0x3b82f6 },
+    { name: 'Emerald', hex: 0x22c55e },
+    { name: 'Solar',   hex: 0xfacc15 },
+    { name: 'Violet',  hex: 0xa855f7 },
+    { name: 'Pearl',   hex: 0xf8fafc },
   ];
-  let cars = [
-    { ...specs[0], colorIdx: 0 },
-    { ...specs[1], colorIdx: 0 }
-  ];
-  let seq = 2;
+  let c1Idx = 0, c2Idx = 1, battery = 62;
 
-  function carSvg(color) {
-    return `<svg viewBox="0 0 120 48" width="110" height="44" aria-hidden="true">
-      <path d="M18 30l12-16h48l16 16h12a6 6 0 0 1 6 6v4H8v-4a6 6 0 0 1 6-6z" fill="${color}" stroke="#0f172a" stroke-width="2.5"/>
-      <path d="M34 16l-8 12h24V16zm22 0v12h28l-10-12z" fill="#0f172a" opacity="0.65"/>
-      <circle cx="32" cy="40" r="8" fill="#1e293b" stroke="#94a3b8" stroke-width="2.5"/>
-      <circle cx="88" cy="40" r="8" fill="#1e293b" stroke="#94a3b8" stroke-width="2.5"/>
-    </svg>`;
+  let room = null;
+  let doorsOpen = false, hoodOpen = false;
+  const syncDoorsBtn = () => { if (doorsBtn) { doorsBtn.textContent = doorsOpen ? '🚪 Close Doors' : '🚪 Open Doors'; doorsBtn.classList.toggle('is-active', doorsOpen); } };
+  const syncHoodBtn = () => { if (hoodBtn) { hoodBtn.textContent = hoodOpen ? '🔩 Close Hood' : '🔩 Open Hood'; hoodBtn.classList.toggle('is-active', hoodOpen); } };
+  try {
+    room = mountOopShowroom3D(host, {
+      onCarClick(idx) {
+        if (idx === 0) { c1Idx = (c1Idx + 1) % PAINTS.length; room?.repaint(0, PAINTS[c1Idx].hex); }
+        else if (idx === 1) { c2Idx = (c2Idx + 1) % PAINTS.length; room?.repaint(1, PAINTS[c2Idx].hex); }
+        renderText();
+      },
+      onDoorToggle(open) { doorsOpen = open; syncDoorsBtn(); },
+      onHoodToggle(open) { hoodOpen = open; syncHoodBtn(); },
+    });
+    addCleanup(() => room?.dispose());
+  } catch (err) {
+    console.error('[Ep11 OOP 3D mount failed]', err);
+    host.innerHTML = `<div class="mono" style="padding:20px;color:#7dd3fc;">WebGL unavailable (${esc(err?.message || 'error')})</div>`;
   }
 
-  function render() {
-    if (!cars.length) {
-      grid.innerHTML = '<div class="mono" style="color:#94a3b8; font-size:0.76rem;">Showroom empty — click “Stamp New Car”!</div>';
-      return;
+  const STORIES = {
+    blueprint: {
+      lbl: '1. CLASS BLUEPRINT', chip: '6 SUB-PARTS', hud: 'CAD BLUEPRINT (DOORS · ENGINE · SEATS)',
+      code: `class Vehicle:\n    wheels = 4  # class attr\n    def __init__(self, color="Pearl"):\n        self.color = color\n        self.doors = 2\n        self.windows = 4\n        self.chairs = 4\n        self.engine = "Inline-4"\n        self.steering = True\n        self.doors_open = False\n        self.hood_open = False\n    def open_doors(self):\n        self.doors_open = True\n    def open_hood(self):\n        self.hood_open = True`,
+      note: 'Try clicking Open Doors & Open Hood! Instance attributes live on self, and methods toggle each car’s own doors and hood.',
+      trace: 'class Vehicle defines __init__, 6 sub-parts, open_doors(), and open_hood()!',
+    },
+    objects: {
+      lbl: '2. OBJECTS & self', chip: '2 INSTANCES', hud: 'TWO INDEPENDENT OBJECTS',
+      code: () => {
+        const c1 = PAINTS[c1Idx].name;
+        const c2 = PAINTS[c2Idx].name;
+        const noteLine = (c1Idx === 0 && c2Idx === 1)
+          ? '# Click Paint v1 to repaint v1!'
+          : '# Only that instance changed!';
+        return `v1 = Vehicle("Crimson")\nv2 = Vehicle("Cobalt")\n${noteLine}\nv1.color = "${c1}"\nv2.color = "${c2}"\nprint(v1.color, v2.color)\n# -> ${c1} ${c2}`;
+      },
+      note: 'Real life: Two cars built from the same factory mould. Painting v1 never repaints your neighbor’s SUV!',
+      trace: () => `v1.color = "${PAINTS[c1Idx].name}" | v2.color = "${PAINTS[c2Idx].name}" — changing self only touches that object!`,
+    },
+    inherit: {
+      lbl: '3. INHERITANCE', chip: 'SUBCLASS: EV', hud: 'VEHICLE → ELECTRICCAR',
+      code: `class ElectricCar(Vehicle):\n    def __init__(self, color, kwh):\n        super().__init__(color)\n        self.engine = "Dual EV"\n        self.battery = kwh\n\nev = ElectricCar("Cyan", 75)\nprint(ev.wheels, ev.engine)\n# -> 4 Dual EV`,
+      note: 'Real life: An ElectricCar IS-A Vehicle — super().__init__() reuses doors/seats/wheels while overriding engine & adding battery!',
+      trace: 'Inherited Vehicle via super().__init__() and overrode engine = "Dual EV" + battery!',
+    },
+    encap: {
+      lbl: '4. ENCAPSULATION', chip: () => `BATTERY: ${battery}%`, hud: 'PRIVATE __battery SHIELD',
+      code: () => `class SafeEV(Vehicle):\n    def __init__(self, color="Emerald"):\n        super().__init__(color)\n        self.__battery = 62\n    def charge(self, pct):\n        self.__battery = min(\n            100, self.__battery + pct\n        )\n    def get_battery(self):\n        return self.__battery\n# ev.get_battery() -> ${battery}%`,
+      note: 'Real life: Charge through the public .charge() port. Reading ev.__battery raises AttributeError because Python mangles it to _SafeEV__battery!',
+      trace: () => `Private shield active! ev.get_battery() -> ${battery}% (_SafeEV__battery).`,
+    },
+    poly: {
+      lbl: '5. POLYMORPHISM', chip: '3 SUBCLASSES', hud: 'SAME .drive() CALL',
+      code: `class Sedan(Vehicle):\n    def drive(self):\n        return "Smooth cruise!"\nclass Coupe(Vehicle):\n    def drive(self):\n        return "Turbo roar!"\nclass EV(Vehicle):\n    def drive(self):\n        return "Silent whoosh!"\n\nfor car in [Sedan(), Coupe(), EV()]:\n    print(car.drive())`,
+      note: 'Real life: Every car has ONE gas pedal (.drive()), yet each subclass returns its own unique behavior!',
+      trace: 'Click Call .drive() — same method name, 3 distinct vehicle behaviors!',
+    },
+  };
+
+  let curMode = 'objects', evExtras = true;
+
+  function renderActions() {
+    if (!actEl) return;
+    if (curMode === 'blueprint') {
+      actEl.innerHTML = `<button type="button" class="ui-btn is-active" data-oop-act="stamp">🏭 Stamp Real Cars →</button>`;
+    } else if (curMode === 'objects') {
+      actEl.innerHTML = `<button type="button" class="ui-btn" data-oop-act="p1">🎨 Paint v1</button><button type="button" class="ui-btn" data-oop-act="p2">🎨 Paint v2</button>`;
+    } else if (curMode === 'inherit') {
+      actEl.innerHTML = `<button type="button" class="ui-btn is-active" data-oop-act="evx">⚡ EV Extras: ${evExtras ? 'ON' : 'OFF'}</button>`;
+    } else if (curMode === 'encap') {
+      actEl.innerHTML = `<button type="button" class="ui-btn is-active" data-oop-act="chg">🔌 .charge(+20%)</button><button type="button" class="ui-btn" data-oop-act="hack">✕ .__battery=999</button>`;
+    } else {
+      actEl.innerHTML = `<button type="button" class="ui-btn is-active" data-oop-act="drv">▶ Call .drive()</button>`;
     }
-    grid.innerHTML = cars.map((c, i) => `
-      <div class="car-card" data-car-idx="${i}" title="Click to repaint this car only">
-        ${carSvg(paintPalette[c.colorIdx])}
-        <strong class="mono" style="color:#fb923c; font-size:0.72rem;">v${i + 1} · ${c.name}</strong>
-        <span class="mono" style="font-size:0.62rem; color:#cbd5e1;">${c.speed} km/h · ${c.seats} seats</span>
-      </div>
-    `).join('');
   }
 
-  grid.addEventListener('click', (e) => {
-    const card = e.target.closest('[data-car-idx]');
-    if (!card) return;
-    const idx = parseInt(card.dataset.carIdx, 10);
-    cars[idx].colorIdx = (cars[idx].colorIdx + 1) % paintPalette.length;
-    render();
+  // Event delegation guarantees buttons always respond cleanly!
+  actEl?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-oop-act]');
+    if (!btn) return;
+    const act = btn.dataset.oopAct;
+    if (act === 'stamp') {
+      const target = btns.find((b) => b.dataset.oop === 'objects');
+      if (target) setActive(btns, target);
+      switchMode('objects');
+    } else if (act === 'p1') {
+      c1Idx = (c1Idx + 1) % PAINTS.length;
+      room?.repaint(0, PAINTS[c1Idx].hex);
+      renderText();
+    } else if (act === 'p2') {
+      c2Idx = (c2Idx + 1) % PAINTS.length;
+      room?.repaint(1, PAINTS[c2Idx].hex);
+      renderText();
+    } else if (act === 'evx') {
+      evExtras = !evExtras;
+      room?.toggleExtras(evExtras);
+      btn.textContent = `⚡ EV Extras: ${evExtras ? 'ON' : 'OFF'}`;
+      setText(traceEl, evExtras ? 'super() chassis + ElectricCar battery pack & carbon spoiler ON!' : 'Showing inherited Vehicle chassis only (extras hidden).');
+    } else if (act === 'chg') {
+      battery = Math.min(100, battery + 20);
+      room?.flashShield(true);
+      setText(traceEl, `✅ ev.charge(20) approved! ev.get_battery() -> ${battery}%.`);
+      traceEl.style.color = '#86efac';
+      renderText(true);
+    } else if (act === 'hack') {
+      room?.flashShield(false);
+      setText(traceEl, `🛡️ Name-mangled! Setting ev.__battery=999 creates a decoy; ev.get_battery() stays ${battery}%.`);
+      traceEl.style.color = '#fb7185';
+    } else if (act === 'drv') {
+      room?.triggerDrive();
+      setText(traceEl, 'Sedan: "Smooth cruise!" · Coupe: "Turbo roar!" · EV: "Silent whoosh!"');
+      traceEl.style.color = '#fde047';
+    }
   });
-  addBtn?.addEventListener('click', () => {
-    const p = specs[seq % specs.length];
-    cars.push({ ...p, speed: p.speed + (seq % 3) * 5, colorIdx: 0 });
-    seq++;
-    if (cars.length > 6) cars.shift();
-    render();
-  });
-  clrBtn?.addEventListener('click', () => { cars = []; render(); });
-  render();
+
+  function renderText(keepTrace = false) {
+    const s = STORIES[curMode];
+    setText(lblEl, s.lbl);
+    setText(chipEl, typeof s.chip === 'function' ? s.chip() : s.chip);
+    setText(hudPill, s.hud);
+    setText(codeEl, typeof s.code === 'function' ? s.code() : s.code);
+    setText(noteEl, s.note);
+    if (!keepTrace) {
+      setText(traceEl, typeof s.trace === 'function' ? s.trace() : s.trace);
+      traceEl.style.color = '#86efac';
+    }
+  }
+
+  function switchMode(m) {
+    curMode = m;
+    room?.setMode(m, [PAINTS[c1Idx].hex, PAINTS[c2Idx].hex, 0x22c55e]);
+    renderActions();
+    renderText();
+  }
+
+  btns.forEach((b) => b.addEventListener('click', () => { setActive(btns, b); switchMode(b.dataset.oop); }));
+  doorsBtn?.addEventListener('click', () => { doorsOpen = !doorsOpen; room?.toggleDoors(doorsOpen); syncDoorsBtn(); setText(traceEl, doorsOpen ? 'car.open_doors() → Doors swung open revealing chairs & steering!' : 'car.close_doors() → Doors latched shut.'); });
+  hoodBtn?.addEventListener('click', () => { hoodOpen = !hoodOpen; room?.toggleHood(hoodOpen); syncHoodBtn(); setText(traceEl, hoodOpen ? 'car.open_hood() → Hood lifted revealing engine block & radiator!' : 'car.close_hood() → Hood closed.'); });
+  camBtn?.addEventListener('click', () => room?.resetCam());
+  switchMode('objects');
 }
 
-/* ==================== EP 12: WORD DETECTIVE CORKBOARD ==================== */
+/* ==================== EP 12: 3D WORD SCANNER CITY ==================== */
 function initTextAnalyzer(el) {
+  const host = el.querySelector('#ta-3d-stage');
   const input = el.querySelector('#ta-input');
   const query = el.querySelector('#ta-query');
   const qOut = el.querySelector('#ta-q-out');
-  const bars = el.querySelector('#ta-bars');
-  if (!input || !query || !bars) return;
+  const codeEl = el.querySelector('#ta-code');
+  const caseLbl = el.querySelector('#ta-case-lbl');
+  const topChip = el.querySelector('#ta-top-chip');
+  const hudPill = el.querySelector('#ta-hud-pill');
+  const statsEl = el.querySelector('#ta-stats');
+  const stopBtn = el.querySelector('#ta-stop-btn');
+  const scanBtn = el.querySelector('#ta-scan-btn');
+  const camBtn = el.querySelector('#ta-cam-btn');
+  const caseBtns = [...el.querySelectorAll('[data-ta-case]')];
+  const viewBtns = [...el.querySelectorAll('[data-ta-view]')];
+  if (!host || !input || !query) return;
+
+  const CASES = {
+    reviews: {
+      lbl: 'APP REVIEWS', hud: '3D WORD CLOUD · STORE ANALYTICS', q: 'fast',
+      text: 'Fast app! Love fast UI, smooth design, great camera! Battery drain? Fast sync, love smooth speed, clean dark mode!',
+    },
+    spam: {
+      lbl: 'SPAM FILTER', hud: '3D WORD CLOUD · SMS SPAM RADAR', q: 'free',
+      text: 'FREE prize! Claim FREE cash now! Urgent bonus offer, win prize! Reply FREE gift link today, click instant cash!',
+    },
+    crash: {
+      lbl: 'CRASH LOG', hud: '3D WORD CLOUD · SERVER MONITOR', q: 'error',
+      text: 'ERROR: timeout! WARN: cpu spike, memory leak. ERROR: db socket reset! Retry failed; ERROR: auth crash, high latency!',
+    },
+  };
+  const PUNCT_RE = /[.,!?;:()"'\/\-—]/g;
+  const STOPWORDS = new Set(['the', 'is', 'a', 'an', 'of', 'to', 'in', 'on', 'at', 'and', 'or', 'for']);
+  let curCase = 'reviews', stripStops = false;
+
+  let scanner = null;
+  try {
+    scanner = mountTextScanner3D(host, {
+      onSelectWord(w) { query.value = w; render(); },
+    });
+    addCleanup(() => scanner?.dispose());
+  } catch (err) {
+    console.error('[Ep12 3D scanner failed]', err);
+    host.innerHTML = `<div class="mono" style="padding:20px;color:#7dd3fc;">WebGL unavailable (${esc(err?.message || 'error')})</div>`;
+  }
 
   function render() {
-    const words = input.value.toLowerCase().replace(/[.,!?;:()"']/g, ' ').split(/\s+/).filter(Boolean);
+    const raw = input.value;
+    const punct = (raw.match(PUNCT_RE) || []).length;
+    const tokens = raw.toLowerCase().replace(PUNCT_RE, ' ').split(/\s+/).filter(Boolean);
+    const active = stripStops ? tokens.filter((w) => !STOPWORDS.has(w)) : tokens;
     const freq = {};
-    words.forEach((w) => { freq[w] = (freq[w] || 0) + 1; });
+    active.forEach((w) => { freq[w] = (freq[w] || 0) + 1; });
+    const entries = Object.entries(freq).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+
     const q = query.value.trim().toLowerCase();
-    setText(qOut, `${freq[q] || 0}×`);
-    const top = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 6);
-    const max = top[0]?.[1] || 1;
-    bars.innerHTML = top.map(([w, c]) => `
-      <div class="freq-row">
-        <span style="color:${w === q ? '#facc15' : '#fef9c3'}; overflow:hidden; text-overflow:ellipsis;">${esc(w)}</span>
-        <div class="freq-track"><div class="freq-fill" style="width:${(c / max) * 100}%;"></div></div>
-        <span style="text-align:right; color:#fde047;">${c}</span>
-      </div>
-    `).join('');
+    const hits = freq[q] || 0;
+    const topWord = entries[0]?.[0] || '—';
+
+    setText(qOut, `${hits}×`);
+    setText(caseLbl, CASES[curCase].lbl);
+    setText(hudPill, CASES[curCase].hud);
+    setText(topChip, `TOP: ${topWord}`);
+    setText(statsEl, `${active.length} words · ${entries.length} unique · ${punct} punct stripped`);
+    setText(codeEl,
+`class TextAnalyzer:
+    def __init__(self, text):
+        self.fmt = text.lower()  # -${punct} punct
+    def freqAll(self):
+        d = {}
+        for w in self.fmt.split():
+            d[w] = d.get(w, 0) + 1
+        return d
+    def freqOf(self, w):
+        return self.freqAll().get(w, 0)
+# -> t.freqOf("${q || 'word'}") == ${hits}`);
+
+    scanner?.update({ entries, tokens: active, query: q });
   }
+
+  caseBtns.forEach((b) => b.addEventListener('click', () => {
+    const k = b.dataset.taCase;
+    const preset = CASES[k];
+    if (!preset) return;
+    curCase = k; setActive(caseBtns, b);
+    input.value = preset.text; query.value = preset.q;
+    render(); scanner?.replayScan();
+  }));
+  stopBtn?.addEventListener('click', () => {
+    stripStops = !stripStops;
+    stopBtn.classList.toggle('is-active', stripStops);
+    stopBtn.setAttribute('aria-pressed', String(stripStops));
+    render();
+  });
+  viewBtns.forEach((b) => b.addEventListener('click', () => {
+    setActive(viewBtns, b);
+    scanner?.setView(b.dataset.taView);
+  }));
+  scanBtn?.addEventListener('click', () => scanner?.replayScan());
+  camBtn?.addEventListener('click', () => scanner?.resetCam());
   input.addEventListener('input', render);
   query.addEventListener('input', render);
   render();
 }
 
-/* ==================== EP 13: GYM FILING ROOM ==================== */
+/* ==================== EP 13: EASY 3D diary.txt FILE HANDLING ==================== */
 function initCleanFiles(el) {
-  const runBtn = el.querySelector('#cf-run-btn');
-  const resetBtn = el.querySelector('#cf-reset-btn');
-  const activeEl = el.querySelector('#cf-active');
-  const inactiveEl = el.querySelector('#cf-inactive');
-  if (!activeEl || !inactiveEl) return;
+  const host = el.querySelector('#fh-3d-stage');
+  const btns = [...el.querySelectorAll('[data-fh]')];
+  const lblEl = el.querySelector('#fh-lbl');
+  const chipEl = el.querySelector('#fh-chip');
+  const codeEl = el.querySelector('#fh-code');
+  const actEl = el.querySelector('#fh-actions');
+  const noteEl = el.querySelector('#fh-note');
+  const outEl = el.querySelector('#fh-out');
+  const hudPill = el.querySelector('#fh-hud-pill');
+  const camBtn = el.querySelector('#fh-cam-btn');
+  const flipBtn = el.querySelector('#fh-flip-btn');
+  if (!host || !codeEl) return;
 
-  function draw(rows, target, emptyMsg) {
-    if (!rows.length) { target.innerHTML = `<div class="mono" style="font-size:0.7rem; color:#64748b;">${emptyMsg}</div>`; return; }
-    target.innerHTML = rows.map((r) => `
-      <div class="member-card" style="--mc:${r.active === 'yes' ? '#22c55e' : '#f43f5e'};">
-        <span>#${r.id} · ${esc(r.joined)}</span>
-        <strong style="color:${r.active === 'yes' ? '#4ade80' : '#fb7185'};">${r.active === 'yes' ? 'ACTIVE' : 'EXPIRED'}</strong>
-      </div>
-    `).join('');
+  let lines = ['Day 1: Hi Python!', 'Day 2: Made a file'];
+  let curTab = 'w', cursorPos = 0, readIdx = 0, dayNum = 3, isOpen = true;
+
+  let desk = null;
+  try {
+    desk = mountDiaryDesk3D(host);
+    addCleanup(() => desk?.dispose());
+  } catch (err) {
+    console.error('[Ep13 3D diary desk failed]', err);
+    host.innerHTML = `<div class="mono" style="padding:20px;color:#7dd3fc;">WebGL unavailable (${esc(err?.message || 'error')})</div>`;
   }
 
-  function reset() {
-    draw(INITIAL_MEMBERS, activeEl, '(empty)');
-    draw([], inactiveEl, 'Waiting for cleanFiles()...');
+  const fullText = () => (lines.length ? lines.join('\n') + '\n' : '');
+  const modeOf = () => (curTab === 'rp' ? 'r+' : (curTab === 'seek' || curTab === 'with' ? 'r' : curTab));
+
+  function sync3D(extra = {}) {
+    desk?.setState({ lines, mode: modeOf(), cursorPos, open: isOpen, readHighlight: -1, ...extra });
+    setText(chipEl, isOpen ? 'OPEN' : 'CLOSED');
+    if (chipEl) chipEl.className = `tr-out-chip ${isOpen ? 'is-ok' : 'is-warn'}`;
+    setText(hudPill, isOpen ? `MODE: "${modeOf()}"` : 'CLOSED & SAVED');
   }
-  runBtn?.addEventListener('click', () => {
-    draw(INITIAL_MEMBERS.filter((m) => m.active === 'yes'), activeEl, '(none)');
-    draw(INITIAL_MEMBERS.filter((m) => m.active === 'no'), inactiveEl, '(none)');
+
+  const TABS = {
+    w: {
+      lbl: '1. WRITE ("w")',
+      code: 'with open("diary.txt", "w") as f:\n    f.write("Day 1: Hi Python!\\n")\n# Wipes old content first!',
+      note: 'Real life: Rip out old pages and write a brand-new note from Line 1.',
+      acts: `<button type="button" class="ui-btn is-active" data-fh-act="writeFresh">✍ Write Fresh</button>`,
+    },
+    a: {
+      lbl: '2. APPEND ("a")',
+      code: 'with open("diary.txt", "a") as f:\n    f.write("Day 3: Learned files!\\n")\n# Keeps old lines, adds at end!',
+      note: 'Real life: Flip to the bottom line and add today’s entry without erasing.',
+      acts: `<button type="button" class="ui-btn is-active" data-fh-act="append">➕ Add New Line</button>`,
+    },
+    r: {
+      lbl: '3. READ ("r")',
+      code: 'with open("diary.txt", "r") as f:\n    print(f.read())       # all text\n    # f.readline()      # 1 line\n    # f.readlines()     # list!',
+      note: 'Real life: Read-only! You can read everything, one line, or get a Python list.',
+      acts: `<button type="button" class="ui-btn is-active" data-fh-act="readAll">read()</button><button type="button" class="ui-btn" data-fh-act="readLine">readline()</button><button type="button" class="ui-btn" data-fh-act="readList">readlines()</button>`,
+    },
+    seek: {
+      lbl: '4. seek() & tell()',
+      code: 'with open("diary.txt", "r") as f:\n    f.seek(0)      # jump to start\n    f.read(5)      # read 5 chars\n    print(f.tell())  # byte cursor!',
+      note: 'Real life: A bookmark ribbon! seek() moves it; tell() reports where it sits.',
+      acts: `<button type="button" class="ui-btn" data-fh-act="seek0">seek(0)</button><button type="button" class="ui-btn is-active" data-fh-act="read5">read(5)</button><button type="button" class="ui-btn" data-fh-act="tell">tell()</button>`,
+    },
+    rp: {
+      lbl: '5. READ + EDIT ("r+")',
+      code: 'with open("diary.txt", "r+") as f:\n    f.seek(0)\n    f.write("Day 9")\n# Edits in place — no wipe!',
+      note: 'Real life: Eyes AND pen! Updates characters right where the bookmark sits.',
+      acts: `<button type="button" class="ui-btn is-active" data-fh-act="editInPlace">✏ Overwrite "Day 9"</button>`,
+    },
+    with: {
+      lbl: '6. with & ERRORS',
+      code: 'with open("diary.txt", "r") as f:\n    f.write("oops!")  # raises Error!\n# File STILL auto-closes safely!',
+      note: 'Real life: with always snaps the cover shut & saves — even after an error!',
+      acts: `<button type="button" class="ui-btn" data-fh-act="toggleClose">📕 Close / Open</button><button type="button" class="ui-btn is-active" data-fh-act="badWrite">⚠ Write in "r"</button><button type="button" class="ui-btn" data-fh-act="missing">⚠ Missing File</button>`,
+    },
+  };
+
+  function showTab(key) {
+    curTab = key; isOpen = true;
+    const t = TABS[key];
+    setText(lblEl, t.lbl);
+    setText(codeEl, t.code);
+    setText(noteEl, t.note);
+    if (actEl) actEl.innerHTML = t.acts;
+    if (key === 'r') readIdx = 0;
+    if (key === 'seek') cursorPos = 0;
+    if (key === 'a') cursorPos = fullText().length;
+    setText(outEl, `Ready — diary.txt has ${lines.length} line(s).`);
+    if (outEl) outEl.style.color = '#86efac';
+    sync3D();
+  }
+
+  actEl?.addEventListener('click', (e) => {
+    const btn = e.target.closest?.('[data-fh-act]');
+    if (!btn) return;
+    const act = btn.dataset.fhAct;
+    const txt = fullText();
+    if (act === 'writeFresh') {
+      isOpen = true; lines = ['Day 1: Fresh start!']; dayNum = 2; cursorPos = fullText().length;
+      desk?.turnPage(true); desk?.pulsePen(); sync3D();
+      setText(outEl, 'Old pages wiped → wrote "Day 1: Fresh start!"');
+      outEl.style.color = '#fde047';
+    } else if (act === 'append') {
+      isOpen = true;
+      const entry = `Day ${dayNum++}: Saved line!`;
+      lines.push(entry); cursorPos = fullText().length;
+      desk?.pulsePen(); sync3D();
+      setText(outEl, `Kept old lines → appended "${entry}"`);
+      outEl.style.color = '#4ade80';
+    } else if (act === 'readAll') {
+      isOpen = true; cursorPos = txt.length;
+      desk?.pulseRead(); sync3D();
+      setText(outEl, `read() → "${lines.join(' \\n ')}"`);
+      outEl.style.color = '#7dd3fc';
+    } else if (act === 'readLine') {
+      isOpen = true;
+      const idx = lines.length ? (readIdx % lines.length) : 0;
+      const lineStr = lines[idx] || '';
+      readIdx = idx + 1;
+      cursorPos = lines.slice(0, idx + 1).join('\n').length + 1;
+      desk?.pulseRead(); sync3D({ readHighlight: idx });
+      setText(outEl, `readline() [line ${idx + 1}] → "${lineStr}\\n"`);
+      outEl.style.color = '#7dd3fc';
+    } else if (act === 'readList') {
+      isOpen = true; cursorPos = txt.length;
+      desk?.pulseRead(); sync3D();
+      setText(outEl, `readlines() → ${JSON.stringify(lines.map((l) => l + '\\n'))}`);
+      outEl.style.color = '#c4b5fd';
+    } else if (act === 'seek0') {
+      isOpen = true; cursorPos = 0; sync3D();
+      setText(outEl, 'seek(0) → Bookmark jumped back to byte 0!');
+      outEl.style.color = '#fde047';
+    } else if (act === 'read5') {
+      isOpen = true;
+      const chunk = txt.slice(cursorPos, cursorPos + 5);
+      cursorPos = Math.min(txt.length, cursorPos + 5);
+      desk?.pulseRead(); sync3D();
+      setText(outEl, `read(5) → "${chunk.replace(/\n/g, '\\n')}" (cursor now at byte ${cursorPos})`);
+      outEl.style.color = '#7dd3fc';
+    } else if (act === 'tell') {
+      setText(outEl, `tell() → Bookmark is at byte ${cursorPos} of ${txt.length}.`);
+      outEl.style.color = '#fde047';
+    } else if (act === 'editInPlace') {
+      isOpen = true;
+      if (!lines.length) lines = ['Day 1: Hi Python!'];
+      lines[0] = 'Day 9' + lines[0].slice(5);
+      cursorPos = 5;
+      desk?.pulsePen(); sync3D();
+      setText(outEl, `f.seek(0); f.write("Day 9") → Line 1 is now "${lines[0]}"`);
+      outEl.style.color = '#c4b5fd';
+    } else if (act === 'toggleClose') {
+      isOpen = !isOpen; sync3D();
+      setText(outEl, isOpen ? 'Notebook opened!' : 'f.closed == True → Cover snapped shut & saved!');
+      outEl.style.color = isOpen ? '#4ade80' : '#fde047';
+    } else if (act === 'badWrite') {
+      isOpen = false; desk?.flashError(); sync3D();
+      setText(outEl, 'UnsupportedOperation: not writable in "r" mode! (with STILL closed the file safely!)');
+      outEl.style.color = '#fb7185';
+    } else if (act === 'missing') {
+      isOpen = false; desk?.flashError(); sync3D();
+      setText(outEl, 'FileNotFoundError: "ghost.txt" does not exist! (Check path or use "w"/"a".)');
+      outEl.style.color = '#fb7185';
+    }
   });
-  resetBtn?.addEventListener('click', reset);
-  reset();
+
+  btns.forEach((b) => b.addEventListener('click', () => { setActive(btns, b); showTab(b.dataset.fh); desk?.turnPage(true); }));
+  flipBtn?.addEventListener('click', () => desk?.turnPage(true));
+  camBtn?.addEventListener('click', () => desk?.resetCam());
+  showTab('w');
 }
 
 /* ==================== EP 14: PANDAS SPREADSHEET CRANE ==================== */

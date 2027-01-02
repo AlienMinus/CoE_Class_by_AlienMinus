@@ -246,31 +246,31 @@ function buildPyAcrobat() {
 
 /* ==================== PROCEDURAL STAGE ENV MAP (PMREM) ==================== */
 function buildArenaEnv(renderer) {
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x0b1222);
-  const panel = (w, h, color, pos, rot) => {
-    const m = new THREE.Mesh(
-      new THREE.PlaneGeometry(w, h),
-      new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }),
-    );
-    m.position.set(...pos);
-    if (rot) m.rotation.set(...rot);
-    envScene.add(m);
-  };
-  // Overhead circus light-bridge softboxes
-  panel(14, 5, 0xfef3c7, [0, 8, 1], [Math.PI / 2, 0, 0]);
-  // Cyan left tower bounce
-  panel(6, 7, 0x38bdf8, [-8, 3, 3], [0, Math.PI / 2.4, 0]);
-  // Emerald right tower bounce
-  panel(6, 7, 0x4ade80, [8, 3, 3], [0, -Math.PI / 2.4, 0]);
-  // Warm amber net glow bounce from below
-  panel(10, 4, 0xfb923c, [0, -2, 2], [-Math.PI / 2.2, 0, 0]);
-  // Clean front fill panel so Py's visor, arms & trusses shine
-  panel(10, 5, 0xe2e8f0, [0, 3, 9], [0, Math.PI, 0]);
-  const rt = pmrem.fromScene(envScene, 0.04);
-  pmrem.dispose();
-  return rt;
+  try {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 128;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 0, 128);
+    g.addColorStop(0, '#fef3c7');
+    g.addColorStop(0.32, '#bae6fd');
+    g.addColorStop(0.60, '#1e293b');
+    g.addColorStop(1, '#0f172a');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 256, 128);
+    ctx.fillStyle = '#38bdf8'; ctx.fillRect(10, 36, 48, 28);
+    ctx.fillStyle = '#4ade80'; ctx.fillRect(198, 36, 48, 28);
+    ctx.fillStyle = '#fb923c'; ctx.fillRect(72, 74, 112, 16);
+    const envTex = new THREE.CanvasTexture(c);
+    envTex.mapping = THREE.EquirectangularReflectionMapping;
+    envTex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const rt = pmrem.fromEquirectangular(envTex);
+    envTex.dispose();
+    pmrem.dispose();
+    return rt;
+  } catch {
+    return null;
+  }
 }
 
 /* ==================== MAIN 3D TRAPEZE ARENA ==================== */
@@ -297,7 +297,7 @@ export function mountTrapeze3D(host, { onPhase } = {}) {
 
   const scene = new THREE.Scene();
   const envRT = buildArenaEnv(renderer);
-  scene.environment = envRT.texture;
+  if (envRT) scene.environment = envRT.texture;
   scene.background = new THREE.Color(0x091020);
   scene.fog = new THREE.FogExp2(0x091020, 0.032);
 
@@ -673,7 +673,7 @@ export function mountTrapeze3D(host, { onPhase } = {}) {
     resetCam() { camera.position.set(...defaultCam); controls.target.set(0, 2.75, 0); controls.update(); },
     dispose() {
       dead = true; cancelAnimationFrame(rafId); ro.disconnect();
-      controls.dispose(); envRT.dispose(); renderer.dispose();
+      controls.dispose(); envRT?.dispose(); renderer.dispose();
     },
   };
 }

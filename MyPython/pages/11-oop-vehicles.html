@@ -1,35 +1,51 @@
-<section aria-label="Act IV Episode 11 The Car Blueprint Factory">
+<section aria-label="Act IV Episode 11 The 3D Car Blueprint Factory OOP">
   <div class="story-slide">
     <div class="story-head" data-reveal style="--stagger:0">
-      <div class="story-eyebrow">Act IV · Ep 11 · Lab 13 · Classes &amp; Objects (OOP)</div>
-      <h2 class="story-title">The <span class="accent-text">Car Blueprint</span> Factory</h2>
+      <div class="story-eyebrow">Act IV · Ep 11 · Lab 13 · Object-Oriented Programming (OOP)</div>
+      <h2 class="story-title">The <span class="accent-text">Car Blueprint</span> Showroom</h2>
     </div>
 
-    <div class="story-stage" style="display:grid; grid-template-columns:0.36fr 0.64fr; gap:14px; align-items:start;" data-reveal style="--stagger:1">
-      <div style="border-radius:14px; border:2px dashed #38bdf8; background:rgba(14,116,144,0.14); padding:14px; display:flex; flex-direction:column; gap:10px;">
-        <span class="mono" style="font-size:0.64rem; color:#67e8f9; font-weight:700;">📐 CLASS BLUEPRINT</span>
-        <div style="font-family:var(--font-mono); font-size:0.74rem; color:#e0f2fe; line-height:1.55;">
-          <strong>class Vehicle:</strong><br>
-          &nbsp;&nbsp;color = "white"<br>
-          &nbsp;&nbsp;max_speed<br>
-          &nbsp;&nbsp;mileage<br>
-          &nbsp;&nbsp;seating
-        </div>
-        <button id="veh-add-btn" type="button" class="btn-primary" style="padding:8px 14px; font-size:0.8rem;">🏭 Stamp New Car</button>
-        <button id="veh-clr-btn" type="button" class="ui-btn">Clear Showroom</button>
-        <span class="mono" style="font-size:0.62rem; color:#cbd5e1;">Tip: Click any car on the right to repaint just that instance!</span>
+    <div class="story-stage" style="display:flex; flex-direction:column; gap:8px;" data-reveal style="--stagger:1">
+      <!-- 5 Real-Life OOP Pillars -->
+      <div class="ui-btn-row" style="justify-content:center; flex-wrap:wrap; gap:5px;">
+        <button type="button" class="ui-btn" data-oop="blueprint">1. Class Blueprint</button>
+        <button type="button" class="ui-btn is-active" data-oop="objects">2. Objects &amp; self</button>
+        <button type="button" class="ui-btn" data-oop="inherit">3. Inheritance (EV)</button>
+        <button type="button" class="ui-btn" data-oop="encap">4. Encapsulation</button>
+        <button type="button" class="ui-btn" data-oop="poly">5. Polymorphism</button>
+        <button type="button" class="ui-btn" id="oop-doors">🚪 Open Doors</button>
+        <button type="button" class="ui-btn" id="oop-hood">🔩 Open Hood</button>
+        <button type="button" class="ui-btn" id="oop-cam">⌖ Cam</button>
       </div>
 
-      <div style="display:flex; flex-direction:column; gap:8px;">
-        <span class="mono" style="font-size:0.64rem; color:#fb923c; font-weight:700;">🚗 DEALERSHIP SHOWROOM (Each car is its own Object!)</span>
-        <div id="veh-grid" class="showroom-grid"></div>
+      <!-- Left Code & Interactive Actions + Right 3D Studio Showroom -->
+      <div class="trapeze-split">
+        <aside class="trapeze-code-panel">
+          <div class="tr-code-head mono">
+            <span id="oop-lbl">OBJECTS &amp; __init__</span>
+            <span id="oop-chip" class="tr-out-chip is-ok">2 INSTANCES</span>
+          </div>
+          <pre id="oop-code" class="mono" style="margin:0; font-size:0.65rem; line-height:1.48; color:#bae6fd; white-space:pre-wrap; flex:1;"></pre>
+          <div id="oop-actions" class="ui-btn-row" style="flex-wrap:wrap; gap:5px;"></div>
+          <p id="oop-note" class="tr-combo-note"></p>
+        </aside>
+
+        <div class="trapeze-3d-wrap">
+          <div id="oop-3d-stage" class="trapeze-3d-host"></div>
+          <div class="trapeze-hud">
+            <span id="oop-hud-pill" class="tr-pill is-try">STUDIO TURNTABLE</span>
+          </div>
+          <span class="trapeze-hint mono">Drag to orbit · Click doors or hood to open · Scroll to zoom</span>
+        </div>
       </div>
+
+      <div id="oop-trace" class="mono" style="font-size:0.75rem; color:#86efac; text-align:center;"></div>
     </div>
 
     <div class="story-foot" data-reveal style="--stagger:2">
       <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
-      <div class="story-caption"><strong>A Class is the blueprint; Objects are the cars rolling off the line.</strong> Repainting one car never changes the white blueprint!</div>
-      <div class="spell-pill">car = Vehicle(200, 20)</div>
+      <div class="story-caption"><strong>A Class is the blueprint; Objects are real cars!</strong> Click all 5 OOP tabs above to watch real-life inheritance, private battery shields, and polymorphism come alive in 3D.</div>
+      <div class="spell-pill">class ElectricCar(Vehicle):</div>
     </div>
   </div>
 </section>

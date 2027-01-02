@@ -1,32 +1,50 @@
-<section aria-label="Act IV Episode 13 The Gym Filing Room">
+<section aria-label="Act IV Episode 13 Easy 3D File Handling Guide">
   <div class="story-slide">
     <div class="story-head" data-reveal style="--stagger:0">
-      <div class="story-eyebrow">Act IV · Ep 13 · Labs 15–16 · File I/O &amp; cleanFiles()</div>
-      <h2 class="story-title">The <span class="accent-text">Gym Filing</span> Room</h2>
+      <div class="story-eyebrow">Act IV · Ep 13 · Labs 15–16 · Python File Handling Made Simple</div>
+      <h2 class="story-title">Your 3D <span class="accent-text">Death Note</span> · diary.txt</h2>
     </div>
 
-    <div class="story-stage" style="display:flex; flex-direction:column; gap:12px;" data-reveal style="--stagger:1">
-      <div class="ui-btn-row" style="justify-content:center;">
-        <button id="cf-run-btn" type="button" class="btn-primary" style="padding:7px 16px; font-size:0.8rem;">🗂 Run cleanFiles()</button>
-        <button id="cf-reset-btn" type="button" class="ui-btn">↺ Restore All Cards</button>
+    <div class="story-stage" style="display:flex; flex-direction:column; gap:8px;" data-reveal style="--stagger:1">
+      <!-- All 6 core file handling concepts -->
+      <div class="ui-btn-row" style="justify-content:center; flex-wrap:wrap; gap:5px;">
+        <button type="button" class="ui-btn is-active" data-fh="w">1. "w" Write</button>
+        <button type="button" class="ui-btn" data-fh="a">2. "a" Append</button>
+        <button type="button" class="ui-btn" data-fh="r">3. "r" Read</button>
+        <button type="button" class="ui-btn" data-fh="seek">4. seek &amp; tell</button>
+        <button type="button" class="ui-btn" data-fh="rp">5. "r+" Edit</button>
+        <button type="button" class="ui-btn" data-fh="with">6. with &amp; Errors</button>
+        <button type="button" class="ui-btn" id="fh-flip-btn">📄 Turn Page</button>
+        <button type="button" class="ui-btn" id="fh-cam-btn">⌖ Cam</button>
       </div>
-      <div class="cabinet-room">
-        <div class="cabinet" style="--cab-c:#22c55e;">
-          <span class="mono" style="font-size:0.68rem; color:#4ade80; font-weight:700;">📁 currentMem.txt (ACTIVE)</span>
-          <div id="cf-active" style="display:flex; flex-direction:column; gap:6px;"></div>
-        </div>
-        <div style="display:flex; align-items:center; font-size:1.5rem; color:#facc15;">➜</div>
-        <div class="cabinet" style="--cab-c:#f43f5e;">
-          <span class="mono" style="font-size:0.68rem; color:#fb7185; font-weight:700;">📦 exMem.txt (ARCHIVE)</span>
-          <div id="cf-inactive" style="display:flex; flex-direction:column; gap:6px;"></div>
+
+      <div class="trapeze-split">
+        <aside class="trapeze-code-panel" style="gap:7px;">
+          <div class="tr-code-head mono">
+            <span id="fh-lbl">1. WRITE ("w")</span>
+            <span id="fh-chip" class="tr-out-chip is-ok">OPEN</span>
+          </div>
+          <pre id="fh-code" class="mono" style="margin:0; font-size:0.64rem; line-height:1.48; color:#bae6fd; white-space:pre-wrap; flex:1;"></pre>
+          <div id="fh-actions" class="ui-btn-row" style="flex-wrap:wrap; gap:5px;"></div>
+          <p id="fh-note" class="tr-combo-note"></p>
+        </aside>
+
+        <div class="trapeze-3d-wrap">
+          <div id="fh-3d-stage" class="trapeze-3d-host"></div>
+          <div class="trapeze-hud">
+            <span id="fh-hud-pill" class="tr-pill is-try">MODE: "w"</span>
+          </div>
+          <span class="trapeze-hint mono">Drag to orbit · Turn Page to watch 3D curl · Close/Open to read inside rules!</span>
         </div>
       </div>
+
+      <div id="fh-out" class="mono" style="font-size:0.74rem; color:#86efac; text-align:center;"></div>
     </div>
 
     <div class="story-foot" data-reveal style="--stagger:2">
       <svg class="py-avatar" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="14" width="40" height="30" rx="11" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2.5"/><rect x="18" y="21" width="28" height="14" rx="6" fill="#07101f"/><circle cx="26" cy="28" r="3" fill="#38bdf8"/><circle cx="38" cy="28" r="3" fill="#38bdf8"/><rect x="20" y="46" width="24" height="14" rx="5" fill="#eab308"/></svg>
-      <div class="story-caption"><strong><code>with open(...)</code> auto-locks the filing cabinet</strong> when you leave — even if an error pops up! Red expired cards move to Archive.</div>
-      <div class="spell-pill">with open("mem.txt", "r+") as f:</div>
+      <div class="story-caption"><strong>Simple rule:</strong> <code>"w"</code> replaces, <code>"a"</code> adds, <code>"r"</code> reads, <code>seek()</code> moves the bookmark, and <code>with</code> always closes the book!</div>
+      <div class="spell-pill">with open("diary.txt", "r") as f:</div>
     </div>
   </div>
 </section>

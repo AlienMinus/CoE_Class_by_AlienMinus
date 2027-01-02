@@ -4250,28 +4250,324 @@
 .car-card:hover { transform: translateY(-3px); border-color: #facc15; }
 @keyframes carRoll { from { transform: translateX(-22px); opacity: 0; } to { transform: none; opacity: 1; } }
 
-/* Ep 12: Detective Corkboard */
-.corkboard {
-  border-radius: 16px;
-  border: 3px solid #7c4a21;
-  background: radial-gradient(circle at 30% 25%, #2b1f14, #17120c);
-  padding: 14px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
+/* Ep 12: Detective Casefile Storytelling Corkboard */
+.ta-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
 }
-.clue-note {
-  background: #fef9c3;
-  color: #1e293b;
-  border-radius: 6px;
-  padding: 10px;
+.ta-act-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(8, 15, 29, 0.90);
+  border: 1px solid rgba(250, 204, 21, 0.28);
+  border-radius: 999px;
+  padding: 3px 6px;
+}
+.ta-act-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #94a3b8;
   font-family: var(--font-mono);
-  font-size: 0.78rem;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
-  border: 0;
-  resize: vertical;
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 160ms ease;
+}
+.ta-act-btn:hover { color: #fef08a; background: rgba(250, 204, 21, 0.12); }
+.ta-act-btn.is-active {
+  background: linear-gradient(90deg, #f59e0b, #facc15);
+  color: #0f172a;
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.45);
+}
+.ta-arrow { color: #64748b; font-size: 0.68rem; }
+
+/* Detective Py Narrator Banner */
+.ta-story-banner {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(120, 53, 15, 0.36), rgba(15, 23, 42, 0.92) 55%, rgba(8, 15, 29, 0.95));
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.ta-detective-ico { display: grid; place-items: center; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.6)); }
+.ta-story-copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ta-story-tag { font-size: 0.58rem; font-weight: 800; letter-spacing: 0.08em; color: #facc15; }
+.ta-story-text { margin: 0; font-size: 0.74rem; line-height: 1.3; color: #f1f5f9; }
+.ta-next-btn { white-space: nowrap; font-size: 0.66rem; padding: 5px 11px; }
+
+.corkboard {
+  position: relative;
+  border-radius: 16px;
+  border: 4px solid #8a5226;
+  background:
+    radial-gradient(rgba(255, 214, 165, 0.08) 1px, transparent 1px),
+    radial-gradient(rgba(0, 0, 0, 0.28) 1px, transparent 1px),
+    radial-gradient(circle at 28% 22%, #3f2b1a, #21160e 72%, #150e09);
+  background-size: 14px 14px, 19px 19px, 100% 100%;
+  background-position: 0 0, 7px 9px, 0 0;
+  box-shadow: inset 0 4px 28px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(253, 186, 116, 0.18), 0 14px 36px rgba(0, 0, 0, 0.5);
+  padding: 11px;
+  display: grid;
+  grid-template-columns: minmax(225px, 1.08fr) minmax(225px, 0.98fr) minmax(225px, 1.02fr);
+  gap: 11px;
+  overflow: hidden;
+}
+.ta-yarn {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  min-height: 112px;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+.ta-yarn path {
+  fill: none;
+  stroke: rgba(239, 68, 68, 0.5);
+  stroke-width: 1.8;
+  stroke-dasharray: 6 3;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+.ta-col {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+.ta-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.60rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.ta-sub { color: #94a3b8; font-weight: 500; font-size: 0.56rem; }
+.ta-mini-lbl { font-size: 0.56rem; color: #cbd5e1; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 4px; }
+
+/* Spotlight focus per active story act */
+[data-zone] { transition: opacity 260ms ease, box-shadow 260ms ease, transform 260ms ease; }
+.corkboard[data-act="1"] [data-zone="raw"]   { box-shadow: 0 0 0 2px #fb7185, 0 0 22px rgba(251, 113, 133, 0.35); border-radius: 9px; }
+.corkboard[data-act="1"] [data-zone="tally"] { opacity: 0.62; }
+.corkboard[data-act="2"] [data-zone="clean"] { box-shadow: 0 0 0 2px #facc15, 0 0 22px rgba(250, 204, 21, 0.40); }
+.corkboard[data-act="2"] [data-zone="tally"] { opacity: 0.72; }
+.corkboard[data-act="3"] [data-zone="tally"] { box-shadow: 0 0 0 2px #4ade80, 0 0 20px rgba(74, 222, 128, 0.30); }
+.corkboard[data-act="4"] [data-zone="solve"] { box-shadow: 0 0 0 2px #facc15, 0 0 24px rgba(250, 204, 21, 0.45); }
+
+.ta-note-wrap, .ta-preview-wrap, .ta-code-card, .ta-dict-card, .ta-chart-card, .ta-cloud-card, .ta-verdict-card {
+  position: relative;
+  border-radius: 10px;
+}
+.ta-pin {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  z-index: 4;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.7), inset 0 2px 2px rgba(255, 255, 255, 0.45);
+}
+.ta-pin.is-red  { background: radial-gradient(circle at 35% 30%, #f87171, #b91c1c); }
+.ta-pin.is-gold { background: radial-gradient(circle at 35% 30%, #fde047, #b45309); }
+.ta-pin.is-cyan { background: radial-gradient(circle at 35% 30%, #7dd3fc, #0369a1); }
+
+.clue-note {
+  background: linear-gradient(160deg, #fef9c3, #fde68a);
+  color: #1e293b;
+  border-radius: 8px;
+  padding: 11px 10px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.70rem;
+  line-height: 1.42;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.48);
+  border: 1px solid rgba(161, 98, 7, 0.3);
+  resize: none;
+  width: 100%;
+  min-height: 82px;
+  display: block;
+}
+.clue-note:focus { outline: 2px solid #facc15; }
+
+/* Animated punctuation detector bar directly under exhibit A in Act 1 */
+.ta-raw-hl {
+  margin-top: 4px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px dashed rgba(251, 113, 133, 0.42);
+  font-family: var(--font-mono);
+  font-size: 0.59rem;
+  line-height: 1.38;
+  color: #cbd5e1;
+  max-height: 52px;
+  overflow-y: auto;
+}
+.ta-punct-hit {
+  display: inline-block;
+  padding: 0 2px;
+  border-radius: 3px;
+  background: rgba(244, 63, 94, 0.32);
+  color: #fda4af;
+  font-weight: 900;
+  border: 1px solid rgba(251, 113, 133, 0.55);
+  animation: taPulse 1.4s ease-in-out infinite;
+}
+@keyframes taPulse { 50% { background: rgba(244, 63, 94, 0.55); } }
+
+.ta-preview-wrap {
+  background: rgba(12, 18, 30, 0.92);
+  border: 1px solid rgba(250, 204, 21, 0.28);
+  padding: 8px 9px 7px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
+}
+.ta-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  max-height: 76px;
+  overflow-y: auto;
+  line-height: 1.25;
+}
+.ta-tok {
+  font-family: var(--font-mono);
+  font-size: 0.60rem;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+.ta-tok:hover { background: rgba(56, 189, 248, 0.22); border-color: rgba(56, 189, 248, 0.5); }
+.ta-tok.is-hit { background: #facc15; color: #111827; font-weight: 800; box-shadow: 0 0 10px rgba(250, 204, 21, 0.55); }
+.ta-tok.is-stop { opacity: 0.34; text-decoration: line-through; }
+
+/* Case Verdict / Accuse Card filling Column 1 cleanly */
+.ta-verdict-card {
+  background: linear-gradient(155deg, rgba(15, 23, 42, 0.96), rgba(30, 27, 75, 0.86));
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  justify-content: space-between;
+}
+.ta-search-row { display: flex; align-items: center; gap: 4px; }
+.ta-query-in { max-width: 96px; min-width: 60px; padding: 3px 6px; font-size: 0.68rem; }
+.ta-stamp {
+  margin-left: auto;
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: #111827;
+  background: #facc15;
+  border-radius: 6px;
+  padding: 2px 7px;
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.4);
+}
+.ta-pct { font-size: 0.60rem; color: #bae6fd; min-width: 28px; text-align: right; }
+.ta-mission-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.ta-mission-txt { font-size: 0.60rem; color: #fde68a; line-height: 1.25; }
+.ta-crack-btn { font-size: 0.62rem; padding: 3px 9px; border-color: #facc15; color: #fef08a; white-space: nowrap; }
+.ta-rubber-stamp {
+  display: none;
+  align-self: center;
+  padding: 3px 12px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  transform: rotate(-3deg);
+  border: 2px solid currentColor;
+  animation: taStampSlam 260ms cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+.ta-rubber-stamp.is-ok  { display: inline-block; color: #4ade80; background: rgba(20, 83, 45, 0.55); box-shadow: 0 0 16px rgba(74, 222, 128, 0.4); }
+.ta-rubber-stamp.is-err { display: inline-block; color: #fb7185; background: rgba(127, 29, 29, 0.55); }
+@keyframes taStampSlam { from { transform: scale(1.7) rotate(-10deg); opacity: 0; } to { transform: scale(1) rotate(-3deg); opacity: 1; } }
+
+.ta-code-card, .ta-dict-card, .ta-chart-card, .ta-cloud-card {
+  background: rgba(8, 15, 29, 0.94);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  padding: 9px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
+}
+.ta-code-card { border-color: rgba(56, 189, 248, 0.30); }
+.ta-code { margin: 5px 0 0; font-size: 0.58rem; line-height: 1.42; color: #94a3b8; }
+.ta-cl { display: block; white-space: pre-wrap; padding: 0 4px; border-radius: 3px; border-left: 2px solid transparent; transition: all 180ms ease; }
+.ta-cl.is-lit { background: rgba(250, 204, 21, 0.14); color: #fef08a; border-left-color: #facc15; }
+.ta-cl.is-out { color: #86efac; margin-top: 3px; }
+
+.ta-dict-card { border-color: rgba(74, 222, 128, 0.28); flex: 1; }
+.ta-dict { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; max-height: 102px; overflow-y: auto; }
+.ta-dpill {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(34, 197, 94, 0.10);
+  border: 1px solid rgba(74, 222, 128, 0.28);
+  color: #bbf7d0;
+  cursor: pointer;
+  transition: transform 120ms ease, background 120ms ease;
+}
+.ta-dpill:hover { transform: translateY(-1px); background: rgba(56, 189, 248, 0.22); color: #e0f2fe; }
+.ta-dpill.is-hit { background: #facc15; color: #111827; border-color: #fef08a; font-weight: 800; }
+
+.ta-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.ta-kpi {
+  background: rgba(8, 15, 29, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 9px;
+  padding: 5px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+.ta-kpi-v { font-family: var(--font-mono); font-size: 0.88rem; font-weight: 900; color: #fde047; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ta-kpi-l { font-family: var(--font-mono); font-size: 0.48rem; letter-spacing: 0.06em; color: #94a3b8; }
+
+.ta-chart-card { border-color: rgba(251, 146, 60, 0.30); }
+.ta-bars { display: flex; flex-direction: column; gap: 5px; margin-top: 5px; }
+.ta-bars .freq-row {
+  grid-template-columns: 74px 1fr 22px;
+  font-size: 0.63rem;
+  padding: 2px 5px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+.ta-bars .freq-row:hover { background: rgba(255, 255, 255, 0.06); }
+.ta-bars .freq-row.is-hit { background: rgba(250, 204, 21, 0.16); box-shadow: inset 0 0 0 1px rgba(250, 204, 21, 0.45); }
+
+.ta-cloud-card { border-color: rgba(196, 181, 253, 0.28); flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.ta-cloud { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px 8px; min-height: 50px; }
+.ta-cw { font-family: var(--font-mono); font-weight: 700; cursor: pointer; line-height: 1.05; transition: transform 140ms ease, filter 140ms ease; }
+.ta-cw:hover { transform: scale(1.1); filter: brightness(1.25); }
+.ta-cw.is-hit { text-decoration: underline; color: #facc15 !important; }
+
+@media (max-width: 1024px) {
+  .corkboard { grid-template-columns: 1fr; }
+  .ta-story-banner { grid-template-columns: auto 1fr; }
+  .ta-next-btn { grid-column: 1 / -1; justify-self: start; }
+  .ta-yarn { display: none; }
 }
 
 /* Ep 13: Filing Room Cabinets */
